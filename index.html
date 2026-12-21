@@ -132,6 +132,24 @@ input[type=text] { font:inherit; font-weight:700; width:100%; border:2px solid v
 .home .logo { margin:max(20px,9vh) 0 0; text-align:center; font-size:clamp(46px,13vw,92px); font-weight:900; line-height:1.1; letter-spacing:-.03em; color:#FFF7E8; -webkit-text-stroke:clamp(10px,2.4vw,16px) var(--ink); paint-order:stroke fill; text-shadow:0 7px 0 var(--ink); text-decoration:none; }
 #create.home { align-content:start; }
 .files { display:flex; justify-content:center; gap:4px 18px; flex-wrap:wrap; margin-top:16px; } .files:empty { display:none; } .files button { background:none; border:0; padding:6px 4px; font-size:14px; text-decoration:underline; text-underline-offset:4px; opacity:.75; } .files button:hover { opacity:1; }
+/* 폰: 아래 패널은 한 줄만 남기고, 탭을 누르면 위로 펼쳐짐 */
+html { touch-action:pan-x pan-y; } #mini { display:none; }
+@media (max-width:640px), (max-height:500px) {
+  #panel { left:8px; right:8px; bottom:10px; max-width:560px; min-height:0; padding:7px 9px; display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; border-radius:17px; }
+  #tabs { gap:5px; } #tabs button { width:48px; padding:3px 2px 1px; font-size:11px; border-radius:11px; line-height:1.3; } #tabs canvas { width:34px; height:34px; border-radius:8px; }
+  #mini { display:flex; gap:5px; align-items:center; flex:1; max-width:300px; } #mini button { flex:1; height:44px; padding:0 4px; background:#FBEBC8; border:2px solid var(--ink); border-radius:12px; position:relative; white-space:nowrap; } #mini .on { background:var(--yellow); }
+  #mini .warn::after { content:''; position:absolute; right:-4px; top:-5px; width:12px; height:12px; border-radius:50%; background:var(--deep); border:2px solid var(--ink); }
+  #needs, #moodBox, #bond { display:none; order:-1; width:100%; padding:3px 4px 2px; box-sizing:border-box; }
+  #panel[data-tab=needs] #needs, #panel[data-tab=mood] #moodBox, #panel[data-tab=bond] #bond { display:block; }
+  #moodlets { min-height:26px; } #doing { display:contents; }
+  #queue { position:absolute; left:2px; right:2px; bottom:100%; margin-bottom:8px; min-height:0; } #queue .none { display:none; } .q { border:2px solid var(--ink); padding:4px 10px; } .q.auto { background:var(--paper); padding-left:10px; }
+  #btnBuy { position:fixed; top:62px; left:14px; padding:7px 18px; } #corner { top:62px; }
+}
+@media (max-width:640px), (max-height:500px) {
+  #shop { left:8px; right:8px; bottom:10px; padding:8px 10px; border-radius:17px; } #shopTop { margin-bottom:6px; gap:8px; min-height:0; } #shopHelp { font-size:12px; line-height:1.35; } #shopTools { gap:5px; margin-left:auto; } #shopTools button { padding:5px 9px; font-size:13px; }
+  .it { flex-basis:88px; padding:4px; font-size:11.5px; line-height:1.25; border-radius:11px; } .it canvas { width:63px; height:54px; margin-bottom:1px; } #catalog { gap:6px; padding-bottom:3px; } #shopInfo { min-height:0; margin-top:4px; font-size:12.5px; line-height:1.35; }
+}
+@media (max-width:640px), (max-height:500px) { #shopTop { flex-wrap:wrap; } #shopHelp { flex:1 1 150px; } #shopTop:has(#shopTools button:nth-child(2)) #shopHelp { display:none; } }
 
 </style>
 </head>
@@ -153,6 +171,7 @@ input[type=text] { font:inherit; font-weight:700; width:100%; border:2px solid v
 
 <div id="panel" hidden>
   <div id="tabs"></div>
+  <div id="mini"></div>
   <div id="needs"></div>
   <div id="moodBox"><div id="moodHead"></div><div id="moodlets"></div></div>
   <div id="doing"><div id="queue"></div><div id="bond"></div></div>
@@ -413,6 +432,7 @@ const TEXT = {
     '아직 저장된 가족이 없네요! 그게 좋은 건데...']], u_filesave: ['257', NEW, ['파일로 내려받기']], u_fileload: ['258', NEW, ['파일 불러오기']],
   u_fileask: ['259', OK, ['{a}와(과) {b}의 집을 불러오면 지금 집은 사라집니다. 파일로 백업하는 걸 추천합니다.']], u_fileyes: ['260', NEW, ['불러오기']],
   u_filebad: ['261', NEW, ['이 파일에는 집이 없습니다. 다른 파일을 골라 주세요.']],
+  u_needs: ['262', NEW, ['욕구']],
   u_moodv: ['240', OK, ['기분 {a}']], u_moodh: ['241', OK, ['{a}시간 남음']],
   // 시작할 때 뜨는 환영 창
   w_head: ['242', OK, ['어서 오세요!']],
@@ -2112,8 +2132,8 @@ $('modalOk').onclick = () => { $('modal').hidden = true; showModal(); };
 // ───────── 입주 화면 ─────────
 const PERS = ['neat', 'lazy', 'hot', 'sunny'];
 // [항목, 제목 문구, 고를 것들, 이름 문구 앞글자(없으면 색)]
-const OPTIONS = [['sex', 'u_sex', () => ['m', 'f'], 'x_'], ['style', 'u_hair', o => HAIRS[o.sex], 'h_'], ['hair', 'u_hairc', (o, p) => isMinji(p) ? [HAIRC[0]] : HAIRC], ['hat', 'u_hat', () => HATS, 't_'], ['hatc', 'u_hatc', o => o.hat === 'none' ? null : HATC], ['eyes', 'u_eyes', () => EYES, 'e_'], ['mouth', 'u_mouth', () => MOUTHS, 'o_'], ['skin', 'u_skin', () => SKIN], ['shirt', 'u_shirt', () => SHIRT], ['wear', 'u_wear', () => WEARS, 'w_'], ['bottom', 'u_bottom', () => BOTTOM]];
-const isMinji = p => p.name.trim() === '민지';                       // 민지는 무조건 검은 머리
+const OPTIONS = [['sex', 'u_sex', () => ['m', 'f'], 'x_'], ['style', 'u_hair', o => HAIRS[o.sex], 'h_'], ['hair', 'u_hairc', () => HAIRC], ['hat', 'u_hat', () => HATS, 't_'], ['hatc', 'u_hatc', o => o.hat === 'none' ? null : HATC], ['eyes', 'u_eyes', () => EYES, 'e_'], ['mouth', 'u_mouth', () => MOUTHS, 'o_'], ['skin', 'u_skin', () => SKIN], ['shirt', 'u_shirt', () => SHIRT], ['wear', 'u_wear', () => WEARS, 'w_'], ['bottom', 'u_bottom', () => BOTTOM]];
+const isMinji = p => p.name.trim() === '민지';                       // 민지는 '아무나'를 눌러도 검은 머리. 직접 고르는 건 자유
 const cfg = { status: 'mate', people: [{ name: '민지', pers: 'lazy', look: { ...MINJI } }, { name: '민수', pers: 'neat', look: { ...DUDE } }] };
 function createScreen() {
   const root = $('create'), form = el('div', 'form'); root.hidden = false;
@@ -2121,7 +2141,7 @@ function createScreen() {
   const two = el('div', 'two'); form.append(two);
   cfg.people.forEach((p, i) => {
     const who = el('div', 'who'), left = el('div', 'face'), right = el('div'), c = document.createElement('canvas'); c.width = 280; c.height = 330;
-    const rows = el('div'), set = (k, v) => { const o = { ...p.look, [k]: v }; if (!HAIRS[o.sex].includes(o.style)) o.style = HAIRS[o.sex][0]; if (isMinji(p)) o.hair = HAIRC[0]; p.look = o; draw(); };
+    const rows = el('div'), set = (k, v) => { const o = { ...p.look, [k]: v }; if (!HAIRS[o.sex].includes(o.style)) o.style = HAIRS[o.sex][0]; p.look = o; draw(); };
     const draw = () => {
       portrait(c, p.look, true, i ? 0 : 1);
       rows.replaceChildren(...OPTIONS.flatMap(([k, label, of, pre]) => {
@@ -2131,9 +2151,9 @@ function createScreen() {
         return [r];
       }));
     };
-    left.append(c, button('dice', 'u_random', () => { const o = { ...p.look }; for (const [k, , of] of OPTIONS) { const l = of(o, p); if (l) o[k] = pick(l); } if (Math.random() < .5) o.hat = 'none'; p.look = o; p.pers = pick(PERS); createScreen(); }));
+    left.append(c, button('dice', 'u_random', () => { const o = { ...p.look }; for (const [k, , of] of OPTIONS) { const l = of(o, p); if (l) o[k] = pick(l); } if (Math.random() < .5) o.hat = 'none'; if (isMinji(p)) o.hair = HAIRC[0]; p.look = o; p.pers = pick(PERS); createScreen(); }));
     const nm = el('div', 'row line'), lb = el('label', 'lab', 'u_name'), inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 8; inp.value = p.name; inp.id = 'name' + i; lb.htmlFor = inp.id;
-    inp.oninput = () => { p.name = inp.value; go.disabled = cfg.people.some(q => !q.name.trim()); isMinji(p) ? set('hair', HAIRC[0]) : draw(); }; nm.append(lb, inp);
+    inp.oninput = () => { p.name = inp.value; go.disabled = cfg.people.some(q => !q.name.trim()); draw(); }; nm.append(lb, inp);
     const r = el('div', 'row line'), g = el('div', 'opts'), d = el('p', 'pd', 'pd_' + p.pers), fact = el('p', 'pf', 'pf_' + p.pers); r.append(el('span', 'lab', 'u_pers'), g);
     PERS.forEach(q => { const b = button(q === p.pers ? 'on' : '', 'p_' + q, () => { p.pers = q; [...g.children].forEach((e, m) => e.classList.toggle('on', PERS[m] === q)); d.textContent = t('pd_' + q); fact.textContent = t('pf_' + q); }); g.append(b); });
     left.append(d, fact); right.append(nm, r, rows); draw(); who.append(left, right); two.append(who);
@@ -2194,7 +2214,11 @@ function updatePanel() {
   $('money').textContent = won(G.money);
   const s = ui.sel; if (!s) return;
   redraw('tabs', 'sel' + s.i, () => G.sims.map(q => { const b = el('button', q === s ? 'on' : ''), c = document.createElement('canvas'); c.width = c.height = 120; portrait(c, q.look); b.append(c, q.name); b.onclick = () => selectSim(q); return b; }));
-  const n = s.needs;
+  const n = s.needs, low = [n.hunger, n.sleep, n.bladder].some(v => v < 18), sad = moodOf(s) < 35, far = G.rel < -20;
+  redraw('mini', [ui.tab, low, sad, far].join(), () => [['needs', 'u_needs', low], ['mood', 'n_mood', sad], ['bond', 'r_rel', far]].map(([k, id, warn]) => {
+    const b = button((ui.tab === k ? 'on' : '') + (warn ? ' warn' : ''), id, () => { ui.tab = ui.tab === k ? '' : k; updatePanel(); }); b.setAttribute('aria-expanded', ui.tab === k); return b;
+  }));
+  $('panel').dataset.tab = ui.tab || '';
   redraw('needs', [n.hunger, n.sleep, n.bladder].map(Math.round).join(), () => ['hunger', 'sleep', 'bladder'].map(k => bar('n_' + k, n[k], crit(n[k]))));
   const md = Math.round(moodOf(s));
   redraw('moodHead', 'm' + md, () => [el('span', '', 'n_mood'), bar(null, md, md < 15 ? 'crit' : md < 40 ? 'low' : ''), el('span', '', md < 15 ? 'mood_vbad' : md < 35 ? 'mood_bad' : md < 60 ? 'mood_mid' : md < 80 ? 'mood_good' : 'mood_vgood')]);
@@ -2289,15 +2313,26 @@ function review(all) {
 // ───────── 카메라와 입력 ─────────
 function resize() { view.dpr = devicePixelRatio || 1; cv.width = innerWidth * view.dpr; cv.height = innerHeight * view.dpr; if (!view.moved) fit(); }
 function fit() {
-  const foot = ui.buy ? $('shop').offsetHeight : $('panel').offsetHeight, top = 74, h = innerHeight - foot - top - 30;
+  const foot = ui.buy ? $('shop').offsetHeight : $('mini').offsetHeight ? 100 : $('panel').offsetHeight, top = 74, h = innerHeight - foot - top - 30;
   view.zoom = clamp(Math.min(innerWidth / ((W + H + 1.5) * TW / 2), h / ((W + H) * TH / 2 + 2.9 * ZU)), .42, 1.8);
   const [mx, my] = P(W / 2, H / 2, 1.1); view.x = innerWidth / 2 - mx * view.zoom; view.y = top + h / 2 - my * view.zoom; view.moved = false;
 }
 const world = e => [(e.clientX - view.x) / view.zoom, (e.clientY - view.y) / view.zoom];
-let drag = null;
-cv.onpointerdown = e => { drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, far: false }; cv.setPointerCapture(e.pointerId); };
+let drag = null, pinch = null; const fingers = new Map();
+// 두 손가락: 벌리면 확대, 오므리면 축소, 같이 밀면 이동
+function twoFingers() { const [a, b] = [...fingers.values()]; return { d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
+function startPinch() { const p = twoFingers(); pinch = { d: p.d, zoom: view.zoom, wx: (p.x - view.x) / view.zoom, wy: (p.y - view.y) / view.zoom }; drag = null; }
+function liftFinger(e) {
+  fingers.delete(e.pointerId); if (!pinch) return false;
+  if (fingers.size >= 2) startPinch();
+  else { pinch = null; const [p] = fingers.values(); drag = p ? { x: p.x, y: p.y, vx: view.x, vy: view.y, far: true } : null; }       // 남은 손가락으로 이어서 밀기
+  return true;
+}
+cv.onpointerdown = e => { $('tip').hidden = true; fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (fingers.size > 1) { cv.setPointerCapture(e.pointerId); closeMenu(); return startPinch(); } drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, far: false }; cv.setPointerCapture(e.pointerId); };
 cv.onpointermove = e => {
-  if (drag && (drag.far || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6)) { drag.far = true; view.moved = true; view.x = drag.vx + e.clientX - drag.x; view.y = drag.vy + e.clientY - drag.y; return; }
+  if (fingers.has(e.pointerId)) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch) { const p = twoFingers(); view.zoom = clamp(pinch.zoom * p.d / pinch.d, .3, 3); view.x = p.x - pinch.wx * view.zoom; view.y = p.y - pinch.wy * view.zoom; view.moved = true; return; }
+  if (drag && (drag.far || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > (e.pointerType === 'touch' ? 10 : 6))) { drag.far = true; view.moved = true; view.x = drag.vx + e.clientX - drag.x; view.y = drag.vy + e.clientY - drag.y; return; }
   if (!G.started) return;
   if (ui.ghost) moveGhost(e);
   else if (ui.hits.length) { const q = pickAt(ui, ...world(e)); cv.style.cursor = q.item || q.mess || (q.sim && !ui.buy) ? 'pointer' : 'default'; }
@@ -2306,8 +2341,9 @@ function moveGhost(e) {
   const [x, y] = world(e), gx = (x / (TW / 2) + y / (TH / 2)) / 2, gy = (y / (TH / 2) - x / (TW / 2)) / 2, [w, d] = size(ui.ghost);
   ui.ghost.x = clamp(Math.floor(gx - (w - 1) / 2), 0, W - w); ui.ghost.y = clamp(Math.floor(gy - (d - 1) / 2), 0, H - d);
 }
-cv.onpointercancel = () => drag = null;
+cv.onpointercancel = e => { if (!liftFinger(e)) drag = null; };
 cv.onpointerup = e => {
+  if (liftFinger(e)) return;
   const far = drag && drag.far; drag = null; if (far || !G.started) return;
   if (ui.ghost) { moveGhost(e); return dropGhost(); }
   if (!$('menu').hidden) return closeMenu();
