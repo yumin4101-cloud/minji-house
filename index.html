@@ -311,6 +311,10 @@ const TEXT = {
     '{a}와(과) {b}은(는) 결혼했습니다! 하객들은 뷔페 이야기밖에 없지만요.',
     '{a}와(과) {b}은(는) 결혼했습니다! 축의금을 세어 보니, 정말 사랑만으로 살아야겠어요.',
     '{a}와(과) {b}은(는) 결혼했습니다! 달라진 건 없습니다. 집을 나가기가 좀 더 번거로워졌을 뿐이죠.']],
+  breakup: ['263', NEW, [
+    '{a}와(과) {b}은(는) 헤어졌습니다. 방은 그대로 같이 씁니다.',
+    '{a}와(과) {b}은(는) 헤어졌습니다. 좋은 친구로 남기로 했다네요. 잘도 그러겠네요.',
+    '{a}와(과) {b}은(는) 헤어졌습니다. 이제 냉장고만 함께 쓰는 사이입니다.']],
   divorce: ['47', OK, [
     '{a}와(과) {b}은(는) 이혼했습니다. 소파는 반으로 나눌 수 없어서 아직 협의 중입니다.',
     '{a}와(과) {b}은(는) 이혼했습니다. 서로 TV를 갖겠다고 싸우는데, 결혼 생활 중 가장 열띤 대화네요.',
@@ -338,6 +342,8 @@ const TEXT = {
   m_cold: ['58', OK, ['찬물 샤워']],        md_cold: ['58', OK, ['정신이 번쩍 듭니다. 정신만요.']],
   m_floor: ['59', OK, ['바닥에서 잠']],     md_floor: ['59', OK, ['허리가 어제 일을 기억합니다.']],
   m_sick: ['60', OK, ['건강 나쁨']],        md_sick: ['60', OK, ['몸이 좀 찌뿌둥하네요. 이 게임에는 약이 없으니 조심하세요.']],
+  m_broke: ['265', NEW, ['이별함']],         md_broke: ['265', NEW, ['노래 가사가 전부 제 얘기 같습니다.']],
+  m_divorced: ['266', NEW, ['이혼함']],      md_divorced: ['266', NEW, ['서류 한 장이었습니다. 생각보다 얇더라고요.']],
   m_dumped: ['61', OK, ['차였음']],         md_dumped: ['61', OK, ['괜찮습니다. 괜찮다고 했잖아요.']],
   m_fired: ['62', OK, ['해고당함']],        md_fired: ['62', OK, ['이젠 월요일이 두렵지 않아요. 월말이 두렵죠.']],   // 2단계
   m_grief: ['63', OK, ['상실']],            md_grief: ['63', OK, ['오늘따라 손이 시렵네요...']],                      // 2단계
@@ -438,7 +444,7 @@ const TEXT = {
   w_head: ['242', OK, ['어서 오세요!']],
   // 큰 창의 제목
   pt_love_no: ['244', OK, ['차였음']], pt_die: ['245', OK, ['죽음']],
-  pt_love_yes: ['246', NEW, ['연인 탄생']], pt_marry: ['247', NEW, ['결혼']], pt_divorce: ['248', NEW, ['이혼']],
+  pt_love_yes: ['246', NEW, ['연인 탄생']], pt_marry: ['247', NEW, ['결혼']], pt_divorce: ['248', NEW, ['이혼']], pt_breakup: ['264', NEW, ['이별']],
   w_body: ['243', OK, ['게임에 오신 것을 환영합니다! 가구를 배치하고, 가구 및 사람과 상호작용하게 하여 그들이 어떻게 사는지 지켜보세요! 가만히 놔두면 알아서 자신의 삶을 삽니다. 백문이 불여일견. 일단 한번 해 보세요!']],
   u_sound: ['201', NEW, ['소리 켜짐']], u_mute: ['202', NEW, ['소리 꺼짐']],
 };
@@ -478,12 +484,12 @@ const START_MONEY = 3000000, SHOP_COST = 40000, SHOP_FOOD = 6;
 const KINDS = {
   bed: { tiers: [
     { price: 180000, w: 1, d: 2, rate: 11, slots: [{ x: .5, y: 1, z: .46, pose: 'lie' }] },
-    { price: 900000, w: 2, d: 2, rate: 14, plus: 5, slots: [{ x: .5, y: 1, z: .5, pose: 'lie' }, { x: 1.5, y: 1, z: .5, pose: 'lie' }] }] },
+    { price: 900000, w: 2, d: 2, rate: 14, plus: 10, slots: [{ x: .5, y: 1, z: .5, pose: 'lie' }, { x: 1.5, y: 1, z: .5, pose: 'lie' }] }] },
   fridge: { front: true, tiers: [{ price: 250000, w: 1, d: 1, keep: 3 }, { price: 1200000, w: 1, d: 1, keep: 7 }] },
   stove: { front: true, tiers: [{ price: 150000, w: 1, d: 1, food: 55 }, { price: 800000, w: 1, d: 1, food: 75 }] },
   table: { tiers: [
     { price: 90000, w: 3, d: 1, slots: [{ x: .5, y: .5, z: .42, pose: 'sit', face: 1 }, { x: 2.5, y: .5, z: .42, pose: 'sit', face: 3 }] },
-    { price: 450000, w: 3, d: 1, plus: 5, slots: [{ x: .5, y: .5, z: .42, pose: 'sit', face: 1 }, { x: 2.5, y: .5, z: .42, pose: 'sit', face: 3 }] }] },
+    { price: 450000, w: 3, d: 1, plus: 10, slots: [{ x: .5, y: .5, z: .42, pose: 'sit', face: 1 }, { x: 2.5, y: .5, z: .42, pose: 'sit', face: 3 }] }] },
   shower: { front: true, tiers: [
     { price: 200000, w: 1, d: 1, fast: 1, slots: [{ x: .5, y: .5, z: .08, pose: 'stand', face: 0 }] },
     { price: 950000, w: 1, d: 1, fast: .6, mood: 'fresh', slots: [{ x: .5, y: .5, z: .08, pose: 'stand', face: 0 }] }] },
@@ -498,10 +504,10 @@ const KINDS = {
 
 // 무드렛: [기분, 지속 시간(시간)]. 지속 시간이 0이면 상태가 풀릴 때까지.
 const MOOD = {
-  meal: [15, 6], cried: [10, 4], love: [25, 0], slept: [10, 8],
-  house: [-15, 0], body: [-10, 0], cold: [-10, 3], floor: [-15, 24], sick: [-20, 0], dumped: [-25, 24], fired: [-40, 72], grief: [-50, 168],
-  talk: [6, 4], awkward: [-4, 2], fight: [-15, 8], vent: [6, 3], shame: [-15, 6],
-  drama: [10, 4], comedy: [12, 3], news: [-6, 3], nagged: [-7, 4], kiss: [12, 5], fresh: [5, 4], bidet: [4, 3],
+  meal: [30, 6], cried: [20, 4], love: [50, 0], slept: [20, 8],
+  house: [-30, 0], body: [-20, 0], cold: [-20, 3], floor: [-30, 24], sick: [-40, 0], dumped: [-50, 24], broke: [-70, 24], divorced: [-90, 48], fired: [-80, 72], grief: [-100, 168],
+  talk: [12, 4], awkward: [-8, 2], fight: [-30, 8], vent: [12, 3], shame: [-30, 6],
+  drama: [20, 4], comedy: [24, 3], news: [-12, 3], nagged: [-14, 4], kiss: [24, 5], fresh: [10, 4], bidet: [8, 3],
 };
 const CHANNEL_MOOD = ['news', 'drama', 'comedy', null];
 
@@ -721,7 +727,7 @@ function romChange(v) { G.rom = clamp(G.rom + v); }
 
 // ───────── 행동 ─────────
 const ACT = {
-  goto: function* (s, a) { yield* walk(s, [[a.x, a.y]]); yield* spend(s, 8); },
+  goto: function* (s, a) { yield* walk(s, [[a.x, a.y]]); },
   shop: function* (s, a) {
     const f = a.f; if (!(yield* goTo(s, f))) return;
     if (f.spoiled || f.food > 2 || G.money < SHOP_COST) return think(s, '💸');
@@ -908,6 +914,12 @@ function askTo(s, o, act) {
   if (chance(s, o, .5) && act) { cancelAll(o); o.queue.push({ ...act, auto: true }); think(o, '👌'); }
   else { say(o, 's_askno'); bad(s, o, 3); }
 }
+// 헤어짐과 이혼: 관계, 설렘, 두 사람 기분이 한꺼번에 떨어짐. 말을 꺼낸 쪽(s)은 조금 덜 힘듦
+function split(s, o, mood, rel, rom) {
+  G.status = 'ex'; relChange(-rel); romChange(-rom);
+  for (const q of [s, o]) { dropMood(q, 'love'); dropMood(q, 'kiss'); addMood(q, mood, 0, q === s ? 20 : 0); }
+  think(o, '💔', 2500);
+}
 const loveOk = () => G.rel > -20;
 const SOCIAL = {
   chat: { icons: ['☕', '🌧️', '🐱', '📰', '🍜', '🏠', '💼'], end(s, o) { if (chance(s, o, .65)) good(s, o, 5); else if (!flop(s, o, 2)) think(o, '💬'); } },
@@ -931,8 +943,8 @@ const SOCIAL = {
   propose: { love: 1, show: () => G.status === 'lover' && G.rom >= 65 && G.rel >= 35, icons: ['💍'], end(s, o) {
     if (Math.random() < clamp(G.rom / 120 + G.rel / 250, .1, .95)) { G.status = 'spouse'; romChange(10); pay(Math.min(Math.max(0, G.money), 500000), s); G.notify('marry', { a: s.name, b: o.name, who: s.i }, true); }
     else { romChange(-12); addMood(s, 'dumped'); think(o, '🙅', 2500); } } },
-  break: { love: 1, show: () => G.status === 'lover', icons: ['💔'], end(s, o) { G.status = 'ex'; romChange(-40); relChange(-20); addMood(o, 'dumped'); think(o, '💔', 2500); } },
-  divorce: { love: 1, show: () => G.status === 'spouse', icons: ['💔', '📄'], end(s, o) { G.status = 'ex'; romChange(-60); relChange(-30); addMood(o, 'dumped'); addMood(s, 'fight', 12); G.notify('divorce', { a: s.name, b: o.name, who: s.i }, true); } },
+  break: { love: 1, show: () => G.status === 'lover', icons: ['💔'], end(s, o) { split(s, o, 'broke', 50, 60); G.notify('breakup', { a: s.name, b: o.name, who: o.i }, true); } },
+  divorce: { love: 1, show: () => G.status === 'spouse', icons: ['💔', '📄'], end(s, o) { split(s, o, 'divorced', 80, 100); G.notify('divorce', { a: s.name, b: o.name, who: s.i }, true); } },
 };
 const cookable = s => byKind('fridge').some(f => f.food > 0 && !f.spoiled) && byKind('stove').find(f => !f.on && reach(s, useTiles(f)));
 
@@ -2114,7 +2126,7 @@ G.notify = (textId, v, big) => {
 };
 G.float = (s, text) => { ui.floats.push({ s, text, at: G.clock }); if (text === '♥') Sound.play('heart'); else if (text.endsWith('원')) Sound.play('coin'); };
 // 큰 창마다 [제목, 표정]. 표정은 glad 기쁨, sad 슬픔, mad 화남
-const POPUP = { love_yes: ['pt_love_yes', 'glad'], love_no: ['pt_love_no', 'sad'], marry: ['pt_marry', 'glad'], divorce: ['pt_divorce', 'mad'] };
+const POPUP = { love_yes: ['pt_love_yes', 'glad'], love_no: ['pt_love_no', 'sad'], marry: ['pt_marry', 'glad'], divorce: ['pt_divorce', 'mad'], breakup: ['pt_breakup', 'sad'] };
 Object.keys(TEXT).filter(k => /^die/.test(k)).forEach(k => POPUP[k] = ['pt_die', 'sad']);      // 2단계
 function showModal() {
   if (!$('modal').hidden || !ui.modals.length) return;
