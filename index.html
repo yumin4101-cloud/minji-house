@@ -1,0 +1,2312 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>제목 없는 집</title>
+<style>
+:root { --ink:#3A2A2C; --soft:#7D6A66; --paper:#FFF8E8; --line:#E6D8BC; --coral:#FF6B57; --deep:#C6413A; --green:#49A79B; --yellow:#FFD35E; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+html,body { margin:0; height:100%; overflow:hidden; background:#C4E6B8; color:var(--ink); font:500 14px/1.45 "Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif; word-break:keep-all; }
+button { font:inherit; font-weight:700; color:inherit; background:var(--paper); border:0; border-radius:10px; padding:7px 12px; cursor:pointer; }
+button:hover { background:#FFF1D2; }
+button:focus-visible, input:focus-visible { outline:3px solid var(--yellow); outline-offset:1px; }
+button:disabled { opacity:.45; cursor:default; }
+#view { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+.big { background:var(--coral); color:#4a0f08; padding:12px 22px; border-radius:14px; box-shadow:0 4px 0 var(--deep); font-size:15px; }
+.big:hover { background:#FF806E; }
+.big:active { transform:translateY(3px); box-shadow:0 1px 0 var(--deep); }
+.mark .unrev { text-decoration:underline dashed #D99A00 1.5px; text-underline-offset:3px; }
+
+#top { position:fixed; top:14px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:14px; background:var(--ink); color:#fff; padding:7px 16px; border-radius:16px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+#clock { font-weight:800; font-size:16px; min-width:118px; }
+#money { font-weight:800; font-size:16px; color:var(--yellow); min-width:104px; text-align:right; }
+#speeds { display:flex; gap:3px; }
+#speeds button { background:#64504F; height:30px; min-width:34px; padding:0 9px; display:flex; align-items:center; justify-content:center; gap:1px; }
+#speeds button.on { background:var(--yellow); }
+.pl { border:5px solid transparent; border-left:8px solid #fff; border-right:0; }
+.pz { width:10px; height:11px; border:solid #fff; border-width:0 3px; }
+.on .pl { border-left-color:var(--ink); } .on .pz { border-color:var(--ink); }
+#corner { position:fixed; top:14px; right:14px; }
+
+#panel, #shop { position:fixed; left:14px; right:14px; bottom:14px; max-width:1180px; margin:auto; background:var(--paper); border-radius:20px; padding:14px 18px; box-shadow:0 5px 0 var(--ink); }
+#panel { display:grid; grid-template-columns:auto 180px minmax(190px,1.3fr) minmax(190px,1fr) auto; gap:22px; align-items:center; min-height:128px; }
+#tabs { display:flex; gap:8px; }
+#tabs button { padding:5px 5px 3px; width:74px; text-align:center; background:#FBEBC8; border-radius:14px; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#tabs button.on { background:var(--yellow); }
+#tabs canvas { width:60px; height:60px; display:block; margin:auto; border-radius:10px; background:#A9DDF2; }
+.bar { display:grid; grid-template-columns:52px 1fr; align-items:center; gap:8px; margin:5px 0; font-weight:700; font-size:13px; }
+.bar i { display:block; height:13px; border-radius:7px; background:#EAD9B8; overflow:hidden; position:relative; }
+.bar b { position:absolute; inset:0 auto 0 0; border-radius:7px; background:var(--green); transition:width .25s; }
+.bar b.low { background:#F2A53B; } .bar b.crit { background:var(--deep); animation:blink .7s infinite alternate; }
+.bar b.rom { background:#E8788A; } .bar u { position:absolute; left:50%; top:0; bottom:0; width:2px; background:#fff; }
+@keyframes blink { to { opacity:.45; } }
+#moodHead { display:flex; align-items:center; gap:10px; font-weight:800; }
+#moodHead i { flex:1; }
+#moodHead .bar { flex:1; margin:0; grid-template-columns:1fr; }
+#moodlets { display:flex; flex-wrap:wrap; gap:5px; margin-top:9px; min-height:56px; align-content:flex-start; }
+.ml { font-weight:700; font-size:12.5px; border-radius:9px; padding:3px 8px; background:#D6ECDD; color:#1F5B4C; cursor:help; height:26px; }
+.ml.bad { background:#FBD9D3; color:#8C241C; }
+#queue { display:flex; flex-wrap:wrap; gap:5px; min-height:32px; margin-bottom:6px; }
+.q { font-size:12.5px; padding:4px 9px; background:#FBEBC8; } .q.now { background:var(--ink); color:#fff; } .q.auto { background:none; color:var(--soft); cursor:default; padding-left:0; }
+.q.now:hover { background:#64504F; }
+.none { color:var(--soft); }
+#bond > span { font-weight:800; font-size:13px; }
+
+#toasts { position:fixed; right:14px; top:66px; width:310px; display:flex; flex-direction:column; gap:8px; }
+.toast { background:var(--paper); border-radius:14px; padding:11px 15px; text-align:left; font-weight:600; line-height:1.5; box-shadow:0 3px 0 var(--ink); animation:in .22s ease-out; }
+@keyframes in { from { transform:translateX(30px); opacity:0; } }
+#menu { position:fixed; background:var(--ink); border-radius:14px; padding:6px; display:flex; flex-direction:column; gap:2px; min-width:142px; max-height:70vh; overflow:auto; z-index:5; }
+#menu button { background:none; color:#fff; text-align:left; } #menu button:hover, #menu button:focus-visible { background:#64504F; }
+#menu button.love { color:#FFB9C4; }
+#tip { position:fixed; max-width:260px; background:var(--ink); color:#fff; border-radius:12px; padding:9px 13px; z-index:9; pointer-events:none; }
+#tip small { display:block; color:var(--yellow); font-weight:700; }
+#modal, #review, #create { position:fixed; inset:0; background:rgba(58,42,44,.5); display:grid; place-items:center; z-index:10; padding:16px; overflow:auto; }
+.card { background:var(--paper); border-radius:24px; padding:30px 32px 26px; width:min(430px,100%); text-align:center; box-shadow:0 7px 0 var(--ink); }
+.card p { font-size:18px; font-weight:700; line-height:1.6; margin:0 0 22px; text-wrap:balance; }
+
+#shopTop { display:flex; justify-content:space-between; align-items:center; gap:14px; margin-bottom:10px; min-height:36px; }
+#shopHelp { color:var(--soft); } #shopTools { display:flex; gap:8px; white-space:nowrap; }
+#shopTools button { background:#FBEBC8; } #shopTools .big { background:var(--coral); padding:7px 16px; }
+#catalog { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; }
+.it { flex:0 0 112px; background:#FBEBC8; border-radius:14px; padding:6px; font-size:12.5px; line-height:1.35; }
+.it.on { background:var(--yellow); } .it canvas { width:84px; height:72px; display:block; margin:0 auto 3px; }
+.it span { display:block; } .it em { font-style:normal; color:var(--soft); font-weight:600; } .it.on em { color:var(--ink); }
+#shopInfo { min-height:24px; margin-top:6px; font-weight:600; }
+
+#create { background:#C4E6B8; }
+.form { background:var(--paper); border-radius:26px; padding:26px 30px; width:min(880px,100%); box-shadow:0 7px 0 var(--ink); }
+.form h1 { margin:0; font-size:30px; font-weight:900; } .form > p { margin:2px 0 18px; color:var(--soft); }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:26px; }
+.who { display:grid; grid-template-columns:112px 1fr; gap:16px; }
+.who canvas { width:112px; height:150px; background:#A9DDF2; border-radius:18px; }
+.who .dice { width:100%; margin-top:8px; background:#FBEBC8; }
+.row { margin-bottom:9px; } .row label, .lab { display:block; font-weight:800; font-size:12.5px; margin-bottom:3px; }
+input[type=text] { font:inherit; font-weight:700; width:100%; border:2px solid var(--line); border-radius:10px; padding:6px 10px; color:var(--ink); background:#fff; }
+.sw { display:flex; gap:6px; flex-wrap:wrap; } .sw button { width:26px; height:26px; padding:0; border-radius:50%; border:3px solid #fff; box-shadow:0 0 0 1.5px var(--line); }
+.sw button.on { box-shadow:0 0 0 3px var(--ink); }
+.opts { display:flex; flex-wrap:wrap; gap:5px; } .opts button { background:#FBEBC8; padding:5px 10px; font-size:13px; } .opts button.on { background:var(--ink); color:#fff; }
+.pd { min-height:42px; margin:6px 0 0; font-size:13px; color:var(--soft); }
+.foot { display:flex; align-items:center; gap:14px; margin-top:14px; } .foot .big { margin-left:auto; }
+.sheet { background:var(--paper); border-radius:22px; width:min(820px,100%); max-height:86vh; display:flex; flex-direction:column; overflow:hidden; }
+.sheet header { display:flex; gap:8px; padding:16px 20px; border-bottom:2px solid var(--line); } .sheet header button { background:#FBEBC8; } .sheet header .on { background:var(--ink); color:#fff; } .sheet header .end { margin-left:auto; }
+#reviewList { overflow:auto; padding:6px 20px 20px; }
+.rv { display:grid; grid-template-columns:52px 1fr; gap:10px; padding:7px 0; border-bottom:1px solid var(--line); } .rv b { font-variant-numeric:tabular-nums; } .rv.new b { color:#A86F00; } .rv div + div { margin-top:3px; }
+@media (max-width:980px) { #panel { grid-template-columns:auto 1fr 1fr; gap:12px 18px; } #doing { grid-column:1/3; } #btnBuy { justify-self:end; } #corner { top:66px; } #toasts { width:250px; top:112px; } }
+@media (max-width:640px) { .two { grid-template-columns:1fr; } #panel { grid-template-columns:auto 1fr; } #doing, #moodBox { grid-column:1/-1; } #moodlets { min-height:28px; } #corner { top:62px; } #btnBuy { position:fixed; top:62px; left:14px; padding:7px 18px; } #panel { padding:10px 14px; gap:8px 14px; } #queue { margin-bottom:0; } #moodlets { min-height:57px; } #toasts { top:108px; } #top { gap:8px; padding:7px 10px; } #clock,#money { min-width:0; font-size:14px; } }
+@media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
+
+/* 카툰 테두리 */
+#panel, #shop, .toast, .card, .form, .sheet, #tip { border:3px solid var(--ink); }
+.big { border:2.5px solid var(--ink); box-shadow:0 4px 0 var(--ink); } .big:active { box-shadow:0 1px 0 var(--ink); }
+#tabs canvas { background:#BFE6F2; border:2px solid var(--ink); } .bar i { border:2px solid var(--ink); height:15px; }
+.opts button, .it, #shopTools button, .dice, #corner button, .sheet header button { border:2px solid var(--ink); } #shopTools .big { background:var(--coral); }
+.form { width:min(1060px,100%); } .who { grid-template-columns:140px 1fr; } .who canvas { width:140px; height:165px; background:#BFE6F2; border:3px solid var(--ink); }
+.row.line { display:grid; grid-template-columns:48px 1fr; align-items:center; margin-bottom:7px; } .row.line .lab { margin:0; } .opts button { padding:3px 9px; } .opts button.on { background:var(--yellow); color:var(--ink); }
+.sw button { border:2px solid var(--ink); box-shadow:none; } .sw button.on { box-shadow:0 0 0 2px var(--paper), 0 0 0 5px var(--ink); } .sw { gap:9px; padding:3px; }
+#create { place-items:start center; } #create .card { margin-top:30vh; }
+@media (max-width:900px) { .two { grid-template-columns:1fr; } }
+@media (max-width:420px) { .who { grid-template-columns:1fr; } }
+/* 문구 검토: 상황 설명 */
+.rv { padding:10px 0; row-gap:3px; } .rv .where { grid-column:1/-1; margin:0; color:var(--soft); font-size:12.5px; font-weight:600; } .rv div + div { margin-top:0; }
+.where em { font-style:normal; font-weight:800; color:var(--ink); background:#EAD9B8; border-radius:6px; padding:1px 6px; margin-right:6px; }
+/* 성격: 실제로 다른 점 */
+.pf { margin:8px 0 0; padding:8px 10px; background:#FBEBC8; border-radius:10px; font-size:12.5px; line-height:1.45; font-weight:600; white-space:pre-line; }
+.rv div { white-space:pre-line; }
+/* 환영 창 */
+.welcome .card { position:relative; width:min(480px,100%); margin-top:150px; padding-top:118px; }
+#hello { position:absolute; left:50%; top:-196px; width:420px; height:300px; transform:translateX(-50%); pointer-events:none; }
+#modalHead { font-size:36px; font-weight:800; line-height:1.2; margin:0 0 14px; } .welcome .card p { font-size:16px; font-weight:600; }
+/* 큰 창: 왼쪽 위 테두리에 걸쳐 선 캐릭터 */
+.scene .card { position:relative; margin-top:110px; }
+.scene #hello { left:-10px; top:-132px; width:200px; height:200px; transform:none; }
+/* 스스로 하는 행동 */
+.q.self { background:none; color:var(--soft); box-shadow:inset 0 0 0 2px var(--line); } .q.self:hover { background:#FBEBC8; color:var(--ink); }
+/* 로딩: 걷는 캐릭터 */
+.stroll { display:block; width:min(280px,100%); margin:-6px auto 10px; } #create .card:has(.stroll) { margin-top:18vh; padding-bottom:12px; }
+/* 시작 화면: 저장된 집 */
+.home .card { position:relative; width:min(480px,100%); margin-top:215px !important; padding-top:118px; } .home h2 { font-size:30px; font-weight:800; line-height:1.2; margin:0 0 8px; } .home .card p { font-size:16px; font-weight:600; }
+.hi { position:absolute; left:50%; top:-196px; width:420px; height:300px; transform:translateX(-50%); pointer-events:none; }
+.pair { display:flex; justify-content:center; align-items:center; gap:12px; flex-wrap:wrap; } .pair button:not(.big) { background:#FBEBC8; border:2.5px solid var(--ink); border-radius:14px; padding:12px 18px; font-size:15px; }
+.home .logo { margin:max(20px,9vh) 0 0; text-align:center; font-size:clamp(46px,13vw,92px); font-weight:900; line-height:1.1; letter-spacing:-.03em; color:#FFF7E8; -webkit-text-stroke:clamp(10px,2.4vw,16px) var(--ink); paint-order:stroke fill; text-shadow:0 7px 0 var(--ink); text-decoration:none; }
+#create.home { align-content:start; }
+
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="top" hidden>
+  <div id="clock"></div>
+  <div id="speeds" role="group" aria-label="속도">
+    <button data-s="0" aria-label="일시정지"><i class="pz"></i></button>
+    <button data-s="1" aria-label="보통 속도"><i class="pl"></i></button>
+    <button data-s="4" aria-label="빠르게"><i class="pl"></i><i class="pl"></i></button>
+    <button data-s="14" aria-label="아주 빠르게"><i class="pl"></i><i class="pl"></i><i class="pl"></i></button>
+  </div>
+  <div id="money"></div>
+</div>
+<div id="corner" hidden><button id="btnSound"></button> <button id="btnReview"></button> <button id="btnExit"></button></div>
+<div id="toasts" aria-live="polite"></div>
+
+<div id="panel" hidden>
+  <div id="tabs"></div>
+  <div id="needs"></div>
+  <div id="moodBox"><div id="moodHead"></div><div id="moodlets"></div></div>
+  <div id="doing"><div id="queue"></div><div id="bond"></div></div>
+  <button id="btnBuy" class="big"></button>
+</div>
+
+<div id="shop" hidden>
+  <div id="shopTop"><span id="shopHelp"></span><span id="shopTools"></span></div>
+  <div id="catalog"></div>
+  <div id="shopInfo"></div>
+</div>
+
+<div id="menu" hidden></div>
+<div id="tip" hidden></div>
+<div id="modal" hidden><div class="card"><canvas id="hello" width="840" height="600" aria-hidden="true" hidden></canvas><h2 id="modalHead" hidden></h2><p id="modalText"></p><button id="modalOk" class="big"></button></div></div>
+<div id="review" hidden><div class="sheet"><header></header><div id="reviewList"></div></div></div>
+<div id="create"></div>
+
+<script>window.SHARE = true;</script>
+<script>
+// 게임에 나오는 모든 글이 이 파일에 있습니다. 여기만 고치면 게임에 바로 반영됩니다.
+//
+//  [번호, 상태, 문구들]
+//  상태: OK = 검토 완료 / NEW = 미검토 (게임에서 노란 점선으로 표시됨)
+//  문구가 여러 개면 그중 하나가 랜덤으로 나옵니다.
+//  {a}, {b}는 캐릭터 이름입니다. "은(는)", "와(과)"는 이름에 맞춰 자동으로 바뀝니다.
+const OK = true, NEW = false;
+
+const TEXT = {
+  // ───────── 가구 설명 ─────────
+  d_bed:    ['1', OK, ['세계 최고의 대학이 어딘지 아십니까? 바로 침 대입니다. 학벌, 그런 게 무슨 필요죠? 꿈이나 꾸면 그만이죠.']],
+  d_fridge: ['2', OK, ['배고플 때 안성맞춤. 여러 번 열어본다고 내용물이 바뀌진 않아요.']],
+  d_stove:  ['3', OK, ['요리도 할 수 있고, 불도 낼 수 있고, 그야말로 일석이조지요.']],
+  d_table:  ['4', OK, ['2인용. 대화는 별도 구매입니다.']],
+  d_shower: ['5', OK, ['울고 싶으신가요? 샤워기를 아주 강하게 틀어보세요!']],
+  d_toilet: ['6', OK, ['이 집에서 유일하게 혼자 있는 곳. 둘이 있으면 좀 곤란해지죠.']],
+  d_sofa:   ['7', OK, ['앉으면 소파, 누우면 침대, 싸우면 내 방입니다.']],
+  d_tv:     ['8', OK, [
+    '남들은 어떻게 사는지 궁금하세요? 여기 나오는 사람들은 다 잘 삽니다.',
+    '대화가 끊겨 어색하신가요? 켜 두세요. 앞으로도 쭉 안 하셔도 됩니다.',
+    '채널이 200개! 볼 게 없다는 사실을 200번 확인할 수 있습니다.']],
+
+  // 가구 하나하나의 설명 (번호는 가구 이름과 같음)
+  d_bed1: ['142', OK, ['2인용 침대입니다. 뭐가 로맨틱하냐고요? 엄마한테 가서 물어보세요.']],
+  d_fridge1: ['144', OK, ['배고플 때 안성맞춤. 여러 번 열어본다고 내용물이 바뀌진 않아요. 문이 두 개라 더 많이 열고 닫고 할 수 있어요!']],
+  d_stove0: ['145', OK, ['요리도 할 수 있고 불도 낼 수 있고, 그야말로 일석이조지요. 중고나라에서 산 거라 예전 주인의 썩은 내는 좀 나지만요.']],
+  d_stove1: ['146', OK, ['요리도 할 수 있고 불도 낼 수 있고, 그야말로 일석이조지요. 오븐은 장식입니다.']],
+  d_toilet1: ['152', OK, ['갑자기 나오는 물줄기에 너무 놀라지 마세요. 최신 기술이랍니다.']],
+  d_tv0: ['155', OK, ['오래된 TV죠... 절대 동네 쓰레기장에서 주워 왔다는 사실은 비밀입니다.']],
+  d_tv1: ['156', OK, ['화면이 겁나 커요! 눈에 다 들어오지도 않는데, TV는 우선 크고 봐야 한다고요.']],
+
+  // ───────── 욕구 알림 ─────────
+  warn_bladder: ['9', OK, ['{a}은(는) 용변 욕구가 바닥에 다다랐습니다. 싸는 거 참는 사람이 세상에서 제일 멍청한 거 모르세요?']],
+  warn_sleep:   ['10', OK, ['{a}은(는) 너무 졸립니다. 더 헛소리를 하기 전에 빨리 재웠어야죠.']],
+  warn_hunger:  ['10-1', OK, ['{a}은(는) 배가 등가죽에 붙었습니다. 먹고 살자고 하는 일인데, 너무하시네요.']],
+  accident:     ['17', OK, ['{a}은(는) 바닥에 실수했습니다. 냄새 빠지는 데 시간 좀 걸리겠네요.']],
+  collapse:     ['18', OK, ['{a}은(는) 그 자리에서 잠들었습니다. 침대는 장식으로 사셨나 봐요.']],
+  faint:        ['19', OK, ['{a}은(는) 배가 고파 쓰러졌습니다. 냉장고는 바로 저기 있었는데 말이죠.']],
+
+  // ───────── 캐릭터 대사 ─────────
+  refuse: ['14', OK, ['지금은 기분이 나빠서 하기 싫은데.']],
+  comply: ['14-1', OK, ['이번만 참고 해주죠.']],
+  strike: ['15', OK, ['당신의 학대에 반대합니다. 그 행동은 하지 않을 거예요.', '날 그만 괴롭혀요!']],
+  packing: ['16', OK, ['나 나갈 거야. 말리지 마.', '나 나갈 거야. 그러니까 잘 했어야지.']],            // 2단계
+
+  // ───────── 직장 (2단계) ─────────
+  late:  ['11', OK, ['지각 경고 1회. 오늘은 시말서로 넘어가지만 다음에는 시(*)망(했어요)가 될 겁니다.']],
+  fired: ['12', OK, [
+    '{a}은(는) 직장에서 해고 통보를 받았습니다. 그러게 잘 좀 하지는!',
+    '{a}은(는) 직장에서 해고 통보를 받았습니다. 노동자 보호가 있는 이 나라에서 어지간히도 게을렀나 보죠?']],
+  runaway: ['13', OK, [
+    '{a}은(는) 집을 나갔습니다. 당신 얼굴은 꼴도 보기 싫답니다. 네, 당신이요.',
+    '{a}은(는) 집을 나갔습니다. 이 세상의 모든 속박과 굴레를 벗어던지고 자유를 찾아 떠난다네요.']],
+
+  // ───────── 사건 (21, 24번은 1단계에도 나옴, 나머지는 2단계) ─────────
+  ev_toilet: ['20', OK, ['변기가 막혔습니다. 범인은 이 집 안에 있습니다.']],
+  ev_spoil:  ['21', OK, ['냉장고 속 음식이 상했나 봐요. 그대로 먹는 사람도 있지만 그건 취미가 너무 고약하죠.']],
+  ev_roach:  ['22', OK, ['바퀴벌레가 나타났습니다. 집값도 안 내면서 당신보다 잘 지내네요.']],
+  ev_cold:   ['23', OK, ['온수가 끊겼습니다. 찬물 샤워가 건강에 그렇게 좋다던데, 한번 해보시지 그래요?']],
+  ev_shop:   ['24', OK, ['{a}은(는) 홈쇼핑에서 또 특가 상품을 샀습니다. 기분도 나쁜데, 매진 임박이면 사야죠. 통장 잔고도 매진 임박인 건 물론이죠.']],
+  ev_coin:   ['25', OK, ['{a}은(는) 소파 밑에서 500원을 주웠습니다. 이번 달 최고의 투자 수익이네요.']],
+  ev_noise:  ['26', OK, ['옆집에서 시끄럽다고 항의하러 왔습니다. 덕분에 우리 집 비밀을 다 알게 됐다네요.']],
+  ev_fire:   ['27', OK, [
+    '불이 났습니다! 남의 집 불구경은 최고의 구경거리지만, 그게 우리 집이라면 아니죠.',
+    '불이 났습니다! 화려한 불 쇼! 불멍만 하고 있어서는 안 되겠죠...']],
+  ev_thief:  ['28', OK, [
+    '도둑이 들었습니다! 이 시간에 이 집에서 일하는 사람은 저분뿐이네요.',
+    '도둑이 들었습니다! 요즘 같은 취업난에 새로운 직장을 구하셨나 봐요. 고용하실 건가요?']],
+  ev_thief_poor: ['28-3', OK, ['도둑이 들었습니다! 털 것도 없는데 고생이네요.']],
+  ev_guest:  ['29', OK, [
+    '이름도 모르는 머나먼 친척이 방문했습니다! 하룻밤만 자고 가면 안 되냐는데, 무슨 짐이 저렇게 많은지...',
+    '이름도 모르는 머나먼 친척이 방문했습니다! 하룻밤만 자고 가면 안 되냐는데, 무슨 밥그릇이 저렇게 크죠?']],
+  ev_dinner: ['30', OK, ["오늘 회사에 '업무적으로 꼭 필요한' 회식이 있습니다. 참석은 자유랍니다. 누가 안 왔는지 기억하는 것도 자유지만요."]],
+  ev_seize:  ['31', OK, [
+    '가구가 압류에 처했습니다! 드디어 미니멀 라이프를 하기로 하신 건가요?',
+    '가구가 압류에 처했습니다! 가구에 빨간 색종이 붙이기 놀이를 시작하셨군요! 그거, 재미있나요?']],
+  ev_invest: ['32', OK, ['원금 보장에 수익률 300%! 이렇게 좋은 걸 왜 남한테 알려 줄까요?']],
+
+  // ───────── 입원과 죽음 (2단계) ─────────
+  hospital: ['33', OK, ['{a}은(는) 병원에 실려 갔습니다. 거기는 밥도 주고 잠도 재워 준다네요. 이 집과 다르게요.']],
+  reaper:   ['34', OK, ['저승사자가 왔습니다. 오늘만 열두 집째라 많이 피곤하시답니다.']],
+  die:      ['35-1', NEW, ['{a}은(는) 세상을 떠났습니다. 회사에서는 연차 처리하면 되냐고 묻네요.', '{a}은(는) 세상을 떠났습니다. 고지서는 안 떠났습니다.']],
+  die_sick: ['35-3', NEW, ['{a}은(는) 병으로 세상을 떠났습니다. 의사가 푹 쉬라고는 했는데, 이렇게까지 쉬라는 뜻은 아니었을 거예요.']],
+  die_hungry: ['35-4', NEW, ['{a}은(는) 굶어서 세상을 떠났습니다. 제사상은 차려 주실 거죠? 이번엔 진짜로요.']],
+  die_fire: ['35-5', NEW, ['{a}은(는) 불구경을 하다 세상을 떠났습니다. 맨 앞자리가 늘 좋은 건 아니네요.']],
+  revive:   ['36', NEW, [
+    '서류 미비로 사망이 반려되었습니다. 공무원 만세!',
+    '저승사자가 도장을 놓고 왔답니다. {a}은(는) 다시 올 때까지 살아 계시면 됩니다.',
+    '저승 전산망이 점검 중이랍니다. {a}은(는) 일단 살아 계세요.',
+    '저승사자가 6시라며 퇴근했습니다. 남의 칼퇴가 이렇게 반가운 건 처음이시죠?',
+    '동명이인이었답니다. 사과는 없었습니다.']],
+  revive_foe: ['36-6', NEW, ['원수가 저승사자를 돌려보냈습니다. 이렇게 편하게 보내 줄 수는 없다네요.']],
+  funeral:  ['37', NEW, [
+    '장례비 고지서가 도착했습니다. 사는 것도 비싼데 죽는 것도 만만치 않네요.',
+    '장례비 고지서가 도착했습니다. 12개월 할부도 된다네요. 슬픔은 일시불이고요.',
+    '장례비 고지서가 도착했습니다. 육개장은 별도 구매입니다.']],
+  funeral_poor: ['37-4', NEW, ['장례비 고지서가 도착했습니다. 잔고를 보니 곡소리가 한 번 더 나겠네요.']],
+  die_shock: ['38', OK, ['{a}은(는) TV를 고치다 세상을 떠났습니다. TV는 이제 아주 잘 나옵니다.']],
+  die_box:   ['39', OK, ['{a}은(는) 특가 상품에 깔려 세상을 떠났습니다. 반품 기한은 어제까지였습니다.']],
+  die_work:  ['41', OK, ['{a}은(는) 과로로 세상을 떠났습니다. 회사에서 이달의 우수 사원으로 뽑아 줬답니다.']],
+  die_sofa:  ['42', OK, ['{a}은(는) 소파 속으로 사라졌습니다. 500원은 찾았다고 합니다.']],
+  die_laugh: ['43', OK, ['{a}은(는) 너무 행복해서 세상을 떠났습니다. 이 집에서는 처음 있는 일이네요.']],
+
+  // ───────── 사랑 ─────────
+  love_yes: ['44', OK, [
+    '{a}와(과) {b}은(는) 연인이 되었습니다. 이제 설거지로 싸우면 사랑싸움입니다.',
+    '{a}와(과) {b}은(는) 연인이 되었습니다. 집에 바래다줄 필요가 없으니 참 경제적이네요.',
+    '{a}와(과) {b}은(는) 연인이 되었습니다. 생활비를 아끼려고 같이 살았는데, 이제 데이트 비용이 드네요.',
+    '{a}의 고백이 통했습니다! 저 코 고는 소리를 다 듣고도 받아 줬으니, 이건 찐사랑이네요.']],
+  love_no: ['45', OK, [
+    '{a}은(는) 안타깝게 차였습니다. 그렇지만 두 사람은 내일도 같은 화장실을 사용하죠.',
+    '{a}은(는) 차였습니다. 좋은 룸메이트로 지내자는데, 언제는 좋은 룸메이트였나요?',
+    '{a}은(는) 차였습니다. 방으로 도망쳤지만, 그래 봤자 바로 옆방이네요.',
+    '{a}은(는) 차였습니다. 샤워기를 아주 강하게 틀 시간이네요.']],
+  marry: ['46', OK, [
+    '{a}와(과) {b}은(는) 결혼했습니다! 기쁠 때나 슬플 때나 고지서가 올 때나 함께하겠네요.',
+    '{a}와(과) {b}은(는) 결혼했습니다! 하객들은 뷔페 이야기밖에 없지만요.',
+    '{a}와(과) {b}은(는) 결혼했습니다! 축의금을 세어 보니, 정말 사랑만으로 살아야겠어요.',
+    '{a}와(과) {b}은(는) 결혼했습니다! 달라진 건 없습니다. 집을 나가기가 좀 더 번거로워졌을 뿐이죠.']],
+  divorce: ['47', OK, [
+    '{a}와(과) {b}은(는) 이혼했습니다. 소파는 반으로 나눌 수 없어서 아직 협의 중입니다.',
+    '{a}와(과) {b}은(는) 이혼했습니다. 서로 TV를 갖겠다고 싸우는데, 결혼 생활 중 가장 열띤 대화네요.',
+    '{a}와(과) {b}은(는) 이혼했습니다. 축의금은 환불되지 않습니다.']],
+
+  // ───────── 성격 ─────────
+  p_neat: ['48', OK, ['깔끔이']], p_lazy: ['49', OK, ['게으름뱅이']], p_hot: ['50', OK, ['욱하는 사람']], p_sunny: ['51', OK, ['낙천가']],
+  pd_neat:  ['48', OK, ['먼지 한 톨도 못 참습니다. 같이 사는 사람은 더 못 참고요.']],
+  pd_lazy:  ['49', OK, ['내일 할 수 있는 일은 내일 합니다. 내일도 똑같이 말할 거예요.']],
+  pd_hot:   ['50', OK, ['화가 금방 풀리는 편입니다. 금방 나는 게 문제죠.']],
+  pd_sunny: ['51', OK, ['집에 불이 나도 따뜻하다고 좋아합니다. 부러우신가요?']],
+  // 성격마다 게임에서 실제로 다른 점 (\n = 줄 바꿈)
+  pf_neat:  ['236', NEW, ['• 집이 어질러지면 기분이 남보다 2배로 나빠짐\n• 시키지 않아도 쓰레기를 전부 치움\n• 집이 어질러져 있으면 상대에게 잔소리함']],
+  pf_lazy:  ['237', NEW, ['• 남보다 15% 빨리 졸려짐\n• 소파에 앉아 쉬면 피로가 더 잘 풀림\n• 집이 아주 지저분해지기 전에는 스스로 안 치움']],
+  pf_hot:   ['238', NEW, ['• 나쁜 기분이 절반 시간 만에 풀림\n• 말이 안 통하면 싸움으로 번지기 쉬움\n• 대화나 애정 표현을 잘 안 받아 줌']],
+  pf_sunny: ['239', NEW, ['• 나쁜 일이 있어도 기분이 40% 덜 나빠짐\n• 대화나 애정 표현을 잘 받아 줌\n• 배고프거나 졸려도 알림이 늦게 뜸']],
+
+  // ───────── 무드렛: m_ = 이름, md_ = 설명 ─────────
+  m_meal: ['52', OK, ['맛있는 식사']],      md_meal: ['52', OK, ['배가 부르면 세상이 살짝 아름다워 보이는 법이죠.']],
+  m_cried: ['53', OK, ['실컷 울었음']],     md_cried: ['53', OK, ['눈물은 공짜죠. 수도 요금은 아니지만요.']],
+  m_love: ['54', OK, ['깨가 쏟아짐']],      md_love: ['54', OK, ['둘이 좋아 죽는다네요. 모니터 앞 사람도 좀 고려해주면 좋을 텐데요.']],
+  m_slept: ['55', OK, ['꿀잠']],            md_slept: ['55', OK, ['침 대 수석 졸업.']],
+  m_house: ['56', OK, ['집 더러움']],       md_house: ['56', OK, ['발 디딜 곳이 없습니다. 바퀴벌레는 있다던데요.']],
+  m_body: ['57', OK, ['몸 더러움']],        md_body: ['57', OK, ['본인만 모르는 냄새가 납니다.']],
+  m_cold: ['58', OK, ['찬물 샤워']],        md_cold: ['58', OK, ['정신이 번쩍 듭니다. 정신만요.']],
+  m_floor: ['59', OK, ['바닥에서 잠']],     md_floor: ['59', OK, ['허리가 어제 일을 기억합니다.']],
+  m_sick: ['60', OK, ['건강 나쁨']],        md_sick: ['60', OK, ['몸이 좀 찌뿌둥하네요. 이 게임에는 약이 없으니 조심하세요.']],
+  m_dumped: ['61', OK, ['차였음']],         md_dumped: ['61', OK, ['괜찮습니다. 괜찮다고 했잖아요.']],
+  m_fired: ['62', OK, ['해고당함']],        md_fired: ['62', OK, ['이젠 월요일이 두렵지 않아요. 월말이 두렵죠.']],   // 2단계
+  m_grief: ['63', OK, ['상실']],            md_grief: ['63', OK, ['오늘따라 손이 시렵네요...']],                      // 2단계
+  // 새로 필요해진 무드렛
+  m_talk: ['64', OK, ['즐거운 대화']],     md_talk: ['64', OK, ['상대방과 말이 통했습니다. 이 집에서는 드문 일이죠.']],
+  m_awkward: ['65', OK, ['어색함']],       md_awkward: ['65', OK, ['설명이 필요한 농담은 실패한 농담이라던데...']],
+  m_fight: ['66', OK, ['싸운 뒤']],         md_fight: ['66', OK, ['꼭 싸우고 난 뒤에 하고 싶은 말이 떠오른단 말이죠.']],
+  m_vent: ['67', OK, ['속이 시원함']],     md_vent: ['67', OK, ['내 할 말 다 했으니 그만. 상대방 기분 따위 카피바라나 주라죠.']],
+  m_shame: ['68', NEW, ['창피함']],         md_shame: ['68', NEW, ['아무도 못 봤을 겁니다. 당신만 빼고요.']],
+  m_drama: ['69', OK, ['드라마에 이입함']],  md_drama: ['69', OK, ['신애리 저 나쁜 기집애. 물론 남 걱정할 때가 아닙니다만...']],
+  m_comedy: ['70', OK, ['실컷 웃음']],     md_comedy: ['70', OK, ['뉴스보다 코미디가 더 재미있는 세상이면 좋겠네요. 하하...']],
+  m_news: ['71', OK, ['뉴스를 봤음']],     md_news: ['71', OK, ['세상이 걱정됩니다. 뭐, 그렇다고 욕하는 것 외에 뭔가 하진 않지만요.']],
+  m_nagged: ['72', OK, ['잔소리 들음']],   md_nagged: ['72', OK, ['맞는 말이라 기분이 더 나빠요. 나도 안다고요!']],
+  m_kiss: ['73', OK, ['설렘']],            md_kiss: ['73', OK, ['커피를 너무 많이 마셨나 봐요. 심장이 막 두근대고 잠은 잘 수가 없어요.']],
+  m_fresh: ['234', NEW, ['개운함']],        md_fresh: ['234', NEW, ['새사람이 된 기분입니다. 새사람은 아니지만요.']],
+  m_bidet: ['235', NEW, ['산뜻함']],        md_bidet: ['235', NEW, ['최신 기술을 온몸으로 느꼈습니다. 전부는 아니고 일부로요.']],
+
+  // ───────── 상황 대사 ─────────
+  s_comfortno: ['74', OK, ['네가 뭘 알아.', '어쩌라고.', '그거 아니야.']],
+  s_nag:   ['75', OK, ['이거 언제 치워?', '좀 똑바로 살아!', '이게 뭐니?']],
+  s_ask:   ['76', OK, ['부탁 좀 할게.']],
+  s_askno: ['77', OK, ['넌 손이 없니?', '아, 갑자기 허리가.']],
+  s_noway: ['78', OK, ['저기까지 갈 수가 없어요.']],
+
+  // ───────── 화면과 버튼 ─────────
+  title:   ['101', NEW, ['제목 없는 집']],
+  sub:     ['102', NEW, ['같이 살 두 사람을 정해 주세요.']],
+  u_name: ['103', NEW, ['이름']], u_pers: ['104', NEW, ['성격']], u_hair: ['105', NEW, ['머리']], u_hairc: ['106', NEW, ['머리색']],
+  u_skin: ['107', NEW, ['피부']], u_shirt: ['108', NEW, ['옷']], u_rel: ['109', NEW, ['두 사람은']],
+  u_start: ['110', NEW, ['입주하기']], u_random: ['111', NEW, ['아무나']],
+  st_mate: ['112', NEW, ['룸메이트']], st_lover: ['113', NEW, ['연인']], st_spouse: ['114', NEW, ['부부']], st_ex: ['115', NEW, ['헤어진 사이']],
+  n_hunger: ['116', NEW, ['식욕']], n_sleep: ['117', NEW, ['수면욕']], n_bladder: ['118', OK, ['용변욕']], n_mood: ['119', OK, ['기분']],
+  r_rel: ['120', OK, ['관계']], r_rom: ['121', OK, ['설렘']],
+  u_buy: ['122', OK, ['가구']], u_live: ['123', OK, ['삶으로 돌아가기']], u_review: ['124', NEW, ['문구 검토']],
+  u_sell: ['125', NEW, ['팔기']], u_move: ['126', NEW, ['옮기기']], u_rotate: ['127', NEW, ['돌리기 (R)']], u_ok: ['128', OK, ['확인']],
+  u_buyhelp: ['129', OK, ['가구를 골라 바닥에 놓으세요. 이미 놓여 있는 가구는 눌러서 옮기거나 팔 수 있습니다.']],
+  u_doing: ['130', NEW, ['할 일 없음']], u_day: ['131', NEW, ['일째']], u_poor: ['132', NEW, ['돈이 모자라요']], u_close: ['133', NEW, ['닫기']],
+  mood_vbad: ['134', NEW, ['파업 중']], mood_bad: ['135', NEW, ['나쁨']], mood_mid: ['136', NEW, ['그저 그럼']], mood_good: ['137', NEW, ['좋음']], mood_vgood: ['138', NEW, ['아주 좋음']],
+  u_cancel: ['139', NEW, ['취소 (Esc)']],
+
+  // ───────── 가구 이름 ─────────
+  i_bed0: ['141', OK, ['1인용 싱글 침대']], i_bed1: ['142', OK, ['로맨틱 2인용 침대']],
+  i_fridge0: ['143', NEW, ['작은 냉장고']], i_fridge1: ['144', OK, ['양문형 냉장고']],
+  i_stove0: ['145', OK, ['중고 가스레인지']], i_stove1: ['146', OK, ['오븐 가스레인지']],
+  i_table0: ['147', NEW, ['접이식 식탁']], i_table1: ['148', NEW, ['원목 식탁']],
+  i_shower0: ['149', NEW, ['샤워기']], i_shower1: ['150', NEW, ['샤워 부스']],
+  i_toilet0: ['151', NEW, ['변기']], i_toilet1: ['152', OK, ['비데 변기']],
+  i_sofa0: ['153', NEW, ['2인용 소파']], i_sofa1: ['154', NEW, ['3인용 소파']],
+  i_tv0: ['155', OK, ['브라운관 TV']], i_tv1: ['156', OK, ['울트라슈퍼 대형 텔레비전']],
+
+  // ───────── 행동 이름 ─────────
+  a_goto: ['161', NEW, ['여기로 가기']], a_eat: ['162', OK, ['대충 먹기']], a_eatMeal: ['163', OK, ['차려 둔 음식 먹기']], a_eatSpoiled: ['164', NEW, ['상한 음식 먹기']],
+  a_shop: ['165', NEW, ['장보기 (40,000원)']], a_trash: ['166', NEW, ['상한 음식 버리기']], a_cook: ['167', NEW, ['요리하기']],
+  a_shower: ['168', NEW, ['씻기']], a_cold: ['169', NEW, ['찬물로 씻기']], a_cry: ['170', NEW, ['울기']], a_toilet: ['171', NEW, ['볼일 보기']],
+  a_sleep: ['172', NEW, ['자기']], a_sit: ['173', NEW, ['앉아서 쉬기']], a_nap: ['174', NEW, ['누워서 자기']],
+  a_watch0: ['175', NEW, ['뉴스 보기']], a_watch1: ['176', NEW, ['드라마 보기']], a_watch2: ['177', NEW, ['코미디 보기']], a_watch3: ['178', NEW, ['홈쇼핑 보기']],
+  a_clean: ['179', NEW, ['치우기']], a_cleanAll: ['180', NEW, ['전부 치우기']],
+  a_collapse: ['181', NEW, ['쓰러져 자는 중']], a_faint: ['182', NEW, ['쓰러짐']], a_control: ['183', NEW, ['이 사람 조종하기']],
+  a_chat: ['184', NEW, ['수다 떨기']], a_joke: ['185', NEW, ['농담하기']], a_comfort: ['186', NEW, ['위로하기']],
+  a_askclean: ['187', NEW, ['청소 부탁하기']], a_askcook: ['188', NEW, ['요리 부탁하기']], a_nag: ['189', NEW, ['잔소리하기']], a_fight: ['190', NEW, ['싸우기']],
+  a_flirt: ['191', NEW, ['설레는 말 하기']], a_hug: ['192', NEW, ['안아 주기']], a_kiss: ['193', NEW, ['뽀뽀하기']],
+  a_confess: ['194', NEW, ['고백하기']], a_propose: ['195', NEW, ['청혼하기']], a_break: ['196', NEW, ['헤어지기']], a_divorce: ['197', NEW, ['이혼하기']],
+  rev_new: ['198', NEW, ['미검토만']], rev_all: ['199', NEW, ['전체']], rev_mark: ['200', NEW, ['미검토 표시']],
+  // 캐릭터 꾸미기
+  u_sex: ['203', NEW, ['성별']], x_m: ['204', NEW, ['남자']], x_f: ['205', NEW, ['여자']],
+  h_short: ['206', NEW, ['짧은 머리']], h_cover: ['207', NEW, ['덮은 머리']], h_part: ['208', NEW, ['가르마']], h_curly: ['209', NEW, ['곱슬머리']],
+  h_long: ['210', NEW, ['생머리']], h_bob: ['211', NEW, ['단발']], h_bun: ['212', NEW, ['올림머리']], h_pony: ['213', NEW, ['포니테일']], h_braid: ['214', NEW, ['양갈래']],
+  u_hat: ['215', NEW, ['모자']], t_none: ['216', NEW, ['없음']], t_cap: ['217', OK, ['캡모자']], t_beanie: ['218', OK, ['비니']], u_hatc: ['219', OK, ['모자색']],
+  u_eyes: ['220', NEW, ['눈']], e_dot: ['221', NEW, ['점 눈']], e_long: ['222', NEW, ['길쭉한 눈']], e_big: ['223', NEW, ['큰 눈']],
+  u_mouth: ['224', NEW, ['입']], o_u: ['225', NEW, ['U']], 'o_-': ['226', NEW, ['ㅡ']], o_w: ['227', NEW, ['W']], o_v: ['228', NEW, ['V']],
+  u_wear: ['229', NEW, ['하의']], w_pants: ['230', NEW, ['바지']], w_skirt: ['231', NEW, ['치마']], u_bottom: ['232', NEW, ['하의색']],
+  u_loading: ['233', OK, [
+    '짐 푸는 중 (도와주실래요? 싫다고요? 그래요...)',
+    '싸울 때 쓸 각본을 쓰는 중',
+    '침대 정리를 하는 중',
+    '어떻게 해야 로딩 화면으로 웃길지 생각하는 중',
+    '로딩 화면 문구 생각하는 중',
+    '변기 고치는 중. 더러워라...',
+    '카피바라처럼 누워 있는 중',
+    '로딩하다 말고 농땡이 피우는 중']],
+  // 저장
+  u_home: ['249', NEW, ['{a}와(과) {b}의 집']], u_continue: ['250', NEW, ['이어하기']], u_new: ['251', NEW, ['새로 시작']],
+  u_newask: ['252', NEW, [
+    '새로 입주하면 지금 집은 사라집니다. 두 사람에게는 비밀로 할게요.',
+    '새로 입주하면 지금 집은 사라집니다. 정들었다고 하지 않으셨어요?',
+    '새로 입주하면 지금 집은 사라집니다. 이번 두 사람한테는 잘해 주실 거죠?']], u_back: ['253', NEW, ['돌아가기']],
+  u_exit: ['254', NEW, ['저장하고 나가기']], u_savefail: ['255', NEW, ['저장하지 못했습니다. 이 브라우저가 기억하기를 거부하네요.']],
+  u_moodv: ['240', OK, ['기분 {a}']], u_moodh: ['241', OK, ['{a}시간 남음']],
+  // 시작할 때 뜨는 환영 창
+  w_head: ['242', OK, ['어서 오세요!']],
+  // 큰 창의 제목
+  pt_love_no: ['244', OK, ['차였음']], pt_die: ['245', OK, ['죽음']],
+  pt_love_yes: ['246', NEW, ['연인 탄생']], pt_marry: ['247', NEW, ['결혼']], pt_divorce: ['248', NEW, ['이혼']],
+  w_body: ['243', OK, ['게임에 오신 것을 환영합니다! 가구를 배치하고, 가구 및 사람과 상호작용하게 하여 그들이 어떻게 사는지 지켜보세요! 가만히 놔두면 알아서 자신의 삶을 삽니다. 백문이 불여일견. 일단 한번 해 보세요!']],
+  u_sound: ['201', NEW, ['소리 켜짐']], u_mute: ['202', NEW, ['소리 꺼짐']],
+};
+
+function hasBatchim(name) {
+  const c = name.charCodeAt(name.length - 1);
+  return c >= 0xAC00 && c <= 0xD7A3 ? (c - 0xAC00) % 28 > 0 : null;
+}
+const JOSA = { '은(는)': ['은', '는'], '와(과)': ['과', '와'], '이(가)': ['이', '가'], '을(를)': ['을', '를'] };
+function fill(str, v = {}) {
+  return str.replace(/\{(a|b)\}(은\(는\)|와\(과\)|이\(가\)|을\(를\))?/g, (_, k, j) => {
+    const n = v[k] || '';
+    if (!j) return n;
+    const b = hasBatchim(n);
+    return n + (b === null ? j : JOSA[j][b ? 0 : 1]);
+  });
+}
+function t(id, v) {
+  const e = TEXT[id];
+  if (!e) return '[' + id + ']';
+  return fill(e[2][Math.floor(Math.random() * e[2].length)], v);
+}
+const reviewed = id => !!(TEXT[id] && TEXT[id][1]);
+
+
+</script>
+<script>
+// 생활 시뮬레이션. 화면과 상관없는 규칙만 있습니다.
+// 밸런스를 바꾸려면 아래 숫자들을 고치면 됩니다.
+const W = 12, H = 10;
+const RATE = { hunger: 5, sleep: 5.6, bladder: 7 };          // 한 시간에 줄어드는 양 (깨어 있을 때)
+const START_MONEY = 3000000, SHOP_COST = 40000, SHOP_FOOD = 6;
+
+// 가구: w,d = 차지하는 칸, front = 앞에서만 쓸 수 있음, slots = 앉거나 눕는 자리
+// plus = 식사·꿀잠 기분에 더해지는 값, fast = 씻는 시간 배수, min = 볼일 보는 시간(분), mood = 쓰고 나면 생기는 무드렛
+// 방향(face): 0=앞(+y) 1=오른쪽(+x) 2=뒤(-y) 3=왼쪽(-x)
+const KINDS = {
+  bed: { tiers: [
+    { price: 180000, w: 1, d: 2, rate: 11, slots: [{ x: .5, y: 1, z: .46, pose: 'lie' }] },
+    { price: 900000, w: 2, d: 2, rate: 14, plus: 5, slots: [{ x: .5, y: 1, z: .5, pose: 'lie' }, { x: 1.5, y: 1, z: .5, pose: 'lie' }] }] },
+  fridge: { front: true, tiers: [{ price: 250000, w: 1, d: 1, keep: 3 }, { price: 1200000, w: 1, d: 1, keep: 7 }] },
+  stove: { front: true, tiers: [{ price: 150000, w: 1, d: 1, food: 55 }, { price: 800000, w: 1, d: 1, food: 75 }] },
+  table: { tiers: [
+    { price: 90000, w: 3, d: 1, slots: [{ x: .5, y: .5, z: .42, pose: 'sit', face: 1 }, { x: 2.5, y: .5, z: .42, pose: 'sit', face: 3 }] },
+    { price: 450000, w: 3, d: 1, plus: 5, slots: [{ x: .5, y: .5, z: .42, pose: 'sit', face: 1 }, { x: 2.5, y: .5, z: .42, pose: 'sit', face: 3 }] }] },
+  shower: { front: true, tiers: [
+    { price: 200000, w: 1, d: 1, fast: 1, slots: [{ x: .5, y: .5, z: .08, pose: 'stand', face: 0 }] },
+    { price: 950000, w: 1, d: 1, fast: .6, mood: 'fresh', slots: [{ x: .5, y: .5, z: .08, pose: 'stand', face: 0 }] }] },
+  toilet: { front: true, tiers: [
+    { price: 120000, w: 1, d: 1, min: 10, slots: [{ x: .5, y: .55, z: .42, pose: 'sit', face: 0 }] },
+    { price: 600000, w: 1, d: 1, min: 6, mood: 'bidet', slots: [{ x: .5, y: .55, z: .42, pose: 'sit', face: 0 }] }] },
+  sofa: { tiers: [
+    { price: 160000, w: 2, d: 1, rate: 7, slots: [{ x: .6, y: .58, z: .43, pose: 'sit', face: 0 }, { x: 1.4, y: .58, z: .43, pose: 'sit', face: 0 }] },
+    { price: 850000, w: 3, d: 1, rate: 9, slots: [{ x: .6, y: .58, z: .43, pose: 'sit', face: 0 }, { x: 1.5, y: .58, z: .43, pose: 'sit', face: 0 }, { x: 2.4, y: .58, z: .43, pose: 'sit', face: 0 }] }] },
+  tv: { front: true, tiers: [{ price: 200000, w: 1, d: 1, fun: 1 }, { price: 1300000, w: 2, d: 1, fun: 1.4 }] },
+};
+
+// 무드렛: [기분, 지속 시간(시간)]. 지속 시간이 0이면 상태가 풀릴 때까지.
+const MOOD = {
+  meal: [15, 6], cried: [10, 4], love: [25, 0], slept: [10, 8],
+  house: [-15, 0], body: [-10, 0], cold: [-10, 3], floor: [-15, 24], sick: [-20, 0], dumped: [-25, 24], fired: [-40, 72], grief: [-50, 168],
+  talk: [6, 4], awkward: [-4, 2], fight: [-15, 8], vent: [6, 3], shame: [-15, 6],
+  drama: [10, 4], comedy: [12, 3], news: [-6, 3], nagged: [-7, 4], kiss: [12, 5], fresh: [5, 4], bidet: [4, 3],
+};
+const CHANNEL_MOOD = ['news', 'drama', 'comedy', null];
+
+// 안쪽 낮은 벽: 침실과 욕실. [x, y, 길이, 방향]
+const WALLS = [[4, 0, 3, 'v'], [0, 4, 4, 'h'], [9, 0, 3, 'v'], [10, 3, 2, 'h']];
+const wallSet = new Set();
+for (const [x, y, n, k] of WALLS) for (let i = 0; i < n; i++) wallSet.add(k === 'v' ? `v${x},${y + i}` : `h${x + i},${y}`);
+
+const G = { clock: 0, frozen: false, T: 8 * 60, money: START_MONEY, speed: 1, sims: [], items: [], mess: [], rel: 20, rom: 0, status: 'mate', angryUntil: 0, nextId: 1, notify: () => {}, float: () => {}, sound: () => {}, started: false };
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
+const hourOf = () => (G.T / 60) % 24;
+const tier = f => KINDS[f.kind].tiers[f.tier];
+const size = f => { const q = tier(f); return f.k % 2 ? [q.d, q.w] : [q.w, q.d]; };
+const other = s => G.sims[1 - s.i];
+
+// ───────── 배치 ─────────
+// 가구 안쪽 좌표의 상자를 집 좌표로 돌려 놓기
+function place(f, p) {
+  const q = tier(f), w = p.w || 0, d = p.d || 0;
+  let r;
+  if (f.k === 0) r = [p.x, p.y, w, d];
+  else if (f.k === 1) r = [p.y, q.w - p.x - w, d, w];
+  else if (f.k === 2) r = [q.w - p.x - w, q.d - p.y - d, w, d];
+  else r = [q.d - p.y - d, p.x, d, w];
+  return { ...p, x: f.x + r[0], y: f.y + r[1], w: r[2], d: r[3] };
+}
+function addItem(kind, tr, x, y, k = 0) {
+  const f = { id: G.nextId++, kind, tier: tr, x, y, k, used: (KINDS[kind].tiers[tr].slots || []).map(() => null) };
+  if (kind === 'fridge') { f.food = 0; f.spoilAt = 0; f.spoiled = false; }
+  if (kind === 'stove') { f.meals = 0; f.mealAt = 0; f.on = false; }
+  if (kind === 'tv') { f.ch = 1; f.viewers = 0; }
+  if (kind === 'shower') f.water = 0;
+  G.items.push(f);
+  return f;
+}
+const itemAt = (x, y, skip) => G.items.find(f => { const [w, d] = size(f); return f !== skip && x >= f.x && x < f.x + w && y >= f.y && y < f.y + d; });
+function canPlace(f) {
+  const [w, d] = size(f);
+  if (f.x < 0 || f.y < 0 || f.x + w > W || f.y + d > H) return false;
+  for (let i = f.x; i < f.x + w; i++) for (let j = f.y; j < f.y + d; j++) {
+    if (itemAt(i, j, f.self || f)) return false;
+    if (i > f.x && wallSet.has(`v${i},${j}`)) return false;
+    if (j > f.y && wallSet.has(`h${i},${j}`)) return false;
+    if (G.sims.some(s => !(s.at && s.at.f === f) && Math.floor(s.x) === i && Math.floor(s.y) === j)) return false;
+    if (G.mess.some(m => m.x === i && m.y === j)) return false;
+  }
+  return true;
+}
+function wallBetween(x, y, nx, ny) {
+  if (nx !== x) return wallSet.has(`v${Math.max(x, nx)},${y}`);
+  return wallSet.has(`h${x},${Math.max(y, ny)}`);
+}
+function canStep(x, y, nx, ny) {
+  if (nx < 0 || ny < 0 || nx >= W || ny >= H || itemAt(nx, ny)) return false;
+  if (nx !== x && ny !== y) return canStep(x, y, nx, y) && canStep(nx, y, nx, ny) && canStep(x, y, x, ny) && canStep(x, ny, nx, ny);
+  return !wallBetween(x, y, nx, ny);
+}
+function findPath(sx, sy, goals) {
+  const goal = new Set(goals.map(g => g[0] + g[1] * W));
+  const dist = new Array(W * H).fill(Infinity), prev = new Array(W * H).fill(-1), open = [sx + sy * W], done = new Set();
+  dist[open[0]] = 0;
+  while (open.length) {
+    open.sort((a, b) => dist[b] - dist[a]);
+    const c = open.pop();
+    if (done.has(c)) continue;
+    done.add(c);
+    if (goal.has(c)) { const p = []; for (let n = c; n >= 0; n = prev[n]) p.unshift([n % W, Math.floor(n / W)]); return p.slice(1); }
+    const x = c % W, y = Math.floor(c / W);
+    for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) {
+      if (!i && !j) continue;
+      const nx = x + i, ny = y + j;
+      if (!canStep(x, y, nx, ny)) continue;
+      const n = nx + ny * W, v = dist[c] + (i && j ? 1.42 : 1);
+      if (v < dist[n]) { dist[n] = v; prev[n] = c; open.push(n); }
+    }
+  }
+  return null;
+}
+function useTiles(f) {
+  const [w, d] = size(f), all = [], front = [];
+  const add = (x, y, bx, by, face) => {
+    if (x < 0 || y < 0 || x >= W || y >= H || itemAt(x, y) || wallBetween(bx, by, x, y)) return;
+    all.push([x, y]); if (face === f.k) front.push([x, y]);
+  };
+  for (let i = f.x; i < f.x + w; i++) { add(i, f.y + d, i, f.y + d - 1, 0); add(i, f.y - 1, i, f.y, 2); }
+  for (let j = f.y; j < f.y + d; j++) { add(f.x + w, j, f.x + w - 1, j, 1); add(f.x - 1, j, f.x, j, 3); }
+  return KINDS[f.kind].front ? front : all;
+}
+const tileOf = s => [Math.floor(s.x), Math.floor(s.y)];
+const reach = (s, tiles) => tiles.length > 0 && !!findPath(...tileOf(s), tiles);
+const byKind = k => G.items.filter(f => f.kind === k);
+
+// ───────── 사람 ─────────
+function makeSim(i, c) {
+  return { i, name: c.name, look: c.look, pers: c.pers, x: 5.5 + i * 2, y: 6.5, dir: i ? 0 : 1, needs: { hunger: 70, sleep: 85, bladder: 75 }, dirt: 20, health: 100,
+    moods: [], queue: [], cur: null, at: null, pose: 'stand', step: 0, asleep: false, hold: false, idle: 0, warned: {}, bubble: null, carry: null, prog: 0, recent: [] };
+}
+function moodVal(s, id) {
+  const got = s.moods.find(m => m.id === id);
+  let v = MOOD[id][0] + (got && got.plus || 0);
+  if (v < 0 && s.pers === 'sunny') v *= .6;
+  if (id === 'house' && s.pers === 'neat') v *= 2;
+  return Math.round(v);
+}
+function addMood(s, id, hours, plus = 0) {
+  let h = hours || MOOD[id][1];
+  if (MOOD[id][0] < 0 && s.pers === 'hot') h /= 2;
+  const m = s.moods.find(m => m.id === id), until = h ? G.T + h * 60 : null;
+  if (m) { m.until = until; m.plus = plus; } else s.moods.push({ id, until, plus });
+}
+const dropMood = (s, id) => { s.moods = s.moods.filter(m => m.id !== id); };
+const setMood = (s, id, on) => { if (!on) dropMood(s, id); else if (!s.moods.some(m => m.id === id)) s.moods.push({ id, until: null }); };
+const moodOf = s => clamp(50 + s.moods.reduce((a, m) => a + moodVal(s, m.id), 0));
+const isBad = s => s.moods.some(m => MOOD[m.id][0] < 0);
+const messScore = () => G.mess.reduce((a, m) => a + (m.kind === 'puddle' ? 2 : 1), 0);
+
+// 말풍선: textId가 있으면 검토 상태를 화면에 표시, 아니면 그림
+// G.clock = 화면 시계(ms). 일시정지하면 같이 멈춤. 멈춘 동안 생긴 말풍선은 바로 다 보이게 함
+const bubbleAt = () => G.clock - (G.frozen ? 200 : 0);
+function say(s, textId, v) { s.bubble = { text: t(textId, v), id: textId, at: bubbleAt(), ms: 3600 }; }
+function think(s, icon, ms = 1500) { s.bubble = { icon, at: bubbleAt(), ms }; }
+
+function dropMess(s, kind) {
+  const [sx, sy] = tileOf(s), free = [];
+  for (let x = sx - 2; x <= sx + 2; x++) for (let y = sy - 2; y <= sy + 2; y++)
+    if (x >= 0 && y >= 0 && x < W && y < H && !itemAt(x, y) && !G.mess.some(m => m.x === x && m.y === y)) free.push([x, y]);
+  if (!free.length) return;
+  free.sort((a, b) => Math.hypot(a[0] - sx, a[1] - sy) - Math.hypot(b[0] - sx, b[1] - sy));
+  const reachable = free.find(p => findPath(sx, sy, [p])) || free[0];
+  G.mess.push({ id: G.nextId++, kind, x: reachable[0], y: reachable[1], r: Math.random() });
+}
+function pay(n, s) { G.money -= n; G.float(s, '-' + n.toLocaleString() + '원'); }
+
+// ───────── 행동의 부품 (yield 할 때마다 지난 시간(분)을 받음) ─────────
+function faceTo(s, x, y) {
+  const dx = x - s.x, dy = y - s.y;
+  s.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 0 : 2);
+}
+function* walk(s, tiles) {
+  if (!tiles.length) return false;
+  const path = findPath(...tileOf(s), tiles);
+  if (!path) return false;
+  const pts = path.length ? path : [tileOf(s)];
+  s.pose = 'walk';
+  try {
+    for (const [tx, ty] of pts) {
+      const gx = tx + .5, gy = ty + .5;
+      for (;;) {
+        const dx = gx - s.x, dy = gy - s.y, d = Math.hypot(dx, dy);
+        if (d < .01) break;
+        faceTo(s, gx, gy);
+        const dt = yield, m = Math.min(d, dt * 1.9);
+        s.x += dx / d * m; s.y += dy / d * m; s.step += m;
+      }
+    }
+  } finally { s.pose = 'stand'; }
+  return true;
+}
+// clock을 주면 진행률을 그 시계로 잼 (TV처럼 여럿이 같은 진행률을 쓸 때)
+function* spend(s, min, tick, clock) {
+  let q = clock ? clock() : 0;
+  if (clock) s.prog = Math.min(1, q / min);
+  while (q < min) { const dt = yield; q = clock ? clock() : q + dt; s.prog = Math.min(1, q / min); if (tick && tick(dt, q) === true) break; }
+  s.prog = 0;
+}
+// 가구에 앉거나 눕기. all이면 자리를 전부 차지함
+function* occupy(s, f, i, min, tick, pose, clock) {
+  const all = pose === 'lie' && f.kind === 'sofa', idx = all ? f.used.map((_, j) => j) : [i];
+  if (idx.some(j => f.used[j] !== null)) return false;
+  const back = s.back = [s.x, s.y], slot = tier(f).slots[i];
+  idx.forEach(j => f.used[j] = s.i);
+  s.at = { f, i, lie: all }; s.pose = pose || slot.pose;
+  s.dir = ((slot.face || 0) + f.k) % 4;
+  try { yield* spend(s, min, tick, clock); }
+  finally { idx.forEach(j => f.used[j] = null); s.at = null; s.pose = 'stand'; [s.x, s.y] = back; s.asleep = false; s.prog = 0; }
+  return true;
+}
+// 화면에 보일 진행률: 말을 듣는 쪽은 말 거는 쪽의 대화 진행률을 같이 보여 줌
+const progOf = s => s.asleep ? 0 : s.talker ? s.talker.prog : s.prog;
+const freeSlot = f => f.used.findIndex(u => u === null);
+function* goTo(s, f) {
+  if (!f || !G.items.includes(f)) return false;
+  if (!(yield* walk(s, useTiles(f)))) { say(s, 's_noway'); return false; }
+  const [w, d] = size(f); faceTo(s, f.x + w / 2, f.y + d / 2);
+  return true;
+}
+function sleeping(s, rate, least = 0) {
+  return dt => {
+    s.asleep = true;
+    s.needs.sleep = clamp(s.needs.sleep + rate * dt / 60);
+    return s.needs.sleep >= 100 || (s.needs.sleep >= least && (s.needs.bladder < 8 || s.needs.hunger < 4));
+  };
+}
+// 음식을 들고 앉을 곳을 찾아 먹기
+function* eatIt(s, food, good, spoiled) {
+  s.carry = 'dish';
+  try {
+    const seat = [...byKind('table').sort((a, b) => b.tier - a.tier), ...byKind('sofa')].find(f => freeSlot(f) >= 0 && reach(s, useTiles(f)));
+    const tick = dt => { if (Math.random() < dt * .5) G.sound('munch'); s.needs.hunger = clamp(s.needs.hunger + food * dt / 22); s.needs.bladder = clamp(s.needs.bladder - 14 * dt / 22); };
+    let sat = false;
+    if (seat && (yield* walk(s, useTiles(seat)))) {
+      const i = freeSlot(seat);
+      if (i >= 0) sat = yield* occupy(s, seat, i, 22, tick);
+      const o = other(s);
+      if (sat && seat.kind === 'table' && o.at && o.at.f === seat) { relChange(4); G.float(s, '+'); }
+    }
+    if (!sat) yield* spend(s, 22, tick);
+    if (good) addMood(s, 'meal', 0, sat && seat.kind === 'table' ? tier(seat).plus : 0);
+    if (spoiled) { s.health = clamp(s.health - 30); s.needs.bladder = Math.min(s.needs.bladder, 12); think(s, '🤢', 2500); }
+  } finally { s.carry = null; }
+  dropMess(s, good ? 'dish' : 'trash');
+}
+function relChange(v) { G.rel = clamp(G.rel + v, -100, 100); }
+function romChange(v) { G.rom = clamp(G.rom + v); }
+
+// ───────── 행동 ─────────
+const ACT = {
+  goto: function* (s, a) { yield* walk(s, [[a.x, a.y]]); yield* spend(s, 8); },
+  shop: function* (s, a) {
+    const f = a.f; if (!(yield* goTo(s, f))) return;
+    if (f.spoiled || f.food > 2 || G.money < SHOP_COST) return think(s, '💸');
+    yield* spend(s, 12);
+    pay(SHOP_COST, s); f.food += SHOP_FOOD; f.spoilAt = G.T + tier(f).keep * 1440;
+  },
+  trash: function* (s, a) { if (!(yield* goTo(s, a.f))) return; yield* spend(s, 8); a.f.food = 0; a.f.spoiled = false; },
+  eat: function* (s, a) {
+    if (!(yield* goTo(s, a.f))) return;
+    if (!a.f.food || a.f.spoiled) return think(s, '❓');
+    yield* spend(s, 4); if (a.f.food < 1) return; a.f.food--; a.owe = [a.f, 'food', 1]; yield* eatIt(s, 38, false);        // owe = 저장할 때 돌려놓을 음식
+  },
+  eatSpoiled: function* (s, a) {
+    if (!(yield* goTo(s, a.f)) || !a.f.spoiled) return;
+    yield* spend(s, 4); a.f.food--; if (a.f.food <= 0) { a.f.food = 0; a.f.spoiled = false; }
+    yield* eatIt(s, 25, false, true);
+  },
+  cook: function* (s, a) {
+    const fr = byKind('fridge').find(f => f.food > 0 && !f.spoiled && reach(s, useTiles(f)));
+    if (!fr) return think(s, '❓');
+    if (!(yield* goTo(s, fr))) return;
+    yield* spend(s, 5); if (fr.food < 1) return;
+    const n = Math.min(2, fr.food); fr.food -= n; a.owe = [fr, 'food', n]; s.carry = 'dish';
+    if (!(yield* goTo(s, a.f))) { s.carry = null; return; }
+    s.carry = null; a.f.on = true;
+    try { yield* spend(s, a.f.tier ? 22 : 32); } finally { a.f.on = false; }
+    a.f.meals += n - 1; a.f.mealAt = G.T;
+    if (a.serve) { a.f.meals++; return; }
+    a.owe = [a.f, 'meals', 1]; a.cooked = true;
+    yield* eatIt(s, tier(a.f).food, true);
+  },
+  eatMeal: function* (s, a) {
+    if (!(yield* goTo(s, a.f)) || a.f.meals < 1) return;
+    a.f.meals--; a.owe = [a.f, 'meals', 1]; yield* eatIt(s, tier(a.f).food, true);
+  },
+  toilet: function* (s, a) {
+    if (!(yield* goTo(s, a.f))) return;
+    let w = 0; while (a.f.used[0] !== null && w < 90) { think(s, '🚪', 500); w += yield; }   // 앞사람이 나올 때까지 발 동동
+    const q = tier(a.f), ok = yield* occupy(s, a.f, 0, q.min, dt => { s.needs.bladder = clamp(s.needs.bladder + 110 / q.min * dt); });
+    if (ok && q.mood) addMood(s, q.mood);
+    G.sound('flush');
+  },
+  shower: function* (s, a) { const q = tier(a.f); if ((yield* wash(s, a.f, 25 * q.fast, 'hot')) && q.mood) addMood(s, q.mood); },
+  cold: function* (s, a) { if (yield* wash(s, a.f, 15 * tier(a.f).fast, 'cold')) { s.needs.sleep = clamp(s.needs.sleep + 8); addMood(s, 'cold'); } },
+  cry: function* (s, a) { if (yield* wash(s, a.f, 45, 'cry')) { addMood(s, 'cried'); pay(3000, s); } },
+  sleep: function* (s, a) {
+    if (!(yield* goTo(s, a.f))) return;
+    const i = freeSlot(a.f); if (i < 0) return think(s, '❓');
+    const from = s.needs.sleep;
+    yield* occupy(s, a.f, i, 900, sleeping(s, tier(a.f).rate));
+    if (from < 60 && s.needs.sleep > 95) addMood(s, 'slept', 0, tier(a.f).plus);
+  },
+  nap: function* (s, a) {
+    if (!(yield* goTo(s, a.f))) return;
+    if (!(yield* occupy(s, a.f, 0, 900, sleeping(s, tier(a.f).rate), 'lie'))) think(s, '❓');
+  },
+  sit: function* (s, a) {
+    if (!(yield* goTo(s, a.f))) return;
+    const i = freeSlot(a.f); if (i < 0) return think(s, '❓');
+    yield* occupy(s, a.f, i, 45, dt => { s.needs.sleep = clamp(s.needs.sleep + (s.pers === 'lazy' ? 14 : 8) * dt / 60); });
+  },
+  watch: function* (s, a) {
+    const f = a.f, near = byKind('sofa').find(q => freeSlot(q) >= 0 && Math.hypot(q.x - f.x, q.y - f.y) < 7 && reach(s, useTiles(q)));
+    let part = 0;
+    const clock = () => G.T - f.since, tick = (dt, n) => {       // 같이 보는 사람은 채널도 진행률도 하나
+      if (!G.items.includes(f)) return true;
+      if (Math.floor(n / 30) <= part) return;
+      part = Math.floor(n / 30);
+      const m = CHANNEL_MOOD[f.ch];
+      if (m) { ['news', 'drama', 'comedy'].forEach(q => q !== m && dropMood(s, q)); addMood(s, m, MOOD[m][1] * tier(f).fun); }
+      else if (moodOf(s) < 45 && G.money >= 39000 && Math.random() < .3) {
+        pay(39000, s); dropMess(s, 'box'); G.notify('ev_shop', { a: s.name });
+      }
+    };
+    const seat = near && (yield* walk(s, useTiles(near)));
+    if (!seat && !(yield* goTo(s, f))) return;
+    if (!f.viewers) f.since = G.T;                                // 처음 켠 사람부터 셈. 나중에 온 사람은 이어서 봄
+    if (a.ch !== undefined && !(a.auto && f.viewers)) f.ch = a.ch; // 보던 채널은 직접 시켰을 때만 바뀜 (모두 같이 바뀜)
+    a.ch = undefined; part = Math.floor(clock() / 30);
+    f.viewers++;
+    try {
+      const i = seat ? freeSlot(near) : -1;
+      if (i >= 0) yield* occupy(s, near, i, 90, tick, undefined, clock); else yield* spend(s, 90, tick, clock);
+    } finally { f.viewers--; }
+  },
+  clean: function* (s, a) {
+    let m = a.m;
+    do {
+      if (!m || !G.mess.includes(m)) { if (!a.all || !G.mess.length) return; }
+      if (a.all) m = G.mess.slice().sort((p, q) => Math.hypot(p.x - s.x, p.y - s.y) - Math.hypot(q.x - s.x, q.y - s.y))[0];
+      if (!(yield* walk(s, [[m.x, m.y]]))) return say(s, 's_noway');
+      s.pose = 'work';
+      try { yield* spend(s, m.kind === 'puddle' ? 18 : 9, () => { G.sound('sweep'); }); } finally { s.pose = 'stand'; }
+      G.mess = G.mess.filter(q => q !== m);
+    } while (a.all && G.mess.length);
+  },
+  collapse: function* (s) {
+    s.pose = 'floor';
+    try { yield* spend(s, 420, sleeping(s, 9, 25)); } finally { s.pose = 'stand'; s.asleep = false; }
+    addMood(s, 'floor');
+  },
+  faint: function* (s) {
+    s.pose = 'floor';
+    try { yield* spend(s, 60); } finally { s.pose = 'stand'; }
+    s.needs.hunger = Math.max(s.needs.hunger, 10); s.health = clamp(s.health - 20);
+  },
+  social: function* (s, a) {
+    const o = other(s), eating = () => ['hug', 'kiss'].includes(a.kind) && o.carry;     // 밥 먹는 사람은 다 먹을 때까지 기다림
+    let w = 0, back = null;
+    while ((s.hold || eating() || o.asleep || (o.at && (o.at.f.kind === 'shower' || o.at.f.kind === 'toilet')) || o.pose === 'floor') && w < 45) w += yield;
+    if (w >= 45) return think(s, '💤');
+    o.hold = true;
+    if (MOTION.includes(a.kind) && o.at) {                         // 앉아 있던 사람은 일어남. 안기, 뽀뽀 뒤에는 하던 일로 돌아감
+      if (a.kind !== 'fight' && o.cur && ['watch', 'sit', 'nap'].includes(o.cur.id)) { const { gen, first, ...rest } = o.cur; back = rest; }
+      cancelCur(o);
+    }
+    try {
+      const [ox, oy] = tileOf(o), near = [];
+      if (o.at) near.push(...useTiles(o.at.f));
+      else for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (canStep(ox, oy, ox + i, oy + j)) near.push([ox + i, oy + j]);
+      if (!(yield* walk(s, near))) return say(s, 's_noway');
+      const spot = o.at ? place(o.at.f, tier(o.at.f).slots[o.at.i]) : o;
+      faceTo(s, spot.x, spot.y);
+      if (!o.at) faceTo(o, s.x, s.y);
+      const q = SOCIAL[a.kind], icons = q.icons;
+      const move = MOTION.includes(a.kind) ? a.kind : null, ok = q.base ? chance(s, o, q.base) : true;
+      s.speak = true;                                               // 지금 말하는 쪽만 손짓함
+      if (q.line) say(s, q.line);
+      let next = q.line ? 7 : 0, turn = 0;
+      o.talker = s;
+      const chat = (dt, n) => { if (n >= next) { const who = turn++ % 2 ? o : s; s.speak = who === s; o.speak = who === o; think(who, pick(icons)); G.sound('talk', who.i, a.kind === 'fight' || a.kind === 'nag'); next += 4; } };
+      yield* act(s, o, move || 'talk', q.min || 16, ok, chat);
+      s.pose = 'stand';
+      const angry = G.angryUntil;
+      q.end(s, o, ok);
+      if (!move && G.angryUntil !== angry && !o.at) yield* act(s, o, 'fight', 9, true);    // 말하다가 싸움으로 번졌을 때
+    } finally { o.hold = false; o.talker = null; s.speak = o.speak = false; if (back && !o.cur) o.queue.unshift(back); s.pose = s.pose === 'talk' ? 'stand' : s.pose; }
+  },
+};
+// 두 사람이 몸으로 하는 동작. 그림은 draw.js의 motion이 진행률을 보고 고름
+const MOTION = ['fight', 'hug', 'kiss'];
+function* act(s, o, kind, min, ok, tick) {
+  const cur = o.cur, was = o.pose, free = () => !o.at && !(o.cur && o.cur.forced); let smack = false;
+  s.pose = kind; if (kind !== 'talk') { s.motion = { kind, ok, foe: o, first: true }; o.motion = { kind, ok, foe: s }; }
+  try {
+    yield* spend(s, min, (dt, n) => {
+      if (free()) o.pose = kind;
+      const p = n / min;
+      if (kind === 'fight' && p > .35 && p < .95 && Math.random() < dt * 1.6) G.sound(p > .72 ? 'fight' : 'slap');
+      if (kind === 'kiss' && ok && p > .45 && !smack) { smack = true; G.sound('kiss'); }
+      if (tick && (kind !== 'fight' || p < .72)) tick(dt, n);
+    });
+  } finally { s.motion = o.motion = null; s.pose = 'stand'; if (o.pose === kind) o.pose = o.cur && o.cur === cur ? was : 'stand'; }
+}
+function* wash(s, f, min, kind) {
+  if (!(yield* goTo(s, f))) return false;
+  let w = 0; while (f.used[0] !== null && w < 90) { think(s, '🚪', 500); w += yield; }
+  f.water = kind;
+  let ok; try { ok = yield* occupy(s, f, 0, min, dt => { s.dirt = clamp(s.dirt - 100 * dt / min); if (kind === 'cry' && Math.random() < dt * .15) think(s, '😭', 1200); }); } finally { f.water = 0; }
+  return ok;
+}
+
+// ───────── 두 사람 사이 ─────────
+function chance(s, o, base) {
+  let p = base + G.rel / 350 + (moodOf(s) - 50) / 300 + (moodOf(o) - 50) / 220;
+  if (o.pers === 'sunny') p += .15;
+  if (o.pers === 'hot') p -= .12;
+  return Math.random() < clamp(p, .05, .95);
+}
+const good = (s, o, r, m) => { r = Math.round(r * (1 - Math.max(0, G.rel) / 110)); relChange(r);   // 친할수록 더 친해지기 어려움
+  if (r) G.float(o, '+' + r); if (m !== 0) { addMood(s, m || 'talk'); addMood(o, m || 'talk'); } };
+const bad = (s, o, r) => { relChange(-r); G.float(o, '-' + r); };
+function quarrel(s, o) {
+  bad(s, o, 14); romChange(-4); addMood(s, 'vent'); addMood(o, 'fight'); if (s.pers !== 'hot') addMood(s, 'fight', 4);
+  G.sound('fight'); think(s, '💢', 2200); think(o, '💢', 2200); G.angryUntil = G.T + 14 * 60; G.sofaSim = Math.random() < .5 ? s.i : o.i;
+}
+// 말이 안 통했을 때: 가끔 진짜 싸움으로 번짐
+function flop(s, o, r) {
+  const hot = (s.pers === 'hot') + (o.pers === 'hot'), p = .08 + hot * .17 + (moodOf(o) < 40 ? .12 : 0) + (G.rel < 0 ? .12 : 0);
+  if (Math.random() < p) return quarrel(o, s), true;
+  bad(s, o, r); addMood(s, 'awkward'); return false;
+}
+function askTo(s, o, act) {
+  if (chance(s, o, .5) && act) { cancelAll(o); o.queue.push({ ...act, auto: true }); think(o, '👌'); }
+  else { say(o, 's_askno'); bad(s, o, 3); }
+}
+const loveOk = () => G.rel > -20;
+const SOCIAL = {
+  chat: { icons: ['☕', '🌧️', '🐱', '📰', '🍜', '🏠', '💼'], end(s, o) { if (chance(s, o, .65)) good(s, o, 5); else if (!flop(s, o, 2)) think(o, '💬'); } },
+  joke: { icons: ['🍌', '🐔', '🤡', '🎈'], end(s, o) { if (chance(s, o, .5)) { good(s, o, 9); think(o, '😂', 2200); } else if (!flop(s, o, 3)) think(o, '😐', 2200); } },
+  comfort: { show: (s, o) => isBad(o), icons: ['🫂', '🍵', '🌤️'], end(s, o) {
+    if (chance(s, o, .6)) { o.moods.forEach(m => { if (m.until && MOOD[m.id][0] < 0) m.until = G.T + (m.until - G.T) * .4; }); good(s, o, 7, 0); think(o, '🥹', 2200); }
+    else { say(o, 's_comfortno'); bad(s, o, 4); } } },
+  askclean: { show: () => G.mess.length > 0, line: 's_ask', min: 8, icons: ['🧹'], end(s, o) { askTo(s, o, { id: 'clean', all: true }); } },
+  askcook: { show: (s, o) => !!cookable(o), line: 's_ask', min: 8, icons: ['🍳'], end(s, o) { const f = cookable(o); askTo(s, o, f && { id: 'cook', f, serve: true }); } },
+  nag: { show: () => G.mess.length > 0, line: 's_nag', min: 10, icons: ['🧹', '👉'], end(s, o) {
+    if (o.pers === 'hot' && Math.random() < .6) return quarrel(o, s);
+    bad(s, o, 5); addMood(o, 'nagged');
+    if (o.pers !== 'lazy' || Math.random() < .5) { cancelAll(o); o.queue.push({ id: 'clean', all: true, auto: true }); } } },
+  fight: { icons: ['💢', '⚡', '🌋', '🗯️'], min: 20, end: quarrel },
+  flirt: { love: 1, show: loveOk, icons: ['🌹', '✨', '🌙'], end(s, o) { if (chance(s, o, .5)) { romChange(9); G.float(o, '♥'); addMood(o, 'kiss', 2); } else { romChange(-2); addMood(s, 'awkward'); think(o, '😶', 2200); } } },
+  hug: { love: 1, show: () => loveOk() && G.rom >= 25, icons: ['🤗'], min: 8, base: .6, end(s, o, ok) { if (ok) { romChange(6); good(s, o, 5, 'kiss'); G.float(o, '♥'); } else { bad(s, o, 3); addMood(s, 'awkward'); } } },
+  kiss: { love: 1, show: () => loveOk() && G.rom >= 50, icons: ['😚', '💗'], min: 8, base: .6, end(s, o, ok) { if (ok) { romChange(9); good(s, o, 4, 'kiss'); G.float(o, '♥'); } else { romChange(-6); addMood(s, 'awkward'); think(o, '😳', 2200); } } },
+  confess: { love: 1, show: () => ['mate', 'ex'].includes(G.status) && G.rom >= 35, icons: ['💌'], end(s, o) {
+    if (Math.random() < clamp(G.rom / 110 + G.rel / 250, .05, .95)) { G.status = 'lover'; romChange(15); addMood(s, 'kiss'); addMood(o, 'kiss'); G.notify('love_yes', { a: s.name, b: o.name, who: s.i }, true); }
+    else { romChange(-15); addMood(s, 'dumped'); G.notify('love_no', { a: s.name, b: o.name, who: s.i }, true); } } },
+  propose: { love: 1, show: () => G.status === 'lover' && G.rom >= 65 && G.rel >= 35, icons: ['💍'], end(s, o) {
+    if (Math.random() < clamp(G.rom / 120 + G.rel / 250, .1, .95)) { G.status = 'spouse'; romChange(10); pay(Math.min(Math.max(0, G.money), 500000), s); G.notify('marry', { a: s.name, b: o.name, who: s.i }, true); }
+    else { romChange(-12); addMood(s, 'dumped'); think(o, '🙅', 2500); } } },
+  break: { love: 1, show: () => G.status === 'lover', icons: ['💔'], end(s, o) { G.status = 'ex'; romChange(-40); relChange(-20); addMood(o, 'dumped'); think(o, '💔', 2500); } },
+  divorce: { love: 1, show: () => G.status === 'spouse', icons: ['💔', '📄'], end(s, o) { G.status = 'ex'; romChange(-60); relChange(-30); addMood(o, 'dumped'); addMood(s, 'fight', 12); G.notify('divorce', { a: s.name, b: o.name, who: s.i }, true); } },
+};
+const cookable = s => byKind('fridge').some(f => f.food > 0 && !f.spoiled) && byKind('stove').find(f => !f.on && reach(s, useTiles(f)));
+
+// 무언가를 눌렀을 때 고를 수 있는 행동
+function menuFor(s, target) {
+  const out = [], add = (label, act) => out.push({ label, act });
+  if (target.mess) { add('a_clean', { id: 'clean', m: target.mess }); if (G.mess.length > 1) add('a_cleanAll', { id: 'clean', all: true }); }
+  if (target.tile) add('a_goto', { id: 'goto', x: target.tile[0], y: target.tile[1] });
+  if (target.sim && target.sim !== s)
+    for (const k in SOCIAL) if (!SOCIAL[k].show || SOCIAL[k].show(s, target.sim)) out.push({ label: 'a_' + k, act: { id: 'social', kind: k }, love: SOCIAL[k].love });
+  const f = target.item;
+  if (!f) return out;
+  if (f.kind === 'fridge') {
+    if (f.spoiled) { add('a_trash', { id: 'trash', f }); add('a_eatSpoiled', { id: 'eatSpoiled', f }); }
+    else { if (f.food) add('a_eat', { id: 'eat', f }); if (f.food <= 2 && G.money >= SHOP_COST) add('a_shop', { id: 'shop', f }); }
+  }
+  if (f.kind === 'stove') { if (f.meals) add('a_eatMeal', { id: 'eatMeal', f }); if (cookable(s)) add('a_cook', { id: 'cook', f }); }
+  if (f.kind === 'table') { const fr = byKind('fridge').find(q => q.food && !q.spoiled); if (fr) add('a_eat', { id: 'eat', f: fr }); }
+  if (f.kind === 'shower') { add('a_shower', { id: 'shower', f }); add('a_cold', { id: 'cold', f }); if (moodOf(s) < 45) add('a_cry', { id: 'cry', f }); }
+  if (f.kind === 'toilet') add('a_toilet', { id: 'toilet', f });
+  if (f.kind === 'bed') add('a_sleep', { id: 'sleep', f });
+  if (f.kind === 'sofa') { add('a_sit', { id: 'sit', f }); add('a_nap', { id: 'nap', f }); }
+  if (f.kind === 'tv') for (let c = 0; c < 4; c++) add('a_watch' + c, { id: 'watch', f, ch: c });
+  return out;
+}
+const labelOf = a => a.id === 'social' ? 'a_' + a.kind : a.id === 'watch' ? 'a_watch' + (a.ch ?? a.f.ch) : a.id === 'clean' && a.all ? 'a_cleanAll' : 'a_' + a.id;
+
+// ───────── 지시와 취소 ─────────
+function start(s, a) { a.owe = null; a.cooked = false; s.cur = a; a.gen = ACT[a.id](s, a); a.first = true; s.idle = 0; }
+function cancelCur(s) { if (!s.cur) return; const g = s.cur.gen; s.cur = null; g.return(); s.prog = 0; }
+// 스스로 하던 일을 취소당하면 30분 동안은 같은 일을 다시 고르지 않음
+const actKey = a => a.id === 'social' ? a.kind : a.id;
+function snub(s, a) { s.snub = { key: actKey(a), until: G.T + 30 }; }
+function cancelAll(s) { if (s.cur && s.cur.forced) { s.queue = []; return; } cancelCur(s); s.queue = []; }
+const ESSENTIAL = ['eat', 'eatMeal', 'toilet', 'sleep', 'cry', 'nap', 'shop'];
+function command(s, a) {
+  const m = moodOf(s), essential = ESSENTIAL.includes(a.id);
+  if (!essential) {
+    if (m < 15) return say(s, 'strike'), false;
+    if (m < 30) { if (Math.random() < .4) return say(s, 'refuse'), false; say(s, 'comply'); }
+  }
+  if (s.cur && s.cur.auto) { cancelCur(s); s.queue = s.queue.filter(q => !q.auto); }
+  if (s.queue.length < 5) s.queue.push(a);
+  return true;
+}
+function force(s, id) { cancelCur(s); s.queue = []; start(s, { id, forced: true }); }
+// 가구가 바뀌면 걷던 사람은 길을 다시 찾음
+function layoutChanged(gone) {
+  for (const s of G.sims) {
+    s.queue = s.queue.filter(a => a.f !== gone || !gone);
+    if (!s.cur || s.cur.forced) continue;
+    const uses = gone && (s.cur.f === gone || (s.at && s.at.f === gone));
+    if (uses) cancelCur(s);
+    else if (s.pose === 'walk') { const { gen, first, ...a } = s.cur; cancelCur(s); start(s, a); }
+  }
+}
+
+// ───────── 자율 행동: 가구가 욕구를 광고하고, 급한 것부터 고름 ─────────
+function autonomy(s) {
+  const c = [], n = s.needs, urge = v => Math.pow((100 - v) / 10, 2);
+  const add = (score, a) => { if (s.snub && G.T < s.snub.until && s.snub.key === actKey(a)) return; if (score > 0) c.push([score * rnd(.6, 1.4) * (s.recent.includes(labelOf(a)) ? .45 : 1), a]); };
+  const near = k => byKind(k).filter(f => reach(s, useTiles(f)));
+  const night = hourOf() >= 22 || hourOf() < 6, mood = moodOf(s), strike = mood < 15;
+  if (n.bladder < 34) for (const f of near('toilet')) add(urge(n.bladder) * 1.6 + f.tier * 6, { id: 'toilet', f });
+  if (n.sleep < 28 || (night && n.sleep < 75)) {
+    const banned = G.T < G.angryUntil && G.sofaSim === s.i && G.status !== 'mate';
+    for (const f of near('bed')) if (freeSlot(f) >= 0) add(urge(n.sleep) * 1.3 + (night ? 25 : 0) - (banned ? 200 : 0) + f.tier * 4, { id: 'sleep', f });
+    for (const f of near('sofa')) if (f.used.every(u => u === null)) add(urge(n.sleep) + (banned ? 40 : 0), { id: 'nap', f });
+  }
+  if (n.hunger < 42) {
+    for (const f of near('stove')) if (f.meals) add(urge(n.hunger) * 1.7, { id: 'eatMeal', f });
+    const st = cookable(s);
+    if (st) add(urge(n.hunger) * (n.hunger < 20 ? .9 : s.pers === 'lazy' ? .7 : 1.25), { id: 'cook', f: st });
+    for (const f of near('fridge')) {
+      if (f.spoiled) add(urge(n.hunger), { id: 'trash', f });
+      else if (f.food) add(urge(n.hunger) * 1.1, { id: 'eat', f });
+      else if (G.money >= SHOP_COST) add(urge(n.hunger) * 1.1, { id: 'shop', f });
+    }
+  }
+  const o = other(s);
+  if (!strike) {
+    if (s.dirt > 55) for (const f of near('shower')) add(s.dirt / 3.2 + f.tier * 4, { id: 'shower', f });
+    if (G.mess.length) add(s.pers === 'neat' ? 26 : s.pers === 'lazy' ? (messScore() > 8 ? 6 : 0) : messScore() * 1.3, { id: 'clean', all: s.pers === 'neat', m: G.mess[0] });
+    if (!o.asleep && !s.hold && G.T > G.angryUntil - 9 * 60) {          // 싸운 뒤 다섯 시간은 서로 피함
+      add(11, { id: 'social', kind: 'chat' }); if (s.pers === 'sunny') add(11, { id: 'social', kind: 'joke' });
+      if (G.rom >= 30 && G.rel > 0) add(8, { id: 'social', kind: G.rom >= 50 ? pick(['kiss', 'hug', 'flirt']) : 'flirt' });
+      if (isBad(o) && moodOf(o) < 35 && G.rel > 10) add(12, { id: 'social', kind: 'comfort' });
+      if (s.pers === 'neat' && messScore() >= 1 && o.pers !== 'neat') add(13, { id: 'social', kind: 'nag' });
+      if (G.rel < -20 || s.pers === 'hot') add(mood < 42 ? 12 : G.rel < -20 ? 7 : 6, { id: 'social', kind: 'fight' });
+    }
+  }
+  if (mood < 25) for (const f of near('shower')) if (!s.moods.some(m => m.id === 'cried')) add(14, { id: 'cry', f });
+  for (const f of G.items) if (f.kind === 'tv') add(strike ? 20 : 11, { id: 'watch', f, ch: f.viewers ? undefined : pick([0, 1, 1, 2, 2, 3]) });
+  for (const f of near('sofa')) if (freeSlot(f) >= 0) add(s.pers === 'lazy' ? 14 : 5, { id: 'sit', f });
+  c.sort((a, b) => b[0] - a[0]);
+  if (!c.length) return;
+  s.recent = [labelOf(c[0][1]), ...s.recent].slice(0, 3);
+  start(s, { ...c[0][1], auto: true });
+}
+
+// ───────── 시간 흐름 ─────────
+function warn(s, key, textId) {
+  const line = s.pers === 'sunny' ? 9 : 18;
+  if (s.needs[key] < line && !s.warned[key]) { s.warned[key] = true; G.notify(textId, { a: s.name }); }
+  if (s.needs[key] > 35) s.warned[key] = false;
+}
+function stepSim(s, dt) {
+  const h = dt / 60, n = s.needs;
+  n.hunger = clamp(n.hunger - RATE.hunger * h * (s.asleep ? .5 : 1));
+  if (!s.asleep) n.sleep = clamp(n.sleep - RATE.sleep * h * (s.pers === 'lazy' ? 1.15 : 1));
+  n.bladder = clamp(n.bladder - RATE.bladder * h * (s.asleep ? .45 : 1));
+  s.dirt = clamp(s.dirt + 3.2 * h);
+  s.health = clamp(s.health + (n.hunger < 10 || messScore() >= 8 ? -1.2 : .8) * h);
+  s.moods = s.moods.filter(m => !m.until || m.until > G.T);
+  setMood(s, 'house', messScore() >= 5); setMood(s, 'body', s.dirt > 70); setMood(s, 'sick', s.health < 45);
+  setMood(s, 'love', G.rom >= 75 && G.rel >= 45 && G.status !== 'ex');
+  if (!s.asleep) { warn(s, 'bladder', 'warn_bladder'); warn(s, 'sleep', 'warn_sleep'); warn(s, 'hunger', 'warn_hunger'); }
+
+  const onToilet = s.at && s.at.f.kind === 'toilet';
+  if (n.bladder <= 0 && !onToilet) {
+    n.bladder = 100; s.dirt = clamp(s.dirt + 45); dropMess(s, 'puddle'); addMood(s, 'shame'); think(s, '😱', 2500); G.notify('accident', { a: s.name });
+  }
+  const forced = s.cur && s.cur.forced;
+  if (!forced && !s.asleep && n.sleep <= 0) { force(s, 'collapse'); G.notify('collapse', { a: s.name }); }
+  else if (!forced && n.hunger <= 0 && !s.carry) { force(s, 'faint'); G.notify('faint', { a: s.name }); }
+
+  if (s.hold && !s.at && !(s.cur && s.cur.forced)) return;    // 말 거는 사람을 기다리는 중
+  if (s.cur) {
+    const cur = s.cur;
+    if (cur.first) { cur.first = false; if (cur.gen.next().done && s.cur === cur) s.cur = null; }
+    else if (cur.gen.next(dt).done && s.cur === cur) { s.cur = null; s.prog = 0; }
+  } else if (s.queue.length) start(s, s.queue.shift());
+  else { s.idle += dt; if (s.idle > 6) { s.idle = 0; autonomy(s); } }
+}
+function stepWorld(dt) {
+  G.T += dt;
+  for (const f of G.items) {
+    if (f.kind === 'fridge' && f.food && !f.spoiled && G.T > f.spoilAt) { f.spoiled = true; G.notify('ev_spoil'); }
+    if (f.kind === 'stove' && f.meals && G.T > f.mealAt + 600) f.meals = 0;
+  }
+  G.rom = clamp(G.rom - (G.status === 'spouse' ? 5 : 3) * dt / 1440);        // 설렘은 가만두면 식음
+  G.rel -= G.rel * (G.rel < 0 ? .14 : .06) * dt / 1440;                                          // 관계도 내버려 두면 서먹해짐
+  for (const s of G.sims) stepSim(s, dt);
+}
+function advance(min) { while (min > 0) { const d = Math.min(.25, min); stepWorld(d); min -= d; } }
+
+function newGame(cfg) {
+  Object.assign(G, { T: 8 * 60, money: START_MONEY, sims: [], items: [], mess: [], angryUntil: 0, status: cfg.status, rel: cfg.status === 'mate' ? 15 : 45, rom: cfg.status === 'mate' ? 0 : 55 });
+  G.sims = cfg.people.map((c, i) => makeSim(i, c));
+  addItem('bed', 0, 0, 0); addItem('bed', 0, 2, 0);
+  const fr = addItem('fridge', 0, 5, 0); fr.food = 4; fr.spoilAt = G.T + 3 * 1440;
+  addItem('stove', 0, 6, 0); addItem('table', 0, 5, 3);
+  addItem('toilet', 0, 10, 0); addItem('shower', 0, 11, 0);
+  addItem('sofa', 0, 1, 4); addItem('tv', 0, 0, 7, 1);
+  G.started = true;
+}
+
+</script>
+<script>
+// 저장. 이 브라우저 안에 집 하나를 저장합니다. 주소 뒤에 ?test를 붙이면 따로 저장해서 진짜 집을 건드리지 않습니다.
+const Save = (() => {
+  const KEY = /[?&]test\b/.test(location.search) ? 'house-save-test' : window.SHARE ? 'minji-house-save' : 'house-save', V = 1;
+  const SIM = ['x', 'y', 'dir', 'needs', 'dirt', 'health', 'moods', 'idle', 'warned', 'recent', 'snub'];
+  const WORLD = ['T', 'money', 'status', 'rel', 'rom', 'angryUntil', 'sofaSim', 'nextId'];
+  const ITEM = ['id', 'kind', 'tier', 'x', 'y', 'k', 'food', 'spoilAt', 'spoiled', 'meals', 'mealAt', 'ch'];
+  const some = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
+  // 하던 일은 처음부터 다시 함. 대화와 상한 음식 먹기는 이어서 하지 않음
+  const AGAIN = ['goto', 'shop', 'trash', 'eat', 'eatMeal', 'cook', 'toilet', 'shower', 'cold', 'cry', 'sleep', 'nap', 'sit', 'watch', 'clean'];
+  function plain(a) {
+    const o = some(a, ['id', 'kind', 'x', 'y', 'ch', 'all', 'serve', 'auto']);
+    if (a.f) o.f = a.f.id; if (a.m) o.m = a.m.id; if (a.cooked) o.id = 'eatMeal'; return o;
+  }
+  function pack() {
+    const items = G.items.map(f => some(f, ITEM));
+    const sims = G.sims.map(s => {
+      const o = { name: s.name, look: s.look, pers: s.pers, ...some(s, SIM) }, c = s.cur; if (s.at && s.back) [o.x, o.y] = s.back;
+      o.queue = s.queue.map(plain);
+      if (c && !c.forced && AGAIN.includes(c.id)) {
+        if (!c.auto || !['goto', 'watch', 'sit'].includes(c.id)) o.queue.unshift(plain(c));      // 스스로 쉬던 것은 새로 고르게 둠
+        if (c.owe) { const [f, key, n] = c.owe, q = items.find(i => i.id === f.id); if (q) q[key] = (q[key] || 0) + n; }      // 손에 든 음식은 돌려놓음
+      }
+      return o;
+    });
+    return { v: V, ...some(G, WORLD), mess: G.mess, items, sims };
+  }
+  function write() { try { localStorage.setItem(KEY, JSON.stringify(pack())); return true; } catch (e) { return false; } }
+  function read() { try { const d = JSON.parse(localStorage.getItem(KEY)); return d && d.v === V && d.sims.length === 2 && d.items ? d : null; } catch (e) { return null; } }
+  function load(d) {
+    Object.assign(G, some(d, WORLD), { mess: d.mess, items: [], sims: [] });
+    const top = d.nextId;
+    for (const q of d.items) if (KINDS[q.kind] && KINDS[q.kind].tiers[q.tier]) Object.assign(addItem(q.kind, q.tier, q.x, q.y, q.k), q);
+    G.nextId = top;
+    G.sims = d.sims.map((q, i) => Object.assign(makeSim(i, q), some(q, SIM)));
+    d.sims.forEach((q, i) => G.sims[i].queue = q.queue.map(a => {
+      const o = { ...a }; if (a.f !== undefined) o.f = G.items.find(f => f.id === a.f); if (a.m !== undefined) o.m = G.mess.find(m => m.id === a.m);
+      return a.f !== undefined && !o.f || a.m !== undefined && !o.m && !a.all ? null : o;
+    }).filter(Boolean));
+  }
+  return { write, read, load, key: KEY };
+})();
+
+</script>
+<script>
+// 그림 찍는 엔진. 화면과 따로 도는 일꾼(Worker) 안에서 실행됩니다. 이미지 파일은 없고, 부품을 조립해 카툰렌더링으로 찍습니다.
+// 가구는 THING, 사람은 doll, 집은 house를 고치면 됩니다.
+function engine() {
+// 3D 모형을 작은 도트 그림으로 "찍는" 렌더러 (90년대 심즈식 사전 렌더링)
+// 좌표: x=오른쪽 아래, y=왼쪽 아래, z=위. 한 칸 = 64x32 도트
+let K = 3; const SHADOW = .15;      // K = 해상도 배율, 나머지는 조명 세기
+const ZU = 39.2, S3 = Math.sqrt(1 + 1 + .8165 * .8165);
+const V = [1 / S3, 1 / S3, .8165 / S3];                         // 카메라 쪽
+const L = (() => { const v = [-.42, .62, 1.05], n = Math.hypot(...v); return v.map(q => q / n); })();   // 빛: 왼쪽 앞 위
+const hash = (x, y, z) => { let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(z | 0, 1274126177); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+function vnoise(x, y, z) {
+  const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), s = q => q * q * (3 - 2 * q), u = s(x - i), v = s(y - j), w = s(z - k), m = (a, b, t) => a + (b - a) * t;
+  return m(m(m(hash(i, j, k), hash(i + 1, j, k), u), m(hash(i, j + 1, k), hash(i + 1, j + 1, k), u), v), m(m(hash(i, j, k + 1), hash(i + 1, j, k + 1), u), m(hash(i, j + 1, k + 1), hash(i + 1, j + 1, k + 1), u), v), w);
+}
+const rgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+
+// 부품: 둥근 상자, 원기둥, 타원체, 캡슐
+const box = (x, y, z, w, d, h, c, o = {}) => ({ t: 0, x: x + w / 2, y: y + d / 2, z: z + h / 2, a: w / 2, b: d / 2, c: h / 2, r: Math.min(o.r ?? .025, w / 2, d / 2, h / 2), col: rgb(c), ...o, r0: 0 });
+const cyl = (x, y, z, r, h, c, o = {}) => ({ t: 1, x, y, z: z + h / 2, a: r, b: r, c: h / 2, col: rgb(c), ...o });
+const ell = (x, y, z, a, b, c, col, o = {}) => ({ t: 2, x, y, z, a, b, c, col: rgb(col), ...o });
+const cap = (p, q, r, col, o = {}) => ({ t: 3, p, q, x: (p[0] + q[0]) / 2, y: (p[1] + q[1]) / 2, z: (p[2] + q[2]) / 2, a: Math.abs(p[0] - q[0]) / 2 + r, b: Math.abs(p[1] - q[1]) / 2 + r, c: Math.abs(p[2] - q[2]) / 2 + r, r, col: rgb(col), ...o });
+const cone = (p, q, r1, r2, col, o = {}) => ({ t: 4, p, q, r1, r2, x: (p[0] + q[0]) / 2, y: (p[1] + q[1]) / 2, z: (p[2] + q[2]) / 2, a: Math.abs(p[0] - q[0]) / 2 + Math.max(r1, r2), b: Math.abs(p[1] - q[1]) / 2 + Math.max(r1, r2), c: Math.abs(p[2] - q[2]) / 2 + Math.max(r1, r2), col: rgb(col), ...o });
+function sd(p, x, y, z) {
+  if (p.t === 4) {
+    const bx = p.q[0] - p.p[0], by = p.q[1] - p.p[1], bz = p.q[2] - p.p[2], l = Math.hypot(bx, by, bz), ux = x - p.p[0], uy = y - p.p[1], uz = z - p.p[2], h = (ux * bx + uy * by + uz * bz) / l, rad = Math.sqrt(Math.max(0, ux * ux + uy * uy + uz * uz - h * h)), k = Math.max(0, Math.min(1, h / l)), e = .02;
+    let end = l; if (p.zig) { const t = Math.atan2(uy, ux) / 6.2832 * p.zig; end = l - .055 * (1 - Math.abs((t - Math.floor(t)) * 2 - 1)); }
+    const A = rad - (p.r1 + (p.r2 - p.r1) * k) + e, B = Math.max(-h, h - end) + e; return (Math.min(Math.max(A, B), 0) + Math.hypot(Math.max(A, 0), Math.max(B, 0)) - e) * .85;
+  }
+  if (p.t === 0) {
+    const r = p.r, X = Math.abs(x - p.x) - p.a + r, Y = Math.abs(y - p.y) - p.b + r, Z = Math.abs(z - p.z) - p.c + r;
+    return Math.hypot(Math.max(X, 0), Math.max(Y, 0), Math.max(Z, 0)) + Math.min(Math.max(X, Y, Z), 0) - r;
+  }
+  if (p.t === 1) { const X = Math.hypot(x - p.x, y - p.y) - p.a + .012, Z = Math.abs(z - p.z) - p.c + .012; return Math.min(Math.max(X, Z), 0) + Math.hypot(Math.max(X, 0), Math.max(Z, 0)) - .012; }
+  if (p.t === 2) { const u = (x - p.x) / p.a, v = (y - p.y) / p.b, w = (z - p.z) / p.c, k = Math.hypot(u, v, w), d = (k - 1) * Math.min(p.a, p.b, p.c); if (!p.slab) return d; const [n, lo, hi] = p.slab, s = (x - p.x) * n[0] + (y - p.y) * n[1] + (z - p.z) * n[2]; return Math.max(d, lo - s, s - hi); }
+  const [ax, ay, az] = p.p, bx = p.q[0] - ax, by = p.q[1] - ay, bz = p.q[2] - az, h = Math.max(0, Math.min(1, ((x - ax) * bx + (y - ay) * by + (z - az) * bz) / (bx * bx + by * by + bz * bz + 1e-9)));
+  return Math.hypot(x - ax - bx * h, y - ay - by * h, z - az - bz * h) - p.r;
+}
+// 재질: 색을 곱하거나 바꿈
+function material(p, x, y, z, n) {
+  let [r, g, b] = p.col, k = 1, spec = p.spec || 0;
+  const long = p.a > p.b ? x : y, cross = p.a > p.b ? y : x;
+  if (p.m === 'wood') k = .86 + .2 * vnoise(long * 2.2, cross * 26, z * 26) + .1 * vnoise(long * 9, cross * 60, z * 60);
+  else if (p.m === 'cloth') k = .88 + .24 * hash(x * 60, y * 60, z * 60);
+  else if (p.m === 'plaid') {
+    const u = n[2] > .6 ? x : x + y * .0, v = n[2] > .6 ? y : z, a = ((u * 5) % 1 + 1) % 1, q = ((v * 5) % 1 + 1) % 1;
+    if (a < .28) { r *= .62; g *= .58; b *= .6; } if (q < .28) { r *= .72; g *= .68; b *= .66; } if (Math.abs(a - .62) < .06 || Math.abs(q - .62) < .06) { r = r * .5 + 105; g = g * .5 + 88; b = b * .5 + 40; }
+    k = .9 + .2 * hash(x * 60, y * 60, z * 60);
+  } else if (p.m === 'metal') { k = .92 + .1 * vnoise(x * 3, y * 3, z * 40); spec = spec || .35; }
+  else if (p.m === 'enamel') { spec = spec || .28; }
+  else if (p.m === 'leaf') k = .55 + .75 * hash(x * 22, y * 22, z * 22);
+  else if (p.m === 'cloth2') k = .97 + .06 * hash(x * 90, y * 90, z * 90);
+  else if (p.m === 'card') k = .9 + .14 * vnoise(x * 40, y * 40, z * 4);
+  else if (p.m === 'head') {
+    const X = (x - p.x) / p.a, Y = (y - p.y) / p.b, Z1 = (z - p.z) / p.c, f = p.f, U3 = p.up, R3 = p.rt, q = f[0] * X + f[1] * Y + f[2] * Z1, u = R3[0] * X + R3[1] * Y + R3[2] * Z1, w = U3[0] * X + U3[1] * Y + U3[2] * Z1, ink = [58, 42, 44], hc = p.hair;
+    const st = p.style, U = Math.abs(u), step = (v, lo, hi) => { const t = Math.max(0, Math.min(1, (v - lo) / (hi - lo))); return t * t * (3 - 2 * t); }, tri = v => Math.abs((v - Math.floor(v)) * 2 - 1);
+    // 머리 모양마다 [앞머리 선, 뒷머리가 내려오는 높이]
+    const [edge, nape] = {
+      short: [.5 + .17 * tri(u * 3.6 + .2) - .1 * u * u, -.5],                     // 삐죽삐죽
+      cover: [.4 + .13 * tri(u * 2.9 + .2) - .72 * step(U, .62, .84), -.62],       // 옆머리가 귀를 덮음
+      part: [.74 - .62 * Math.pow(Math.abs(u - .16), .8) - .5 * step(U, .7, .88), -.6],
+      curly: [.44 + .07 * Math.abs(Math.sin(u * 9)) - .4 * step(U, .68, .88), -.55],
+      long: [.36 + .05 * u - 1.3 * step(U, .68, .86), -2], bob: [.36 + .05 * u - 1.3 * step(U, .68, .86), -2],
+      braid: [.52 + .11 * Math.cos(u * 9.5) - .3 * step(U, .62, .95), -.45],                 // 물결 앞머리
+      bun: [.52 - .3 * step(U, .5, .95), -.45], pony: [.4 + .16 * u - .45 * step(U, .68, .9), -.5],
+    }[st];
+    if (w > edge || (q < .06 && w > nape)) { [r, g, b] = p.hair; if (st === 'short' && tri(u * 7 + w * 3) < .13) { r *= .8; g *= .8; b *= .8; } return [r, g, b, 0, 92]; }
+    if (q > 0) {
+      const s = U - .4, face = p.face || 'calm', ew = { dot: .08, long: .072, big: .135 }[p.eyes], eh = { dot: .085, long: .165, big: .145 }[p.eyes], y0 = w + .02;
+      const eye = face === 'shut' ? Math.abs(y0) < .03 && Math.abs(s) < .12 : face === 'glad' ? Math.abs(Math.hypot(s, y0 + .06) - .115) < .036 && y0 > -.05 : Math.hypot(s / ew, y0 / eh) < 1;
+      const lift = p.eyes === 'dot' ? .17 : .23, brow = face === 'mad' ? Math.abs(y0 - lift - .06 - s * .5) < .038 && Math.abs(s) < .15 : face === 'sad' ? Math.abs(y0 - lift - .06 + s * .5) < .038 && Math.abs(s) < .15 : Math.abs(Math.hypot(s, y0 - lift + .03) - .15) < .036 && y0 - lift + .03 > .045;
+      const m = w + .46, T = .042; let mouth;
+      if (face === 'glad') {                                                                          // 활짝 웃는 입
+        const d = Math.hypot(u, m - .1); mouth = d < .235 && m < .1; if (mouth && d < .185 && m < .052) return [212, 88, 82, 0];
+      }
+      else if (face === 'sad') {                                                                      // 울상과 눈물 한 방울
+        mouth = Math.abs(Math.hypot(u, m + .1) - .115) < T && m + .1 > .03;
+        const ty = w + .2, tr = Math.hypot((u + .43) / (ty > 0 ? .06 * (1 - ty / .15) + .012 : .06), ty / (ty > 0 ? .13 : .062)); if (tr < 1) return tr < .62 ? [132, 200, 240, 0] : [58, 42, 44, 0];
+      }
+      else if (face === 'mad') mouth = Math.abs(Math.hypot(u, m + .12) - .13) < T && m + .12 > .03;
+      else if (p.mouth === 'u') mouth = Math.abs(Math.hypot(u, m - .06) - .14) < T && m - .06 < -.02;
+      else if (p.mouth === '-') mouth = Math.abs(m) < .034 && U < .14;
+      else if (p.mouth === 'v') mouth = Math.abs(m + .07 - U * 1.15) < .056 && U < .13;
+      else mouth = Math.abs(Math.hypot(U - .085, m - .02) - .085) < T * .92 && m - .02 < .01;                      // w
+      if (eye) { [r, g, b] = ink; if (p.eyes === 'big' && face !== 'glad' && face !== 'shut' && Math.hypot(u - Math.sign(u) * .4 + .045, y0 - .055) < .048) [r, g, b] = [255, 255, 255]; }
+      else if (brow || mouth) [r, g, b] = ink; else if (Math.hypot((U - .6) / .115, (w + .25) / .075) < 1) { r = r * .4 + 246 * .6; g = g * .4 + 156 * .6; b = b * .4 + 140 * .6; }
+    }
+  }
+  else if (p.m === 'knit') { const q = Math.atan2(y - p.y, x - p.x) * 5.1; k = Math.abs(q - Math.floor(q) - .5) < .12 ? .84 : 1; }
+  else if (p.m === 'show') {                        // TV: 아주 행복한 얼굴이 나오는 방송
+    const u = (p.a > p.b ? x - p.x : p.y - y) / Math.max(p.a, p.b), w = (z - p.z) / p.c, q = Math.hypot(u, w);
+    [r, g, b] = Math.floor((Math.atan2(w, u) + 3.15) * 2.55) % 2 ? [92, 190, 196] : [128, 212, 210];
+    if (q < .66) { [r, g, b] = [255, 214, 92]; if (Math.hypot(Math.abs(u) - .22, w - .18) < .085) [r, g, b] = [60, 44, 40]; if (w < -.06 && Math.hypot(u, w + .06) < .4) [r, g, b] = w > -.17 ? [255, 255, 255] : [196, 70, 66]; }
+  }
+  if (p.grime) { const q = vnoise(x * 7, y * 7, z * 7) * .6 + vnoise(x * 19, y * 19, z * 19) * .4, low = Math.max(0, 1 - z / .5); const d = Math.max(0, q - .56 + low * .2) * p.grime; r *= 1 - d; g *= 1 - d * 1.1; b *= 1 - d * 1.35; }
+  return [r * k, g * k, b * k, spec];
+}
+function grade(d, o, r, g, b) { const l = r * .3 + g * .59 + b * .11, f = (v, w) => ((l + (v - l) * 1.06) - 128) * 1.02 + 128 + w; d[o] = f(r, 2); d[o + 1] = f(g, .8); d[o + 2] = f(b, -2); }
+// 부품 목록을 그림 한 장으로 찍기
+function shoot(parts, line = 1, ink = null, SS = 1) {
+  parts.forEach((p, i) => { p.id = p.g || i + 1; p.R = Math.hypot(p.a, p.b, p.c) + .02; }); const toon = !!parts[0].toon;
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, zt = 0;
+  for (const p of parts) {
+    const sx = (p.x - p.y) * 32 * K, sy = ((p.x + p.y) * 16 - p.z * ZU) * K, hw = (p.a + p.b) * 32 * K + 1, hh = ((p.a + p.b) * 16 + p.c * ZU) * K + 1;
+    p.bb = [sx - hw, sy - hh, sx + hw, sy + hh]; x0 = Math.min(x0, p.bb[0]); y0 = Math.min(y0, p.bb[1]); x1 = Math.max(x1, p.bb[2]); y1 = Math.max(y1, p.bb[3]); zt = Math.max(zt, p.z + p.c);
+  }
+  x0 = Math.floor(x0) - 2 - 3 * K; y0 = Math.floor(y0) - 2 - 3 * K; x1 = Math.ceil(x1) + 3 + 3 * K + (toon ? 0 : zt * 34 * K) | 0; y1 = Math.ceil(y1) + 3 + 3 * K;
+  const w = x1 - x0, h = y1 - y0, col = new Float32Array(w * h * 3), dep = new Float32Array(w * h).fill(-1e9), sh = new Float32Array(w * h).fill(1), em = new Uint8Array(w * h), gid = new Uint8Array(w * h);
+  const T = zt / V[2] + .3, CELL = 8, cells = [];
+  for (let j = 0; j * CELL < h; j++) for (let i = 0; i * CELL < w; i++) { const a = x0 + i * CELL, b = y0 + j * CELL; cells.push(parts.filter(p => p.bb[0] < a + CELL && p.bb[2] > a && p.bb[1] < b + CELL && p.bb[3] > b)); }
+  const cw = Math.ceil(w / CELL), solid = parts.filter(p => !p.glass);
+  const all = (x, y, z) => { let m = 9; for (const p of solid) { const X = x - p.x, Y = y - p.y, Z = z - p.z, q = m + p.R; if (q > 0 && X * X + Y * Y + Z * Z > q * q) continue; const d = sd(p, x, y, z); if (d < m) m = d; } return m; };
+  const light = (x, y, z) => { let s = 1; for (let t = .03, i = 0; i < 18 && t < 2.2; i++) { const d = all(x + L[0] * t, y + L[1] * t, z + L[2] * t); if (d < .002) return 0; s = Math.min(s, 9 * d / t); t += Math.max(.025, d); } return s; };
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const list = cells[Math.floor(j / CELL) * cw + Math.floor(i / CELL)], o = j * w + i;
+    let hits = 0, R = 0, G = 0, B = 0, D = -1e9;
+    if (list.length) for (let s = 0; s < SS * SS; s++) {
+      const px = (x0 + i + (s % SS + .5) / SS) / K, py = (y0 + j + (Math.floor(s / SS) + .5) / SS) / K, bx = (px / 32 + py / 16) / 2, by = (py / 16 - px / 32) / 2;
+      let t = T, hit = null;
+      for (let n = 0; n < 70 && t > (toon ? -.8 : -.02); n++) {
+        const x = bx + V[0] * t, y = by + V[1] * t, z = V[2] * t; let m = 9, q = null;
+        for (const p of list) { const X = x - p.x, Y = y - p.y, Z = z - p.z, e = m + p.R; if (X * X + Y * Y + Z * Z > e * e) continue; const d = sd(p, x, y, z); if (d < m) { m = d; q = p; } }
+        if (m < .003) { hit = q; break; } t -= Math.max(m, .002);
+      }
+      if (!hit) continue;
+      const x = bx + V[0] * t, y = by + V[1] * t, z = V[2] * t, e = .004, f = sd(hit, x, y, z);
+      let nx = sd(hit, x + e, y, z) - f, ny = sd(hit, x, y + e, z) - f, nz = sd(hit, x, y, z + e) - f, nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+      const m = material(hit, x, y, z, [nx, ny, nz]);
+      let k = 1, sp = 0;
+      if (hit.lit) k = 1;
+      else if (hit.glow) em[o] = hit.glow;
+      else {
+        const X = x + nx * .012, Y = y + ny * .012, Z = z + nz * .012, nd = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]), s = nd > .2 && hit.m !== 'head' ? light(X, Y, Z) : 0;
+        let ao = 1; if (!toon) for (const a of [.05, .13, .26]) ao -= Math.max(0, a - Math.min(all(x + nx * a, y + ny * a, z + nz * a), z + nz * a)) * (.95 / a) * .12;
+        const q = Math.max(0, Math.min(1, (nd * Math.min(1, s * 1.5) - .26) / .05)); k = hit.m === 'head' ? 1 : hit.toon ? .87 + .13 * q : (.79 + .13 * q + (nz > .7 ? .1 : 0)) * ao;
+        const hx = L[0] + V[0], hy = L[1] + V[1], hz = L[2] + V[2], hl = Math.hypot(hx, hy, hz); sp = 0 * m[3] * s * Math.pow(Math.max(0, (nx * hx + ny * hy + nz * hz) / hl), 26) * 255;
+      }
+      R += m[0] * k + sp; G += m[1] * k + sp; B += m[2] * k * (k < .5 ? 1.05 : 1) + sp; hits++; D = Math.max(D, t); gid[o] = m[4] || hit.id;
+    }
+    if (hits >= SS * SS / 2) { col[o * 3] = R / hits; col[o * 3 + 1] = G / hits; col[o * 3 + 2] = B / hits; const py = (y0 + j + .5) / K; dep[o] = (py / 16) / S3 + D * (1 - 0) - 0; }
+    else if (!toon) { const px = (x0 + i + .5) / K, py = (y0 + j + .5) / K, bx = (px / 32 + py / 16) / 2, by = (py / 16 - px / 32) / 2, s = light(bx, by, .01), a = Math.min(1, Math.max(0, all(bx, by, .06) / .16)); sh[o] = (1 - SHADOW + SHADOW * s) * (.84 + .16 * a); }
+  }
+  // 외곽선: 부품이 바뀌는 자리에 선을 그음
+  const R = line * K, c2 = col.slice(), d2 = dep.slice(), off = []; for (let a = -Math.ceil(R); a <= R; a++) for (let b = -Math.ceil(R); b <= R; b++) if ((a || b) && Math.hypot(a, b) <= R) off.push([a, b]);
+  if (R > 0) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const o = j * w + i; let n = -1;
+    for (const [a, b] of off) { const x = i + a, y = j + b; if (x < 0 || y < 0 || x >= w || y >= h) continue; const q = y * w + x; if (gid[q] !== gid[o] && (n < 0 || dep[q] > dep[n])) n = q; }
+    if (n < 0) continue;
+    const m = dep[n] > dep[o] ? n : o, base = ink || [col[m * 3] * .5, col[m * 3 + 1] * .44, col[m * 3 + 2] * .46];
+    c2[o * 3] = base[0]; c2[o * 3 + 1] = base[1]; c2[o * 3 + 2] = base[2]; d2[o] = dep[m]; if (!gid[o]) sh[o] = 1;
+  }
+  const px = new Uint8ClampedArray(w * h * 4), shade = toon ? null : new Uint8ClampedArray(w * h);
+  for (let q = 0; q < w * h; q++) { if (shade) shade[q] = (1 - sh[q]) * 255; if (d2[q] > -1e8) { grade(px, q * 4, c2[q * 3], c2[q * 3 + 1], c2[q * 3 + 2]); px[q * 4 + 3] = 255; } }
+  return { x0, y0, w, h, px, dep: d2, shade };
+}
+
+// ───────── 가구 (안쪽 좌표, 앞면은 +y) ─────────
+const wood = { m: 'wood', r: .03 }, soft = (r = .07) => ({ m: 'cloth2', r }), chrome = { m: 'metal' }, en = (r = .05) => ({ m: 'enamel', r });
+const legs = (list, h, c, r = .035) => list.map(([x, y]) => cyl(x, y, 0, r, h, c));
+const chair = (x, back, c) => [box(x - .25, .25, .35, .5, .5, .1, c, soft(.05)), box(back - .045, .25, .5, .09, .5, .42, c, soft(.045)), ...[[x - .2, .3], [x + .2, .3], [x - .2, .7], [x + .2, .7]].map(([p, q]) => cap([p, q, .36], [p, q, .025], .022, '#c99a64')), cap([back, .32, .38], [back, .32, .58], .02, '#c99a64'), cap([back, .68, .38], [back, .68, .58], .02, '#c99a64')];
+const THING = {
+  // st: 누운 자리 표시 (1=왼쪽, 2=오른쪽)
+  bed(lux, st) {
+    const n = lux ? 2 : 1, w = lux ? '#c9655c' : '#d8a468', out = [box(.05, .03, 0, n - .1, .13, lux ? 1.02 : .86, w, lux ? soft(.06) : wood), box(.06, .14, .07, n - .12, 1.8, .18, lux ? '#b5564f' : '#c98d56', lux ? soft(.04) : wood), box(.08, .16, .22, n - .16, 1.74, .22, '#fff8ec', soft(.07)), ...legs([[.14, 1.84], [n - .14, 1.84]], .1, '#8a5a36')];
+    if (!lux) out.push(ell(.14, .09, .88, .06, .06, .06, '#e8b878'), ell(n - .14, .09, .88, .06, .06, .06, '#e8b878'));
+    for (let i = 0; i < n; i++) {
+      const on = st >> i & 1, c = lux ? '#e98a94' : '#76aedb';
+      out.push(box(i + .16, .2, .41, .68, .42, .15, lux ? '#ffe9a8' : '#ffffff', soft(.07)));
+      out.push(box(i + .05, .74, .28, .9, 1.17, on ? .42 : .22, c, { ...soft(on ? .13 : .07), g: 80 + i }), box(i + .045, .7, on ? .5 : .4, .91, .22, on ? .22 : .12, lux ? '#ffe2e2' : '#dcedf9', soft(.05)));
+      if (on) out.push(ell(i + .5, 1.5, .66, .32, .3, .14, c, { m: 'cloth2', g: 80 + i }));
+    }
+    return out;
+  },
+  // st: 1 = 상함
+  fridge(lux, st) {
+    if (lux) { const c = st ? '#b4c77e' : '#a9bccb', d = st ? '#c2d38f' : '#bccddb'; return [box(.05, .08, .04, .9, .78, 1.86, c, en(.07)), box(.07, .83, .62, .42, .07, 1.24, d, en(.04)), box(.51, .83, .62, .42, .07, 1.24, d, en(.04)), box(.07, .83, .1, .86, .07, .48, d, en(.04)), box(.41, .89, .85, .045, .06, .62, '#f4f7f9', chrome), box(.545, .89, .85, .045, .06, .62, '#f4f7f9', chrome), box(.3, .89, .46, .4, .06, .05, '#f4f7f9', chrome), box(.17, .895, 1.2, .17, .012, .3, '#46566a', { r: .02 }), box(.13, .8, 0, .74, .05, .08, '#5b6a70')]; }
+    const c = st ? '#a9bd74' : '#7cc4bb', d = st ? '#b9cc86' : '#8fd2c8';
+    return [box(.08, .08, .04, .84, .78, 1.5, c, en(.11)), box(.1, .83, .12, .8, .07, .88, d, en()), box(.1, .83, 1.04, .8, .07, .46, d, en()), box(.17, .89, .66, .05, .06, .28, '#f4f6f6', chrome), box(.17, .89, 1.1, .05, .06, .22, '#f4f6f6', chrome), box(.5, .897, .68, .17, .012, .2, '#fffdf4', { r: .002 }), box(.7, .897, .62, .14, .012, .16, '#ffd977', { r: .002 }), box(.42, .897, .48, .15, .012, .17, '#ffb9ae', { r: .002 }), ...[[.58, .86], [.77, .76], [.49, .63]].map(([x, z]) => ell(x, .91, z, .022, .015, .022, '#d9574a')), box(.13, .8, 0, .74, .05, .08, '#5b6a70')];
+  },
+  // st: 1 = 끓는 중, 2 = 차려진 음식
+  stove(lux, st) {
+    const c = lux ? '#dc6a5c' : '#fbf4e4', d = lux ? '#e67a6b' : '#fff9ec', out = [box(.06, .08, .05, .88, .8, .8, c, en()), box(.12, .87, .16, .76, .03, .44, d, en(.04)), box(.22, .885, .24, .56, .025, .26, '#44505e', { r: .02 }), box(.2, .9, .6, .6, .04, .035, '#e6eaec', chrome), box(.06, .08, .84, .88, .1, lux ? .42 : .28, c, en(.04)), box(.36, .165, lux ? 1.02 : .95, .28, .025, .1, lux ? '#44505e' : '#8fd2c8', { r: .02 }), ...[.2, .34, .66, .8].map(x => ell(x, .9, .73, .032, .025, .032, lux ? '#fff3da' : '#e2705a'))];
+    if (lux) out.push(box(.1, .2, .845, .8, .64, .025, '#4a4f58', { r: .01 }));
+    for (const [x, y] of [[.28, .36], [.72, .36], [.28, .68], [.72, .68]]) out.push(cyl(x, y, .85, .15, .02, lux ? '#6a707a' : '#cfd4d8', chrome), cyl(x, y, .865, .1, .025, '#4a4f58'));
+    const p = lux ? '#7cc4bb' : '#e2705a';
+    if (st === 1) out.push(cyl(.66, .66, .9, .19, .22, p), cyl(.66, .66, 1.12, .195, .025, '#fff3da'), ell(.66, .66, 1.17, .035, .035, .03, p), cap([.44, .66, 1.04], [.5, .66, 1.04], .025, '#4a4f58'), cap([.82, .66, 1.04], [.88, .66, 1.04], .025, '#4a4f58'));
+    if (st === 2) out.push(cyl(.5, .6, .89, .24, .03, '#ffffff'), ell(.5, .6, .93, .15, .15, .07, '#f0a24b'), ell(.46, .66, .99, .035, .035, .03, '#5c9a5a'), ell(.57, .58, .99, .03, .03, .03, '#d9574a'));
+    return out;
+  },
+  table(lux) {
+    if (lux) return [cyl(1.5, .5, .58, .47, .08, '#b97a50', { m: 'wood' }), cyl(1.5, .5, 0, .24, .06, '#8a5639'), cap([1.5, .5, .05], [1.5, .5, .6], .07, '#8a5639'), ...chair(.48, .24, '#5fb0a6'), ...chair(2.52, 2.76, '#5fb0a6'), cyl(1.5, .5, .66, .08, .15, '#fff3da'), ...[[1.4, .46, .98], [1.58, .42, 1.02], [1.54, .6, .96], [1.45, .55, 1.06]].flatMap(([x, y, z], i) => [cap([1.5, .5, .8], [x, y, z], .01, '#5c9a5a'), ell(x, y, z, .065, .065, .055, ['#ef7f86', '#ffffff', '#ffd35e', '#ef7f86'][i])])];
+    return [box(1.0, .06, .6, 1.0, .88, .07, '#fffaf0', { r: .035 }), box(1.01, .07, .585, .98, .86, .035, '#e2705a', { r: .017 }), ...[[1.1, .16], [1.9, .16], [1.1, .84], [1.9, .84]].map(([x, y]) => cap([x, y, .6], [x, y, .03], .028, '#c99a64')), ...chair(.48, .24, '#f2c14e'), ...chair(2.52, 2.76, '#f2c14e')];
+  },
+  shower(lux) { const t = lux ? '#7cc4bb' : '#bfe0ea', out = [box(.03, .03, 0, .94, .94, .09, '#ffffff', en(.03)), box(.03, .03, .08, .94, .06, 1.8, t, en(.02)), cap([.5, .13, .7], [.5, .13, 1.62], .02, '#e8eef2'), cap([.5, .13, 1.62], [.5, .32, 1.62], .02, '#e8eef2'), cyl(.5, .34, 1.55, lux ? .16 : .1, .05, '#e8eef2'), ell(.42, .13, .85, .045, .045, .045, '#e2705a'), ell(.58, .13, .85, .045, .045, .045, '#5d7fc0')]; if (lux) out.push(box(.72, .08, .95, .2, .12, .03, '#ffffff'), cyl(.78, .14, .98, .03, .14, '#f2c14e'), cyl(.86, .14, .98, .03, .1, '#ef7f86')); return out; },
+  glass(lux, st) { const c = st ? '#eefafb' : lux ? '#cdeee9' : '#f7dbe3', z = st ? 1.14 : .09, h = st ? .7 : 1.05; return [box(.92, .06, z, .035, .88, h, c, { r: .01 }), box(.05, .92, z, .88, .035, h, c, { r: .01 })]; },
+  toilet(lux) { const c = lux ? '#f3eefc' : '#ffffff', s = lux ? '#a695d6' : '#9fd0e0', out = [box(.22, .06, .34, .56, .22, .46, c, en(.05)), box(.2, .05, .78, .6, .25, .06, c, en(.03)), cone([.5, .5, .34], [.5, .46, .02], .24, .17, c), ell(.5, .52, .36, .29, .34, .09, c), ell(.5, .52, .415, .27, .32, .04, s), ell(.5, .53, .435, .16, .2, .035, '#dff2f7')]; out.push(lux ? box(.8, .36, .36, .1, .3, .14, s, en(.03)) : cap([.3, .29, .7], [.38, .29, .7], .02, '#c3cad0')); if (lux) out.push(ell(.85, .45, .52, .02, .02, .02, '#e2705a'), ell(.85, .56, .52, .02, .02, .02, '#f2c14e')); return out; },
+  sofa(lux) {
+    const n = lux ? 3 : 2, a = lux ? '#4d9a90' : '#ec8a5c', b = lux ? '#3f8279' : '#d9744c', c = lux ? '#68b3a8' : '#f6a272', cw = (n - .58) / n, out = [box(.06, .14, .06, n - .12, .78, .24, b, soft(.05)), box(.05, .08, .2, n - .1, .28, .7, a, soft(.12)), box(.01, .16, .1, .28, .8, .5, a, soft(.12)), box(n - .29, .16, .1, .28, .8, .5, a, soft(.12)), ...legs([[.14, .84], [n - .14, .84]], .08, '#8a5a36', .04)];
+    for (let i = 0; i < n; i++) out.push(box(.29 + i * cw, .32, .26, cw, .62, .19, c, soft(.08)));
+    out.push(box(n - .64, .3, .43, .34, .15, .3, lux ? '#f2c14e' : '#5fb0a6', soft(.08))); return out;
+  },
+  tv(lux) {
+    const w = lux ? 2 : 1, out = [box(.06, .08, .1, w - .12, .78, lux ? .28 : .34, lux ? '#a9684a' : '#c98d56', wood), ...legs([[.14, .16], [w - .14, .16], [.14, .78], [w - .14, .78]], .1, '#7a4c2c', .03)], m = w / 2;
+    for (const [a, b] of [[.12, m - .02], [m + .02, w - .12]]) out.push(box(a, .84, .15, b - a, .03, lux ? .18 : .24, lux ? '#bb7a59' : '#dba268', wood)); out.push(ell(m - .06, .88, .25, .02, .02, .02, '#fff0c0'), ell(m + .06, .88, .25, .02, .02, .02, '#fff0c0'));
+    if (lux) out.push(box(.7, .36, .38, .6, .24, .04, '#4a4350'), cap([1, .48, .4], [1, .48, .55], .05, '#4a4350'), box(.1, .44, .47, 1.8, .1, 1.0, '#4a4350', { r: .04 }), box(.16, .535, .53, 1.68, .02, .88, '#5b6480', { r: .01 }));
+    else out.push(box(.1, .14, .46, .8, .6, .64, '#b4553f', en(.09)), box(.16, .71, .52, .55, .05, .52, '#fff3da', { r: .06 }), box(.2, .745, .56, .47, .03, .44, '#5b6480', { r: .08 }), cyl(.795, .755, .85, .04, .08, '#fff3da'), cyl(.795, .755, .68, .04, .08, '#fff3da'), cap([.5, .4, 1.1], [.28, .4, 1.45], .014, '#c9ced4'), cap([.52, .4, 1.1], [.78, .4, 1.42], .014, '#c9ced4'), ell(.28, .4, 1.45, .035, .035, .035, '#f2c14e'), ell(.78, .4, 1.42, .035, .035, .035, '#f2c14e'));
+    return out;
+  },
+  tree: () => [cap([0, 0, 0], [0, 0, .6], .09, '#a9744c'), ell(0, 0, 1.15, .5, .5, .48, '#7fbf7a'), ell(.3, -.2, .9, .33, .33, .3, '#74b46f'), ell(-.2, .3, .88, .34, .34, .3, '#8bc985'), ell(.05, .05, 1.55, .3, .3, .26, '#97d090')],
+  bush: () => [ell(0, 0, .2, .3, .3, .26, '#7fbf7a'), ell(.25, -.12, .15, .2, .2, .19, '#74b46f'), ell(-.12, .25, .15, .22, .22, .2, '#8bc985'), ell(.1, .22, .3, .04, .04, .04, '#ef7f86'), ell(.2, .02, .38, .04, .04, .04, '#ffffff')],
+  mail: () => [cap([0, 0, 0], [0, 0, .55], .035, '#c99a64'), box(-.13, -.18, .52, .26, .36, .24, '#e2705a', en(.08)), box(.12, -.1, .6, .02, .2, .04, '#5a3a38', { r: .005 }), box(-.02, .18, .6, .03, .03, .2, '#f2c14e', { r: .01 })],
+  carton: () => [box(.17, .17, 0, .66, .66, .44, '#d3a56c', { r: .01 }), box(.44, .165, .3, .12, .67, .146, '#ecd09c', { r: .003 })],
+  dish: () => [cyl(0, 0, 0, .2, .025, '#ffffff'), cyl(0, 0, .02, .13, .02, '#e9eef0'), ell(.04, .02, .05, .03, .03, .02, '#c98a3e'), ell(-.05, .04, .05, .022, .022, .02, '#c98a3e'), cap([.12, -.16, .04], [.2, .14, .04], .014, '#c3cad0')],
+  trash: () => [ell(-.08, .05, .08, .1, .1, .085, '#fffaf0'), ell(.1, -.06, .07, .08, .08, .07, '#ffd977'), box(.02, .08, 0, .12, .1, .15, '#e2705a', { r: .02 }), ell(-.02, -.14, .05, .06, .06, .05, '#cfe3ea')],
+  // 안쪽 낮은 벽. lux = 길이, st = 방향
+  fence: (n, st) => { const d = st ? [.05, n / 2, 0] : [n / 2, .05, 0]; return [box(st ? -.04 : 0, st ? 0 : -.04, 0, d[0] * 2 - (st ? .02 : 0), d[1] * 2 - (st ? 0 : .02), .46, '#fbebcb', { r: .008 }), box(st ? -.06 : -.02, st ? -.02 : -.06, .45, st ? .12 : n + .04, st ? n + .04 : .12, .07, '#d9705e', { r: .02 })]; },
+};
+// 부품을 k번 돌리기 (w,d = 돌리기 전 크기)
+function turn(parts, k, w = 0, d = 0) {
+  const o = [[0, 0], [0, w], [w, d], [d, 0]][k], rot = v => { const r = k === 0 ? [v[0], v[1]] : k === 1 ? [v[1], -v[0]] : k === 2 ? [-v[0], -v[1]] : [-v[1], v[0]]; return [r[0], r[1], v[2]]; }, q = v => { const r = rot(v); return [r[0] + o[0], r[1] + o[1], r[2]]; };
+  return parts.map(p => { const [x, y] = q([p.x, p.y, 0]), n = { ...p, x, y, a: k % 2 ? p.b : p.a, b: k % 2 ? p.a : p.b }; if (p.p) { n.p = q(p.p); n.q = q(p.q); } for (const e of ['f', 'up', 'rt']) if (p[e]) n[e] = rot(p[e]); if (p.slab) n.slab = [rot(p.slab[0]), p.slab[1], p.slab[2]]; return n; });
+}
+
+// ───────── 사람: 손그림을 입체로 옮긴 인형. 앞이 +y ─────────
+// o.pose: stand, walk(o.a = 다리 벌림 -1~1), sit, talk(o.a = 0,1), work(o.a = 0,1), lie, bed(머리만). o.carry = 접시 들기
+function doll(o, k) {
+  const T = { toon: 1 }, p = [], sit = o.pose === 'sit', lie = o.pose === 'lie' || o.pose === 'bed', wk = o.pose === 'walk' ? o.a : o.pose === 'fight' && o.a ? (o.a === 1 ? -.8 : .8) : 0, b = sit ? .06 : .4, sk = o.skin, girl = o.wear === 'skirt', fem = o.sex === 'f';
+  const norm = v => { const l = Math.hypot(...v) || 1; return v.map(q => q / l); }, dot = (a, c) => a[0] * c[0] + a[1] * c[1] + a[2] * c[2], cross = (a, c) => [a[1] * c[2] - a[2] * c[1], a[2] * c[0] - a[0] * c[2], a[0] * c[1] - a[1] * c[0]];
+  // 카메라 방향을 인형 기준으로 바꿔 얼굴을 살짝 카메라 쪽으로 돌림
+  let v = k === 0 ? [V[0], V[1], V[2]] : k === 1 ? [-V[1], V[0], V[2]] : k === 2 ? [-V[0], -V[1], V[2]] : [V[1], -V[0], V[2]]; if (lie) v = [v[0], v[2], -v[1]];
+  const hd = o.turn === 1 ? [.94, .34] : o.turn === 3 ? [-.94, .34] : [0, 1];                      // 고개만 옆으로 돌릴 때
+  const see = v[0] * hd[0] + v[1] * hd[1], mix = see > .1 ? (lie ? .6 : o.turn ? .6 : .74) : 0, f = norm([hd[0] * (1 - mix) + v[0] * mix, hd[1] * (1 - mix) + v[1] * mix, v[2] * mix]), up = norm([-f[0] * f[2], -f[1] * f[2], 1 - f[2] * f[2]]), rt = cross(f, up), l = Math.hypot(f[0], f[1]), F = [f[0] / l, f[1] / l], Rt = [F[1], -F[0]], at = (x, y) => [Rt[0] * x + F[0] * y, Rt[1] * x + F[1] * y];
+  if (o.pose !== 'bed') {
+    if (girl) {
+      if (sit) { p.push(cone([0, -.02, b + .06], [0, .3, b + .02], .15, .2, o.bottom, T)); for (const s of [-1, 1]) p.push(cap([s * .085, .28, b], [s * .09, .36, b - .22], .05, sk, T), ell(s * .095, .4, b - .26, .07, .1, .052, o.shoe, T)); }
+      else { p.push(cone([0, 0, b + .05], [0, 0, b - .21], .15, .255, o.bottom, { ...T, zig: 9 })); for (const s of [-1, 1]) p.push(cap([s * .095, 0, b - .1], [s * .1, s * .13 * wk, .1], .05, sk, T), ell(s * .105, s * .13 * wk + .03, .05 + Math.max(0, s * wk) * .02, .072, .105, .052, o.shoe, T)); }
+    } else for (const s of [-1, 1]) {
+      const y = s * .12 * wk;
+      if (sit) p.push(cone([s * .07, -.02, b + .03], [s * .105, .3, b + .04], .105, .13, o.bottom, { ...T, g: 90 }), cap([s * .1, .28, b + .02], [s * .1, .36, b - .2], .05, sk, T), ell(s * .11, .41, b - .24, .085, .12, .062, o.shoe, T));
+      else p.push(cone([s * .07, 0, b + .04], [s * .105, y * .7, .13], .1, .13, o.bottom, { ...T, g: 90 }), cap([s * .1, y * .8, .2], [s * .105, y, .08], .048, sk, T), ell(s * .115, y + .035, .06 + Math.max(0, s * wk) * .02, .085, .125, .06, o.shoe, T));
+    }
+    p.push(cone([0, 0, b + .36], [0, 0, b - .01], fem ? .115 : .135, fem ? .14 : .165, o.shirt, { ...T, g: 91 }), ell(0, 0, b + .345, .135, .12, .05, o.shirt, { ...T, g: 91 }));
+    for (const s of [-1, 1]) {
+      const sw = -s * .1 * wk;
+      let e = sit ? [s * .215, .12, b + .1] : [s * .225, sw + .03, b + .07];      // 소매 끝 자리
+      if (o.carry) e = [s * .17, .24, b + .19]; else if (sit && o.a && s > 0) e = o.a > 1 ? [.36, .14, b + .42] : [.32, .22, b + .28]; else if (o.pose === 'work') e = [s * .1, .27, b + .1 + s * .05]; else if (o.pose === 'talk' && s > 0) e = o.a ? [.37, .12, b + .44] : [.33, .2, b + .3];
+      else if (o.pose === 'fight') e = o.a === 0 ? [s * .4, .12, b + .6] : o.a === 3 ? [s * .15, .27, b + .4] : s > 0 === (o.a === 1) ? [s * .06, .37, b + .33] : [s * .27, -.06, b + .24];   // 만세, 막기, 때리기
+      else if (o.pose === 'wave' && s === Math.sign(o.a)) e = Math.abs(o.a) > 1 ? [s * .44, .1, b + .42] : [s * .36, .1, b + .6];      // 손 흔들기. 부호 = 어느 팔
+      else if (o.pose === 'hug') e = o.a ? [s * .13, .31, b + .27] : [s * .34, .17, b + .34];
+      else if (o.pose === 'kiss') e = [s * .1, .25, b + .16];
+      const w = [e[0] - s * .1, e[1], e[2] - b - .31], n = Math.hypot(...w), h = e.map((q, i) => q + w[i] / n * .055);
+      p.push(cone([s * .1, 0, b + .31], e, .065, .083, o.shirt, T), ell(...h, .058, .058, .058, sk, T));
+    }
+    if (o.carry === 'box') p.push(box(-.2, .2, b + .06, .4, .27, .26, '#d9a566', T), box(-.035, .195, b + .3, .07, .28, .026, '#f3e2b8', T));
+    else if (o.carry) p.push(cyl(0, .4, b + .2, .16, .03, '#ffffff', T), ell(0, .4, b + .24, .1, .1, .06, '#f0a24b', T));
+    if (o.pose === 'work') { const x = o.a ? .16 : -.16; p.push(cap([0, .3, b + .38], [x, .5, .06], .018, '#c99a64', T), ell(x, .52, .045, .13, .07, .05, '#cfe3ea', T)); }
+  }
+  // 머리
+  const H = b + .6, hat = o.hat && o.hat !== 'none', G2 = { ...T, g: 92 };
+  p.push(ell(0, 0, H, .262, .25, .262, sk, { ...T, m: 'head', f, up, rt, hair: rgb(o.hair), style: o.style, eyes: o.eyes, mouth: o.mouth, face: o.face }));
+  if (o.style === 'long' || o.style === 'bob') for (let i = -9; i <= 9; i++) {                      // 얼굴을 따라 도는 매끈한 머리
+    const q = i * .222, [x, y] = at(Math.sin(q) * .232, -Math.cos(q) * .205 - .01); p.push(cone([x, y, H + .03], [x, y, H - (o.style === 'long' ? .47 : .25)], .058, .06, o.hair, G2));
+  }
+  if (o.style === 'cover') for (const s of [-1, 1]) { const [x, y] = at(s * .238, .0); p.push(ell(x, y, H - .03, .05, .05, .1, o.hair, G2)); }
+  if (o.style === 'bun' && !hat) { const [x, y] = at(0, -.07); p.push(ell(x, y, H + .3, .115, .115, .1, o.hair, G2)); }
+  if (o.style === 'curly') for (let i = 0; i < 15; i++) {                                         // 머리 위를 덮는 동글동글한 곱슬
+    const q = i * 2.4, e = .5 + (i / 15) * .95, [x, y] = at(Math.sin(q) * Math.sin(e) * .235, Math.cos(q) * Math.sin(e) * .2 - .055); if (Math.cos(e) < .62 && Math.cos(q) > 0) continue; if (hat && (Math.cos(e) > .25 || Math.cos(q) > .1)) continue; p.push(ell(x, y, H + .06 + Math.cos(e) * .225, .088, .088, .082, o.hair, G2));
+  }
+  if (o.style === 'braid') for (const s of [-1, 1]) {                                               // 옆으로 뻗다가 끝이 휘는 양갈래
+    const z0 = H + (hat ? .0 : .13), tie = o.tie || '#dc3f3f', put = (x, z, r, col, g, y = -.02) => { const [X, Y] = at(s * x, y); p.push(ell(X, Y, z, r, r, r, col, { ...T, g })); };
+    for (let i = 0; i <= 22; i++) {                                                                  // 매끈하게 휘고 끝은 뾰족하게
+      const t = i / 22, u = 1 - t, x = u * u * .26 + 2 * u * t * .46 + t * t * .475, z = u * u * .01 + 2 * u * t * .07 - t * t * .115; put(x, z0 + z, .04 + .024 * Math.sin(Math.min(1, t * 2.2) * 1.57) - .05 * t * t, o.hair, s > 0 ? 110 : 100);
+    }
+    for (const [x, z, g] of [[.262, .05, 97], [.284, -.04, 98]]) { put(x, z0 + z, .053, tie, g, .06); put(x - .012 * s, z0 + z + .024, .015, '#fff2ea', g, .102); }      // 앵두 머리끈
+  }
+  if (o.style === 'pony') { const [x, y] = at(.1, -.23), [m, n1] = at(.27, -.25), [x2, y2] = at(.29, -.22); p.push(cap([x, y, H + .14], [m, n1, H + .08], .075, o.hair, { ...T, g: 93 }), cap([m, n1, H + .06], [x2, y2, H - .1], .078, o.hair, { ...T, g: 93 }), cap([x2, y2, H - .1], [x2, y2, H - .26], .058, o.hair, { ...T, g: 93 })); }
+  if (hat) {                                                                                      // 모자는 얼굴 기울기에 맞춰 씌움
+    const g = f, c = o.hatc || '#e2705a', dark = { '#e2705a': '#fff6e2' }[c] || '#e2705a', dome = (r, lo, hi, col, m) => ell(0, 0, H, r, r, r, col, { ...T, slab: [up, lo, hi], ...m });
+    if (o.hat === 'beanie') p.push(dome(.295, .165, 1, c, { m: 'knit', g: 94 }), dome(.31, .128, .195, c, { m: 'knit', g: 95 }));
+    else {
+      // 챙은 몸이 향하는 쪽으로 돌려야 옆으로 튀어나와 보임
+      const h = norm([-up[0] * up[1], 1 - up[1] * up[1], -up[2] * up[1]]), t = up.map((v, i) => v + h[i] * .28), tl = Math.hypot(...t), nv = t.map(v => v / tl), m = h.map((v, i) => v * .3 + up[i] * .15), C = up.map(v => v * .07);
+      const brim = '#' + rgb(c).map(v => Math.round(v * .8).toString(16).padStart(2, '0')).join('');
+      p.push(ell(C[0], C[1], H + C[2], .284, .284, .284, c, { ...T, g: 94, slab: [up, .07, 1] }), ell(m[0], m[1], H + m[2], .21, .21, .21, brim, { ...T, g: 95, slab: [nv, -.022, .022] }), ell(up[0] * .355, up[1] * .355, H + up[2] * .355, .03, .03, .03, dark, { ...T, g: 96 }));
+    }
+  }
+  if (!lie) return turn(p, k);
+  // 눕히기: 머리 가운데를 원점으로, 머리는 뒤(-y), 얼굴은 위
+  const L3 = q => [q[0], H - q[2], q[1]], D3 = q => [q[0], -q[2], q[1]];
+  return turn(p.map(q => { const [x, y, z] = L3([q.x, q.y, q.z]), n = { ...q, x, y, z, b: q.c, c: q.b }; if (q.p) { n.p = L3(q.p); n.q = L3(q.q); } for (const e of ['f', 'up', 'rt']) if (q[e]) n[e] = D3(q[e]); if (q.slab) n.slab = [D3(q.slab[0]), q.slab[1], q.slab[2]]; return n; }), k);
+}
+
+// ───────── 집: 바닥과 뒷벽 두 개. 가로줄 y0~y1만 찍음 ─────────
+const HZ = 2.5;
+function house(W, H, y0, y1) {
+  const x0 = (-H * 32 - 12) * K, w = ((W + H) * 32 + 24) * K, h = y1 - y0, px = new Uint8ClampedArray(w * h * 4);
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), mul = (a, k) => a.map(v => v * k), fr = v => v - Math.floor(v), line = (v, t) => Math.min(1, Math.abs(fr(v + .5) - .5) / t);
+  const rug = (x, y, w, d, c1, c2, c3, X, Y) => { const e = Math.min(x, y, w - x, d - y); if (e < 0) return null; let c = e < .09 ? c3 : e < .24 ? c1 : e < .3 ? c3 : c2; if (e > .4 && Math.abs(fr(X * 2) - .5) + Math.abs(fr(Y * 2) - .5) < .15) c = mix(c2, c3, .6); return mul(c, .96 + .06 * hash(X * 70, Y * 70, 3)); };
+  const floor = (x, y) => {
+    let c;
+    if (x >= 9 && y < 3) { const u = Math.floor(x * 2), v = Math.floor(y * 2); c = mul((u + v) % 2 ? [255, 250, 246] : [247, 205, 206], .94 + .06 * Math.min(line(x * 2, .04), line(y * 2, .04))); }
+    else if (x >= 4 && y < 3) { const u = Math.floor(x * 2), v = Math.floor(y * 2); c = mul((u + v) % 2 ? [250, 243, 226] : [150, 205, 192], .94 + .06 * Math.min(line(x * 2, .04), line(y * 2, .04))); }
+    else { const r = Math.floor(y * 4), s = x + hash(r, 1, 7) * 3, u = Math.floor(s / 1.6); c = mix([230, 184, 130], [217, 167, 112], hash(u, r, 7)); c = mul(c, (.89 + .11 * Math.min(line(y * 4, .06), line(s / 1.6, .015))) * (.96 + .07 * vnoise(x * 1.6, y * 24, 2))); }
+    c = (x < 4 && y < 4 && rug(x - 1.15, y - .5, 2.5, 3.1, [118, 150, 204], [156, 184, 226], [246, 243, 236], x, y)) || rug(x - 1.1, y - 5.3, 3.3, 3.2, [226, 112, 92], [238, 146, 118], [250, 236, 212], x, y) || rug(x - 11.1, y - 7.9, .78, 1.6, [84, 158, 148], [124, 190, 178], [250, 236, 212], x + .25, y) || c;
+    return mul(c, 1 - .13 * Math.exp(-x * 4) - .12 * Math.exp(-y * 4));
+  };
+  const wall = (u, z, left) => {
+    let c; const bed = u < 4, bath = !left && u >= 9, kit = !left && u >= 4 && !bath;
+    if (bath) { c = z < 1.4 ? mul([252, 240, 240], .95 + .05 * Math.min(line(u * 4, .05), line(z * 4, .05))) : [190, 226, 222]; if (z > 1.32 && z < 1.4) c = [240, 160, 160]; }
+    else if (kit) { c = z < 1.4 ? mul([236, 246, 242], .95 + .05 * Math.min(line(u * 4, .05), line(z * 4, .05))) : [252, 224, 150]; if (z > 1.32 && z < 1.4) c = [126, 190, 178]; }
+    else { const s = fr(u * 3) < .5; c = bed ? (s ? [214, 224, 242] : [202, 214, 236]) : s ? [250, 232, 198] : [245, 221, 180]; if (z < .72) c = mul([252, 246, 232], .96 + .04 * line(u * 2, .03)); if (z > .7 && z < .77) c = bed ? [170, 188, 222] : [226, 206, 170]; }
+    if (z < .16) c = [238, 224, 196]; if (z > HZ - .07) c = [255, 250, 238];
+    if (Math.abs(u - 4) < .03 || (!left && Math.abs(u - 9) < .03)) c = [255, 250, 238];
+    const win = (p, q, lo, hi, col) => {
+      if (u < p - .34 || u > q + .34 || z < lo - .14 || z > hi + .16) return;
+      let hole = false;
+      if (u > p - .09 && u < q + .09 && z > lo - .09 && z < hi + .09) { c = [255, 255, 252]; if (Math.min(u - p + .09, q + .09 - u, z - lo + .09, hi + .09 - z) < .02) c = [150, 120, 110]; }
+      if (u > p && u < q && z > lo && z < hi) hole = Math.abs(u - (p + q) / 2) > .03;
+      const cu = Math.min(Math.abs(u - (p - .08)), Math.abs(u - (q + .08))), e = .2 - .05 * Math.cos((z - lo) * 3); if (cu < e && z > lo - .12) { hole = false; c = mul(col, cu > e - .02 || z < lo - .1 ? .55 : .9 + .13 * Math.sin(u * 60)); }
+      if (z > hi + .08) { hole = false; c = z > hi + .145 || z < hi + .095 ? [120, 86, 60] : [196, 150, 96]; }
+      if (hole) c = null;
+    };
+    if (left) { win(1.3, 2.7, 1.0, 2.0, [238, 150, 150]); win(4.95, 6.45, 1.0, 2.0, [110, 176, 170]);
+      const e = Math.min(u - 8.45, 9.65 - u, z - 1.15, 2.05 - z); if (e > 0) c = e < .02 || (e > .08 && e < .1) ? [130, 92, 50] : e < .08 ? [226, 180, 88] : [150, 208, 222]; }
+    else { win(1.7, 2.9, 1.0, 2.0, [238, 150, 150]); win(7.35, 8.45, 1.5, 2.1, [226, 122, 100]); }
+    return c && mul(c, (left ? .9 : 1) * (1 - .1 * Math.exp(-u * 4)));
+  };
+  const sample = (X, Y) => {
+    const a = X / 32, b = Y / 16, x = (a + b) / 2, y = (b - a) / 2;
+    if (x >= 0 && y >= 0 && x < W && y < H) return floor(x, y);
+    const zy = (a - b) / (ZU / 16), zx = (-a - b) / (ZU / 16);
+    if (a >= 0 && a < W && zy >= 0 && zy < HZ) return wall(a, zy, false);
+    if (a < 0 && -a < H && zx >= 0 && zx < HZ) return wall(-a, zx, true);
+    const t = b + HZ * ZU / 16, p = (a + t) / 2, q = (t - a) / 2;
+    if ((p > -.13 && p <= 0 && q > -.13 && q < H) || (q > -.13 && q <= 0 && p > -.13 && p < W)) return Math.min(p, q) < -.105 || Math.min(p, q) > -.02 ? [130, 58, 50] : [217, 112, 94];
+    const d1 = (b - (a + 2 * H)) / (ZU / 16), d2 = (b - (2 * W - a)) / (ZU / 16);
+    if (d1 >= 0 && d1 < .3 && a + H >= 0 && a + H < W) return d1 < .03 || d1 > .28 ? [128, 96, 74] : [222, 198, 164];
+    if (d2 >= 0 && d2 < .3 && W - a >= 0 && W - a < H) return d2 < .03 || d2 > .28 ? [128, 96, 74] : [196, 170, 138];
+    return null;
+  };
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    let k = 0, R = 0, G = 0, B = 0;
+    for (const [p, q] of [[.25, .25], [.75, .25], [.25, .75], [.75, .75]]) { const s = sample((x0 + i + p) / K, (y0 + j + q) / K); if (s) { k++; R += s[0]; G += s[1]; B += s[2]; } }
+    if (k) { const o = (j * w + i) * 4; grade(px, o, R / k, G / k, B / k); px[o + 3] = k * 63.75; }
+  }
+  return { x0, y0, w, h, px };
+}
+
+const INK = [58, 42, 44];
+self.onmessage = e => { K = e.data.q.hi || 3;
+  const { id, q } = e.data; let r;
+  if (q.t === 'house') r = house(q.w, q.h, q.y0, q.y1);
+  else if (q.t === 'doll') r = shoot(doll(q.o, q.k), .9, INK);
+  else r = shoot(turn(THING[q.kind](q.lux, q.st || 0), q.k || 0, q.w || 0, q.d || 0), .5);
+  self.postMessage({ id, r }, [r.px.buffer, ...(r.dep ? [r.dep.buffer] : []), ...(r.shade ? [r.shade.buffer] : [])]);
+};
+}
+
+</script>
+<script>
+// 화면 그리기. 엔진(engine.js)이 찍어 준 그림을 앞뒤 순서대로 붙입니다.
+const TW = 64, TH = 32, ZU = 39.2, RES = 3, INKC = '#3A2A2C';
+const P = (x, y, z = 0) => [(x - y) * TW / 2, (x + y) * TH / 2 - z * ZU];
+function poly(c, pts, fill, stroke, lw = 1.2) {
+  c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath();
+  if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.lineJoin = 'round'; c.stroke(); }
+}
+const B = (x, y, z, w, d, h, o) => ({ x, y, z, w, d, h, ...o });
+
+// ───────── 그림 찍기: 일꾼 여러 명에게 나눠 맡기고, 한 번 찍은 그림은 계속 씀 ─────────
+const Art = (() => {
+  const done = new Map(), wait = new Map(), jobs = [], idle = [], running = new Map(); let id = 0;
+  const url = URL.createObjectURL(new Blob(['(' + engine + ')()'], { type: 'text/javascript' }));
+  const n = Math.max(2, Math.min(8, (navigator.hardwareConcurrency || 4) - 1));
+  for (let i = 0; i < n; i++) { const w = new Worker(url); w.onmessage = e => { idle.push(w); finish(e.data); pump(); }; w.onerror = e => console.error('그림 엔진 오류:', e.message); idle.push(w); }
+  function pump() {
+    while (idle.length && jobs.length) {
+      let b = 0; for (let i = 1; i < jobs.length; i++) if (jobs[i].pr < jobs[b].pr) b = i;
+      const j = jobs.splice(b, 1)[0]; j.sent = true; running.set(++id, j); idle.pop().postMessage({ id, q: j.q });
+    }
+  }
+  function finish({ id, r }) {
+    const j = running.get(id); running.delete(id); wait.delete(j.key);
+    r.cv = toCanvas(r.px, r.w, r.h);
+    if (r.shade) { const s = new Uint8ClampedArray(r.w * r.h * 4); for (let i = 0; i < r.shade.length; i++) { s[i * 4] = 74; s[i * 4 + 1] = 48; s[i * 4 + 2] = 36; s[i * 4 + 3] = r.shade[i] * 1.25; } r.sh = toCanvas(s, r.w, r.h); r.shade = null; }
+    r.res = j.q.hi || RES; r.key = j.key; done.set(j.key, r); j.cbs.forEach(f => f(r));
+  }
+  // 있으면 바로 주고, 없으면 맡겨 두고 null
+  function get(q, pr = 0, cb) {
+    const key = q.key || (q.key = JSON.stringify(q)), r = done.get(key); if (r) { cb && cb(r); return r; }
+    let j = wait.get(key); if (!j) { j = { key, q, pr, cbs: [] }; wait.set(key, j); jobs.push(j); queueMicrotask(pump); } else if (pr < j.pr) j.pr = pr;
+    if (cb) j.cbs.push(cb); return null;
+  }
+  const ready = (list, pr = 1) => Promise.all(list.map(q => new Promise(f => get(q, pr, f))));
+  return { get, ready, left: () => wait.size };
+})();
+function toCanvas(px, w, h) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').putImageData(new ImageData(px, w, h), 0, 0); return cv; }
+const stamp = (c, s, x, y, cv = s.cv) => c.drawImage(cv, x + s.x0 / (s.res || RES), y + s.y0 / (s.res || RES), s.w / (s.res || RES), s.h / (s.res || RES));
+
+// ───────── 주문서 ─────────
+const itemState = f => f.kind === 'bed' ? f.used.reduce((a, u, i) => a + (u !== null && u !== undefined ? 1 << i : 0), 0) : f.kind === 'fridge' ? +!!f.spoiled : f.kind === 'stove' ? (f.on ? 1 : f.meals ? 2 : 0) : 0;
+const memo = new Map();
+function qThing(kind, lux, st = 0, k = 0, w = 0, d = 0) { const key = [kind, lux, st, k, w, d].join(); let q = memo.get(key); if (!q) memo.set(key, q = { t: 'thing', kind, lux, st, k, w, d }); return q; }
+const qItem = (f, st = itemState(f)) => { const q = tier(f); return qThing(f.kind, f.tier, st, f.k, q.w, q.d); };
+const lookKey = o => o._k || (Object.defineProperty(o, '_k', { value: JSON.stringify(o), enumerable: false }), o._k);
+function qDoll(look, k, pose = 'stand', a = 0, face = 'calm', carry = false, turn = 0) {
+  const key = lookKey(look) + k + pose + a + face + carry + turn; let q = memo.get(key);
+  if (!q) { const o = { ...look, pose, a, face, carry }; if (turn) o.turn = turn; if (o.hat === 'none') delete o.hatc; memo.set(key, q = { t: 'doll', o, k }); } return q;
+}
+const HOUSE_Y = Math.floor((-2.5 * ZU - 8) * RES), HOUSE_H = Math.ceil(((W + H) * 16 + 2.5 * ZU + 24) * RES), STRIP = 90, house = [];
+for (let y = 0; y < HOUSE_H; y += STRIP) house.push({ t: 'house', w: W, h: H, y0: HOUSE_Y + y, y1: HOUSE_Y + Math.min(HOUSE_H, y + STRIP) });
+let houseCv = null;
+Art.ready(house, 6).then(list => { const f = list[0]; houseCv = document.createElement('canvas'); houseCv.width = f.w; houseCv.height = HOUSE_H; const c = houseCv.getContext('2d'); list.forEach(s => c.drawImage(s.cv, 0, s.y0 - HOUSE_Y)); houseCv.x0 = f.x0; });
+const OUTSIDE = ['tree', 'bush', 'mail'].map(k => qThing(k, 0)), LITTER = ['carton', 'dish', 'trash'].map(k => qThing(k, 0));
+const FENCES = WALLS.map(([x, y, n, k]) => ({ x, y, n, k, q: qThing('fence', n, +(k === 'v')) }));
+// 새 집에 들어가기 전에 꼭 필요한 그림들
+function essentials() {
+  const l = [...house, ...OUTSIDE, ...LITTER, ...FENCES.map(f => f.q), ...G.items.map(f => qItem(f))];
+  for (const s of G.sims) for (let k = 0; k < 4; k++) for (const a of [0, .5, 1, -.5, -1]) l.push(a ? qDoll(s.look, k, 'walk', a) : qDoll(s.look, k));
+  return l;
+}
+// 곧 쓸 그림은 미리 조용히 찍어 둠
+function warmUp() {
+  for (const s of G.sims) for (let k = 0; k < 4; k++) {
+    for (const p of ['sit', 'talk']) Art.get(qDoll(s.look, k, p), 2); Art.get(qDoll(s.look, k, 'talk', 1), 2); Art.get(qDoll(s.look, k, 'bed', 0, 'shut'), 2);
+    for (const a of [0, 1, -1]) Art.get(qDoll(s.look, k, a ? 'walk' : 'stand', a, 'calm', true), 3);
+    Art.get(qDoll(s.look, k, 'stand', 0, 'shut'), 4); for (const a of [0, 1]) Art.get(qDoll(s.look, k, 'work', a), 4); Art.get(qDoll(s.look, k, 'stand', 0, 'mad'), 5); Art.get(qDoll(s.look, k, 'sit', 0, 'mad'), 5);
+    for (const a of [0, 1, 2]) Art.get(qDoll(s.look, k, 'fight', a, 'mad'), 6); Art.get(qDoll(s.look, k, 'fight', 3, 'shut'), 6); Art.get(qDoll(s.look, k, 'hug'), 6); Art.get(qDoll(s.look, k, 'hug', 1, 'shut'), 6); Art.get(qDoll(s.look, k, 'kiss'), 6); Art.get(qDoll(s.look, k, 'kiss', 0, 'shut'), 6);
+  }
+  for (const s of G.sims) for (const f of ['glad', 'sad', 'mad']) { Art.get(actor(s, f).low, 1); Art.get(actor(s, f), 3); }
+}
+
+// 앞뒤 순서 정하기: 뒤에 있는 것부터 그림
+function depthSort(a) {
+  const e = .061, n = a.length, before = a.map(() => []);
+  const back = (p, q) => p.x + p.w <= q.x + e || p.y + p.d <= q.y + e || p.z + p.h <= q.z + .011;
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    const ij = back(a[i], a[j]), ji = back(a[j], a[i]);
+    if (ij && !ji) before[j].push(i); else if (ji && !ij) before[i].push(j);
+    else if (!ij && !ji) (a[i].x + a[i].y + a[i].w / 2 + a[i].d / 2 <= a[j].x + a[j].y + a[j].w / 2 + a[j].d / 2) ? before[j].push(i) : before[i].push(j);
+  }
+  const seen = new Uint8Array(n), out = [];
+  const go = i => { if (seen[i]) return; seen[i] = 1; before[i].forEach(go); out.push(a[i]); };
+  a.map((b, i) => [b.x + b.y + b.w / 2 + b.d / 2, i]).sort((p, q) => p[0] - q[0]).forEach(p => go(p[1]));
+  return out;
+}
+
+
+// ───────── 사람 외모 ─────────
+const SKIN = ['#ffe6cf', '#f6cfa6', '#d9a273', '#96643f'], HAIRC = ['#2f282c', '#5a3d33', '#b8623a', '#e8b45a', '#b9b3bd'], SHIRT = ['#fff6e2', '#49a79b', '#e2705a', '#5d7fc0', '#f2b83f', '#d98aa8'], BOTTOM = ['#5d7fc0', '#4f5f78', '#f2b83f', '#c9655c', '#7a9a6a', '#8d6f9c'], HATC = ['#e2705a', '#5d7fc0', '#49a79b', '#f2b83f', '#3b2f33'];
+const HAIRS = { m: ['short', 'cover', 'part', 'curly'], f: ['long', 'bob', 'bun', 'pony', 'braid'] }, HATS = ['none', 'cap', 'beanie'], EYES = ['dot', 'long', 'big'], MOUTHS = ['u', '-', 'w', 'v'], WEARS = ['pants', 'skirt'];
+const MINJI = { sex: 'f', style: 'braid', hat: 'none', hatc: HATC[0], eyes: 'dot', mouth: 'u', wear: 'skirt', hair: HAIRC[0], skin: SKIN[0], shirt: SHIRT[1], bottom: BOTTOM[2], shoe: '#8a5a3c' };
+const DUDE = { sex: 'm', style: 'short', hat: 'none', hatc: HATC[1], eyes: 'dot', mouth: 'u', wear: 'pants', hair: HAIRC[1], skin: SKIN[0], shirt: SHIRT[0], bottom: BOTTOM[0], shoe: '#e2705a' };
+
+// ───────── 장면 ─────────
+const dayPart = () => { const h = hourOf(); return h < 5 || h >= 21 ? ['#3C4675', '#4a6a5c'] : h < 7 ? ['#F8C3A6', '#86b684'] : h < 18 ? ['#A9DDF2', '#8fce86'] : ['#F5AE86', '#8cab78']; };
+function drawYard(c) {
+  const z = -.3, a = -2.3, b = W + 2.3, d = H + 2.3;
+  poly(c, [P(a, d, z), P(b, d, z), P(b, d, z - .25), P(a, d, z - .25)], '#c9a87c', INKC); poly(c, [P(b, a, z), P(b, d, z), P(b, d, z - .25), P(b, a, z - .25)], '#ad8d66', INKC);
+  poly(c, [P(a, a, z), P(b, a, z), P(b, d, z), P(a, d, z)], '#a4d295', INKC);
+  c.fillStyle = '#8fc283'; for (let i = 0; i < 46; i++) { const u = (i * .618) % 1, v = (i * .377 + .1) % 1, x = a + u * (b - a), y = a + v * (d - a); if (x > -.4 && x < W + .4 && y > -.4 && y < H + .4) continue; const [p, q] = P(x, y, z); c.beginPath(); c.ellipse(p, q, 5, 2, 0, 0, 7); c.fill(); }
+  for (let i = 0; i < 3; i++) poly(c, [P(W + .2 + i * .7, H - 1.65, z), P(W + .8 + i * .7, H - 1.65, z), P(W + .8 + i * .7, H - .65, z), P(W + .2 + i * .7, H - .65, z)], '#f0e2c4', '#a68f72', 1);
+}
+function outdoor(c, i, x, y, s = 1) {
+  const r = Art.get(OUTSIDE[i]); if (!r) return; const [a, b] = P(x, y, -.3);
+  c.save(); c.translate(a, b); c.scale(s, s); c.fillStyle = 'rgba(60,90,50,.22)'; c.beginPath(); c.ellipse(0, 0, i ? 13 : 21, i ? 6 : 9, 0, 0, 7); c.fill(); stamp(c, r, 0, 0); c.restore();
+}
+const WINDOWS = [[1.3, 2.7, 1, 2, 1], [4.95, 6.45, 1, 2, 1], [1.7, 2.9, 1, 2, 0], [7.35, 8.45, 1.5, 2.1, 0]];
+function drawHouse(c, now) {
+  const [sky, hill] = dayPart(), night = sky === '#3C4675';
+  for (const [a, b, lo, hi, left] of WINDOWS) {
+    const q = left ? (u, z) => P(0, u, z) : (u, z) => P(u, 0, z), m = z => lo + (hi - lo) * z;
+    poly(c, [q(a, lo), q(b, lo), q(b, hi), q(a, hi)], sky); c.save(); c.beginPath(); [q(a, lo), q(b, lo), q(b, hi), q(a, hi)].forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.clip();
+    c.fillStyle = night ? '#fff3c4' : '#ffffff'; const k = a + (b - a) * (((now / 90000) + a) % 1.4 - .2); c.beginPath(); if (night) c.arc(...q(a + (b - a) * .7, m(.72)), 3.4, 0, 7); else { const [x, y] = q(k, m(.72)); c.ellipse(x, y, 8, 4, 0, 0, 7); c.ellipse(x + 6, y + 2, 6, 3, 0, 0, 7); } c.fill();
+    poly(c, [q(a, lo), q(b, lo), q(b, m(.22)), q(a + (b - a) * .66, m(.34)), q(a + (b - a) * .3, m(.2)), q(a, m(.3))], hill); c.restore();
+  }
+  if (houseCv) c.drawImage(houseCv, houseCv.x0 / RES, HOUSE_Y / RES, houseCv.width / RES, HOUSE_H / RES);
+  // 벽 사진: 지금 사는 두 사람
+  c.save(); c.transform(32, -16, 0, ZU, ...P(0, 9.55, 1.95)); c.beginPath(); c.rect(0, 0, 1, .7); c.clip();
+  G.sims.forEach((s, i) => { const r = Art.get(qDoll(s.look, 1)); if (r) { c.save(); c.translate(i ? .7 : .3, .32); c.scale(.0165, .0165); stamp(c, r, 0, 39.2); c.restore(); } }); c.restore();
+}
+function drawMess(c, m) {
+  const [x, y] = P(m.x + .5 + (m.r - .5) * .25, m.y + .5 + (m.r - .5) * .1);
+  if (m.kind === 'puddle') { c.save(); c.translate(x, y); const blob = g => { c.beginPath(); c.ellipse(0, 0, 21 + g, 9 + g, 0, 0, 7); c.moveTo(24 + g, 6); c.ellipse(15, 6, 9 + g, 4 + g, 0, 0, 7); c.fill(); }; c.fillStyle = '#b8902e'; blob(1); c.fillStyle = '#f7da5e'; blob(0); c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.ellipse(-7, -3, 6, 2, 0, 0, 7); c.fill(); c.restore(); return; }
+  const r = Art.get(LITTER[m.kind === 'dish' ? 1 : 2]); if (!r) return; c.fillStyle = 'rgba(74,48,36,.16)'; c.beginPath(); c.ellipse(x, y + 1, 14, 7, 0, 0, 7); c.fill(); stamp(c, r, x, y);
+}
+function drawBubble(c, s, x, y, now, mark) {
+  const b = s.bubble; if (!b) return;
+  if (now - b.at > b.ms) { s.bubble = null; return; }
+  const k = Math.min(1, (now - b.at) / 140); c.save(); c.translate(x, y); c.scale(k, k);
+  c.font = b.icon ? '19px sans-serif' : '600 13px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  let lines = [b.icon || b.text];
+  if (!b.icon && b.text.length > 17) { const m = b.text.length / 2, sp = [...b.text.matchAll(/ /g)].map(q => q.index).sort((p, q) => Math.abs(p - m) - Math.abs(q - m))[0]; if (sp) lines = [b.text.slice(0, sp), b.text.slice(sp + 1)]; }
+  const w = Math.max(...lines.map(l => c.measureText(l).width)) + (b.icon ? 14 : 22), h = b.icon ? 30 : lines.length * 18 + 13;
+  c.beginPath(); c.roundRect(-w / 2, -h - 8, w, h, 12); c.moveTo(-6, -9); c.lineTo(0, 0); c.lineTo(6, -9); c.strokeStyle = INKC; c.lineWidth = 3.4; c.lineJoin = 'round'; c.stroke(); c.fillStyle = '#fff'; c.fill(); c.fillRect(-5, -12, 10, 5);
+  if (mark && b.id && !reviewed(b.id)) { c.strokeStyle = '#D99A00'; c.lineWidth = 2; c.setLineDash([4, 3]); c.beginPath(); c.roundRect(-w / 2 + 2, -h - 6, w - 4, h - 4, 10); c.stroke(); c.setLineDash([]); }
+  c.fillStyle = INKC; lines.forEach((l, i) => c.fillText(l, 0, -h - 8 + (b.icon ? h / 2 + 1 : 15.5 + i * 18))); c.restore();
+}
+
+
+// ───────── 사람 ─────────
+// 싸우기, 안기, 뽀뽀: 진행률과 시계를 보고 자세, 앞으로 다가간 거리, 기울기를 정함
+const ease = v => { v = clamp(v, 0, 1); return v * v * (3 - 2 * v); }, DIRV = [[0, 1], [1, 0], [0, -1], [-1, 0]];
+function motion(s, now) {
+  const m = s.motion, p = progOf(s), o = m.foe, gap = Math.hypot(o.x - s.x, o.y - s.y);
+  if (m.kind === 'fight') {
+    if (p < .35) { const up = Math.floor(now / 260 + (m.first ? 0 : 1)) % 2; return { q: ['fight', up ? 0 : 1, 'mad'], off: up ? 0 : .08, lean: up ? -.05 : .1, hop: up ? 3 : 0 }; }      // 삿대질
+    const beat = now / (p > .72 ? 170 : 430), mine = Math.floor(beat) % 2 === (m.first ? 0 : 1), u = beat % 1, hit = u > .35, near = (gap - .5) / 2;
+    if (mine) return { q: ['fight', hit ? 1 + Math.floor(beat / 2) % 2 : 0, 'mad'], off: near + (hit ? .1 : -.06), lean: hit ? .22 : -.12, hit: hit && u < .75 };
+    return { q: ['fight', hit ? 3 : 0, hit ? 'shut' : 'mad'], off: near - (hit ? .12 : 0), lean: hit ? -.2 : 0 };
+  }
+  const k = ease(p / .22) * ease((1 - p) / .14);
+  if (!m.ok) return m.first ? { q: [m.kind, 0, m.kind === 'kiss' ? 'shut' : 'calm'], off: .2 * k, lean: .08 * k } : { q: ['fight', 3, 'calm'], off: -.2 * k, lean: -.14 * k };       // 상대가 뒤로 물러남
+  const on = k > .8;
+  if (m.kind === 'hug') return { q: ['hug', on ? 1 : 0, on ? 'shut' : 'calm'], off: Math.max(0, gap - .4) / 2 * k, lean: .05 * k + (on ? Math.sin(now / 420) * .035 * (m.first ? 1 : -1) : 0), love: on };
+  return { q: ['kiss', 0, k > .5 ? 'shut' : 'calm'], off: Math.max(0, gap - .52) / 2 * k * (on ? .94 + .06 * Math.sin(now / 260) : 1), lean: .13 * k, love: on };
+}
+const heart = (c, x, y, r) => { c.beginPath(); c.moveTo(x, y + r); c.bezierCurveTo(x - r * 1.7, y - r * .1, x - r * .9, y - r * 1.3, x, y - r * .4); c.bezierCurveTo(x + r * .9, y - r * 1.3, x + r * 1.7, y - r * .1, x, y + r); c.closePath(); c.fill(); c.stroke(); };
+const starAt = (c, x, y, r, a) => { c.beginPath(); for (let i = 0; i < 10; i++) { const q = a + i * Math.PI / 5, d = i % 2 ? r * .45 : r; c.lineTo(x + Math.cos(q) * d, y + Math.sin(q) * d); } c.closePath(); c.fill(); c.stroke(); };
+// 두 사람 사이에 그리는 것: 때릴 때 별, 마지막엔 먼지구름, 안거나 뽀뽀할 때 하트
+function drawBetween(c, s, now) {
+  const m = s.motion; if (!m || !m.first) return;
+  const o = m.foe, p = progOf(s), [x, y] = P((s.x + o.x) / 2, (s.y + o.y) / 2, .62), A = motion(s, now), B2 = o.motion && motion(o, now);
+  c.save(); c.lineWidth = 1.8; c.strokeStyle = INKC; c.lineJoin = 'round';
+  if (m.kind === 'fight') {
+    if (p > .72 && p < .97) {
+      const n = Math.floor(now / 95), puffs = []; for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283 + n * .7, j = Math.sin(n * 3.7 + i * 5.1); puffs.push([x + Math.cos(a) * (17 + j * 4), y + 9 + Math.sin(a) * (11 + j * 3), 9.5 + j * 2.5]); }
+      c.fillStyle = INKC; for (const [a, b, r] of puffs) { c.beginPath(); c.arc(a, b, r + 1.8, 0, 7); c.fill(); }
+      c.fillStyle = '#F7EEDC'; for (const [a, b, r] of puffs) { c.beginPath(); c.arc(a, b, r, 0, 7); c.fill(); } c.beginPath(); c.ellipse(x, y + 9, 18, 12, 0, 0, 7); c.fill();
+      c.strokeStyle = '#D9C6A4'; for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(x + Math.sin(n + i * 2) * 11, y + 9 + Math.cos(n * 1.3 + i * 2) * 6, 5, n + i, n + i + 3.6); c.stroke(); }
+      c.strokeStyle = INKC; for (let i = 0; i < 3; i++) { const a = n * 1.9 + i * 2.1; c.fillStyle = i % 2 ? '#FF6B57' : '#FFD35E'; starAt(c, x + Math.cos(a) * 27, y + 4 + Math.sin(a) * 18, 5.5, a); }
+    } else if (A.hit || B2 && B2.hit) { c.fillStyle = '#FFD35E'; starAt(c, x, y, 9, Math.floor(now / 430)); }
+  } else if (A.love) {
+    c.fillStyle = '#FF7D93'; for (let i = 0; i < 3; i++) { const q = (now / 1500 + i / 3) % 1; c.globalAlpha = 1 - q * q; heart(c, x + Math.sin(q * 5 + i * 2.2) * 9, y - 22 - q * 34, 3.5 + q * 2.5); }
+  }
+  c.restore();
+}
+// 지금 이 사람을 어떤 그림으로, 가구 안쪽 어디에 놓을지. 아직 안 찍힌 그림이면 직전 그림으로 버팀
+function pose(s, now) {
+  const face = s.asleep ? 'shut' : moodOf(s) < 25 ? 'mad' : 'calm', carry = !!s.carry; let q, lean = 0, hop = 0, tx, ty, x = s.x, y = s.y, z = 0, high = 1.26;
+  if (s.pose === 'lie') {
+    const f = s.at.f, n = tier(f), bed = f.kind === 'bed', a = place(f, bed ? { x: s.at.i + .5, y: .42 } : { x: n.w - .52, y: .62 }); x = a.x; y = a.y; z = bed ? .72 : .66; high = .3;
+    q = qDoll(s.look, bed ? f.k : (f.k + 3) % 4, bed ? 'bed' : 'lie', 0, face);
+  } else if (s.pose === 'floor') { q = qDoll(s.look, 1, 'lie', 0, 'shut'); x -= .45; z = .2; high = .3; }
+  else {
+    if (s.at) { const a = place(s.at.f, tier(s.at.f).slots[s.at.i]); x = a.x; y = a.y; z = a.z + .01; }
+    const blink = face === 'calm' && (now / 1000 + s.i * 1.7) % 3.9 < .13;
+    if (s.pose === 'walk') { const v = Math.sin((s.step || 0) * 9), a = carry ? Math.round(v) : Math.round(v * 2) / 2; q = qDoll(s.look, s.dir, a ? 'walk' : 'stand', a || 0, face === 'mad' && !a ? 'mad' : 'calm', carry); }
+    else if (s.pose === 'sit') { 
+      let turn = 0; if (s.talker) { const dx = s.talker.x - x, dy = s.talker.y - y, to = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 0 : 2); turn = (to - s.dir + 4) % 4; if (turn === 2) turn = 1; }      // 말 거는 사람 쪽으로 고개를 돌림
+      q = qDoll(s.look, s.dir, 'sit', s.talker && s.speak && !carry ? 1 + Math.floor(now / 240) % 2 : 0, face, carry, turn); high = .92;
+    }
+    else if (s.motion && s.pose === s.motion.kind) {
+      const m = motion(s, now), v = DIRV[s.dir]; q = qDoll(s.look, s.dir, ...m.q); tx = x; ty = y; x += v[0] * m.off; y += v[1] * m.off; hop = m.hop || 0; lean = m.lean * (v[0] - v[1]);
+    }
+    else if (s.pose === 'talk') q = s.speak ? qDoll(s.look, s.dir, 'talk', Math.floor(now / 240 + s.i) % 2) : qDoll(s.look, s.dir, 'stand', 0, blink ? 'shut' : face);
+    else if (s.pose === 'work') q = qDoll(s.look, s.dir, 'work', Math.floor(now / 230) % 2);
+    else { q = qDoll(s.look, s.dir, 'stand', 0, face, carry); if (blink && !carry) { const e = Art.get(qDoll(s.look, s.dir, 'stand', 0, 'shut'), 4); if (e) q = qDoll(s.look, s.dir, 'stand', 0, 'shut'); } }
+  }
+  let r = Art.get(q); if (r) s.last = r; else if (s.pose !== 'lie') r = s.last || Art.get(qDoll(s.look, s.dir));
+  const p = P(x, y, z), at = tx === undefined ? p : P(tx, ty, z); s.top = [at[0], at[1] - high * ZU - (s.look.hat !== 'none' || ['bun', 'curly'].includes(s.look.style) ? 13 : 7)]; s.hit = { x: p[0], y: p[1] - high * ZU / 2 };
+  return { s, r, x, y, z, p, lean, hop };
+}
+function drawSim(c, s, now, selected) {
+  const q = pose(s, now), [x, y] = q.p, flat = s.pose === 'floor'; if (!q.r) return;
+  c.fillStyle = 'rgba(74,48,36,.2)'; c.beginPath(); flat ? c.ellipse(x + 16, y + 16, 26, 11, .46, 0, 7) : c.ellipse(x, y, 13, 6.5, 0, 0, 7); c.fill();
+  if (selected && !flat) { c.strokeStyle = '#FF6B57'; c.lineWidth = 2.5; c.beginPath(); c.ellipse(x, y, 17, 8.5, 0, 0, 7); c.stroke(); }
+  c.save(); c.translate(x, y - q.hop); if (q.lean) c.rotate(q.lean); if (s.pose === 'walk') c.translate(0, -Math.abs(Math.cos((s.step || 0) * 9)) * 1.6); else if (!flat) c.scale(1, 1 + .008 * Math.sin(now / 420 + s.i * 2)); stamp(c, q.r, 0, 0); c.restore();
+}
+function simBox(s) { return s.pose === 'floor' ? B(s.x - .4, s.y - .2, 0, .9, .4, .3, { sim: s }) : B(s.x - .16, s.y - .16, 0, .32, .32, 1.3, { sim: s }); }
+
+// 가구와 그 위의 사람을 점마다 깊이를 비교해 한 장으로 합침
+const S3 = Math.sqrt(2 + .8165 * .8165), VZ = .8165 / S3, mixed = new Map();
+function combine(key, parts) {
+  let m = mixed.get(key); if (m) { mixed.delete(key); mixed.set(key, m); return m; }
+  const at = parts.map(({ r, x, y, z }) => ({ r, X: Math.round((x - y) * 32 * RES) + r.x0, Y: Math.round(((x + y) * 16 - z * ZU) * RES) + r.y0, d: (x + y) / S3 + z * VZ }));
+  const x0 = Math.min(...at.map(a => a.X)), y0 = Math.min(...at.map(a => a.Y)), w = Math.max(...at.map(a => a.X + a.r.w)) - x0, h = Math.max(...at.map(a => a.Y + a.r.h)) - y0, px = new Uint8ClampedArray(w * h * 4), dep = new Float32Array(w * h).fill(-1e9);
+  at.forEach((a, n) => { const r = a.r, op = parts[n].alpha || 1; for (let j = 0; j < r.h; j++) for (let i = 0; i < r.w; i++) {
+    const o = j * r.w + i; if (r.dep[o] < -1e8) continue; const q = (a.Y - y0 + j) * w + a.X - x0 + i, d = r.dep[o] + a.d; if (d <= dep[q] - .004) continue;
+    const e = q * 4, g = o * 4; if (op === 1) { px[e] = r.px[g]; px[e + 1] = r.px[g + 1]; px[e + 2] = r.px[g + 2]; px[e + 3] = 255; dep[q] = d; }
+    else { const t = px[e + 3] / 255, s = op + t * (1 - op); for (let c = 0; c < 3; c++) px[e + c] = (r.px[g + c] * op + px[e + c] * t * (1 - op)) / s; px[e + 3] = s * 255; }
+  } });
+  m = { x0, y0, w, h, px, cv: toCanvas(px, w, h) }; mixed.set(key, m); if (mixed.size > 160) mixed.delete(mixed.keys().next().value); return m;
+}
+function drawItem(c, f, now, ghost) {
+  const q = qItem(f), base = Art.get(q); if (base) f.lastArt = base; const r = base || f.lastArt || Art.get(qItem(f, 0)); if (!r) return null;
+  const [ox, oy] = P(f.x, f.y), parts = [{ r, x: 0, y: 0, z: 0 }]; let key = r.key;
+  if (!ghost) for (const s of G.sims) if (s.at && s.at.f === f) { const p = pose(s, now); if (p.r) { parts.push({ r: p.r, x: p.x - f.x, y: p.y - f.y, z: p.z }); key += p.r.key + s.at.i + s.pose; } }
+  if (f.kind === 'shower') for (const st of [0, 1]) { const n = tier(f), g = Art.get(qThing('glass', f.tier, st, f.k, n.w, n.d)); if (g) { parts.push({ r: g, x: 0, y: 0, z: 0, alpha: st ? .32 : .86 }); key += 'g' + st; } }
+  const m = parts.length > 1 ? combine(key, parts) : r; stamp(c, m, ox, oy);
+  if (f.water) { c.lineCap = 'round'; c.lineWidth = 1.7; c.strokeStyle = f.water === 'cold' ? '#4f8fe0' : '#7cc7ee'; for (let i = 0; i < 9; i++) { const t = (now / 420 + i * .37) % 1, a = place(f, { x: .36 + (i * .17) % .3, y: .26 + (i * .11) % .22 }), [x, y] = P(a.x, a.y, 1.5 - t * .5); c.globalAlpha = 1 - t * .7; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 6); c.stroke(); } c.globalAlpha = 1; }
+  if (f.on) for (let i = 0; i < 3; i++) { const t = (now / 1500 + i / 3) % 1, a = place(f, { x: .66, y: .66 }), [x, y] = P(a.x, a.y, 1.2 + t * .55); c.globalAlpha = .75 * (1 - t); c.fillStyle = '#fff'; c.beginPath(); c.arc(x + Math.sin(t * 6 + i) * 3, y, 3 + t * 4, 0, 7); c.fill(); c.globalAlpha = 1; }
+  if (f.spoiled) for (let i = 0; i < 3; i++) { const t = (now / 2200 + i / 3) % 1, a = place(f, { x: .5, y: .5 }), [x, y] = P(a.x, a.y, 1.55 + t * .5); c.globalAlpha = 1 - t; c.strokeStyle = '#8aa84a'; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 12 + i * 12, y); c.quadraticCurveTo(x - 7 + i * 12, y - 4, x - 12 + i * 12, y - 8); c.stroke(); c.globalAlpha = 1; }
+  if (f.kind === 'tv' && f.viewers > 0 && f.k < 2) drawShow(c, f, now);
+  return { m, ox, oy };
+}
+// TV 화면: 뉴스, 드라마, 코미디, 그 밖
+function drawShow(c, f, now) {
+  const n = tier(f), [u0, u1, y, lo, hi] = f.tier ? [.18, 1.82, .57, .55, 1.39] : [.215, .655, .785, .575, .985], q = f.k ? (u, z) => P(f.x + y, f.y + n.w - u, z) : (u, z) => P(f.x + u, f.y + y, z);
+  const a = q(f.k ? u0 : u0, hi), b = q(u1, hi), d = q(u0, lo), r = (u1 - u0) / (hi - lo) * .82;                             // 가로 r, 세로 1인 화면
+  c.save(); c.transform((b[0] - a[0]) / r, (b[1] - a[1]) / r, d[0] - a[0], d[1] - a[1], a[0], a[1]); c.beginPath(); c.roundRect(0, 0, r, 1, f.tier ? .02 : .14); c.clip();
+  const R = (x, y, w, h, k) => { c.fillStyle = k; c.fillRect(x, y, w, h); }, O = (x, y, s, k) => { c.fillStyle = k; c.beginPath(); c.arc(x, y, s, 0, 7); c.fill(); }, m = r / 2, t = now / 1000, ch = f.ch || 0;
+  if (ch === 0) { R(0, 0, r, 1, '#8fb8e6'); R(m - .2, .55, .4, .5, '#4a5a86'); O(m, .42, .19, '#ffe0c2'); O(m, .3, .15, '#5a3d33'); O(m, .44, .15, '#ffe0c2'); O(m - .06, .43, .022, INKC); O(m + .06, .43, .022, INKC); O(m, .52, .02 + .02 * (Math.floor(t * 5) % 2), INKC); R(0, .8, r, .2, '#d9574a'); for (let i = 0; i < 9; i++) R(((i * .22 - t * .3) % 1.98 + 1.98) % 1.98 - .2, .87, .14, .06, '#fff'); }
+  else if (ch === 1) { R(0, 0, r, 1, Math.floor(t / 2) % 2 ? '#f6b6c6' : '#c79ad0'); const e = .03 * Math.sin(t * 1.4); for (const s of [-1, 1]) { const x = m + s * (.2 - e); O(x, .46, .2, s < 0 ? '#5a3d33' : '#b8623a'); O(x - s * .03, .5, .16, '#ffe0c2'); O(x - s * .1, .48, .022, INKC); R(x - .16, .72, .32, .3, s < 0 ? '#5d7fc0' : '#e2705a'); } O(m, .2 + e, .06, '#e2505a'); }
+  else if (ch === 2) { R(0, 0, r, 1, '#7ed0cc'); c.fillStyle = '#5cbcc2'; for (let i = 0; i < 6; i++) { const g = i * 1.047 + t * .5; c.beginPath(); c.moveTo(m, .5); c.arc(m, .5, 2, g, g + .52); c.fill(); } O(m, .5, .33, '#ffd65c'); O(m - .11, .42, .04, INKC); O(m + .11, .42, .04, INKC); c.fillStyle = '#fff'; c.beginPath(); c.arc(m, .54, .19, 0, Math.PI); c.fill(); }
+  else { R(0, 0, r, 1, '#ffd977'); R(m - .2, .3 + .04 * Math.abs(Math.sin(t * 4)), .4, .4, '#e2705a'); R(m - .2, .42 + .04 * Math.abs(Math.sin(t * 4)), .4, .07, '#fff'); R(0, .84, r, .16, Math.floor(t * 3) % 2 ? '#5d7fc0' : '#d9574a'); }
+  c.restore();
+}
+function render(c, view, ui, now) {
+  c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#c4e6b8'; c.fillRect(0, 0, c.canvas.width, c.canvas.height); c.imageSmoothingQuality = 'high';
+  const z = view.zoom * view.dpr; c.setTransform(z, 0, 0, z, view.x * view.dpr, view.y * view.dpr);
+  drawYard(c); outdoor(c, 0, -1.4, 3, 1); outdoor(c, 1, -1.1, 7.4); outdoor(c, 0, 5, -1.4, .9); outdoor(c, 0, 10.4, -1.3, 1.1); outdoor(c, 1, 2, -1.1);
+  drawHouse(c, now);
+  // 가구 그림자는 바닥에만
+  c.save(); c.beginPath(); [P(0, 0), P(W, 0), P(W, H), P(0, H)].forEach((p, i) => i ? c.lineTo(...p) : c.moveTo(...p)); c.clip();
+  for (const f of G.items) { const r = f.lastArt || Art.get(qItem(f)); if (r && r.sh) stamp(c, r, ...P(f.x, f.y), r.sh); if (ui.buy && ui.picked === f) { const [w, d] = size(f); poly(c, [P(f.x, f.y), P(f.x + w, f.y), P(f.x + w, f.y + d), P(f.x, f.y + d)], 'rgba(255,107,87,.5)'); } }
+  c.restore();
+  G.mess.filter(m => m.kind !== 'box').forEach(m => drawMess(c, m));
+  // 가구, 사람, 낮은 벽을 앞뒤 순서대로
+  const units = [];
+  for (const f of G.items) { const [w, d] = size(f); units.push(B(f.x, f.y, 0, w, d, 2, { item: f })); }
+  for (const s of G.sims) if (!s.at) units.push(simBox(s));
+  for (const m of G.mess) if (m.kind === 'box') units.push(B(m.x + .2, m.y + .2, 0, .6, .6, .45, { art: LITTER[0], ax: m.x, ay: m.y }));
+  for (const { x, y, n, k, q } of FENCES) units.push(k === 'v' ? B(x - .04, y, 0, .08, n, .5, { art: q, ax: x, ay: y }) : B(x, y - .04, 0, n, .08, .5, { art: q, ax: x, ay: y }));
+  ui.hits = [];
+  for (const u of depthSort(units)) {
+    if (u.item) {
+      if (ui.buy && ui.picked === u.item) c.globalAlpha = .8;
+      const d = drawItem(c, u.item, now); c.globalAlpha = 1; if (d) ui.hits.push({ item: u.item, ...d });
+      for (const s of G.sims) if (s.at && s.at.f === u.item) ui.hits.push({ sim: s });
+    } else if (u.sim) { drawSim(c, u.sim, now, ui.sel === u.sim); ui.hits.push({ sim: u.sim }); }
+    else { const r = Art.get(u.art); if (r) stamp(c, r, ...P(u.ax, u.ay)); }
+  }
+  if (ui.ghost) {
+    const f = ui.ghost, ok = canPlace(f), [w, d] = size(f); f.used = f.used || [];
+    poly(c, [P(f.x, f.y), P(f.x + w, f.y), P(f.x + w, f.y + d), P(f.x, f.y + d)], ok ? 'rgba(73,167,155,.6)' : 'rgba(216,87,79,.65)', '#fff', 2);
+    c.globalAlpha = .85; drawItem(c, f, now, true); c.globalAlpha = 1;
+    const v = [[0, 1], [1, 0], [0, -1], [-1, 0]][f.k], [ax, ay] = P(f.x + w / 2 + v[0] * (w / 2 + .35), f.y + d / 2 + v[1] * (d / 2 + .35)); c.fillStyle = '#FFD35E'; c.strokeStyle = INKC; c.lineWidth = 2; c.beginPath(); c.arc(ax, ay, 5, 0, 7); c.fill(); c.stroke();
+  }
+  outdoor(c, 0, 1.2, H + 1.5, .8); outdoor(c, 1, 5.5, H + 1.2); outdoor(c, 1, W + 1.2, 3); outdoor(c, 2, W + 1.9, H - .1);
+  // 밤에는 푸르스름하게
+  const h = hourOf(), dark = h >= 21 || h < 5 ? .42 : h >= 18 ? (h - 18) / 3 * .42 : h < 7 ? (7 - h) / 2 * .42 : 0;
+  if (dark) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'multiply'; c.globalAlpha = dark; c.fillStyle = '#5560B0'; c.fillRect(0, 0, c.canvas.width, c.canvas.height); c.restore(); }
+  for (const s of G.sims) drawBetween(c, s, now);
+  for (const s of G.sims) {
+    const [x, y] = s.top || [0, 0];
+    if (ui.sel === s) { const b = Math.sin(now / 260) * 2.5 - (progOf(s) > 0 ? 9 : 0); poly(c, [[x - 6, y - 9 + b], [x + 6, y - 9 + b], [x, y - 1 + b]], '#FF6B57', INKC, 1.8); }
+    if (s.dirt > 70) for (let i = 0; i < 3; i++) { c.fillStyle = INKC; c.beginPath(); c.arc(x + Math.sin(now / 210 + i * 2.1) * 17, y + 14 + Math.cos(now / 170 + i * 1.7) * 11, 1.6, 0, 7); c.fill(); }
+    if (s.asleep && !s.bubble) { c.lineWidth = 3; c.strokeStyle = INKC; c.fillStyle = '#fff'; for (let i = 0; i < 3; i++) { const q = (now / 1800 + i / 3) % 1; c.globalAlpha = 1 - q; c.font = `800 ${9 + q * 8}px sans-serif`; c.strokeText('z', x + 8 + q * 14, y - 4 - q * 26); c.fillText('z', x + 8 + q * 14, y - 4 - q * 26); } c.globalAlpha = 1; }
+    if (progOf(s) > 0) { c.fillStyle = INKC; c.beginPath(); c.roundRect(x - 16.5, y - 8.5, 33, 8, 4); c.fill(); c.fillStyle = '#FFD35E'; c.beginPath(); c.roundRect(x - 15, y - 7, Math.max(4, 30 * progOf(s)), 5, 3); c.fill(); }
+  }
+  ui.floats = ui.floats.filter(q => now - q.at < 1600);
+  for (const q of ui.floats) { const k = (now - q.at) / 1600, [x, y] = q.s.top || [0, 0]; c.globalAlpha = 1 - k * k; c.font = '800 14px "Apple SD Gothic Neo",sans-serif'; c.textAlign = 'center'; c.lineWidth = 4; c.lineJoin = 'round'; c.strokeStyle = '#fff'; c.strokeText(q.text, x, y - 14 - k * 30); c.fillStyle = q.text[0] === '-' ? '#C6413A' : '#2F7F6C'; c.fillText(q.text, x, y - 14 - k * 30); c.globalAlpha = 1; }
+  for (const s of G.sims) if (s.top) drawBubble(c, s, s.top[0], s.top[1] - (ui.sel === s ? 12 : 2) - (progOf(s) > 0 ? 9 : 0), now, ui.mark);
+}
+function pickAt(ui, x, y) {
+  for (let i = ui.hits.length - 1; i >= 0; i--) {
+    const h = ui.hits[i];
+    if (h.sim && !ui.buy && Math.abs(x - h.sim.hit.x) < 14 && Math.abs(y - h.sim.hit.y) < (h.sim.pose === 'lie' || h.sim.pose === 'floor' ? 16 : 30)) return { sim: h.sim };
+    if (h.item) { const m = h.m, a = Math.round((x - h.ox) * RES) - m.x0, b = Math.round((y - h.oy) * RES) - m.y0; if (a >= 0 && b >= 0 && a < m.w && b < m.h && m.px[(b * m.w + a) * 4 + 3] > 40) return { item: h.item }; }
+  }
+  const gx = (x / (TW / 2) + y / (TH / 2)) / 2, gy = (y / (TH / 2) - x / (TW / 2)) / 2, tx = Math.floor(gx), ty = Math.floor(gy);
+  if (tx < 0 || ty < 0 || tx >= W || ty >= H) return { gx, gy };
+  const m = G.mess.find(m => m.x === tx && m.y === ty);
+  return m ? { mess: m, gx, gy } : { tile: [tx, ty], gx, gy };
+}
+function thumb(cv, kind, tr) {
+  const n = KINDS[kind].tiers[tr], show = list => { const c = cv.getContext('2d'), [mx, my] = P(n.w / 2, n.d / 2, ['fridge', 'shower'].includes(kind) ? .9 : .72), s = cv.width / (Math.max(n.w + n.d, ['fridge', 'shower'].includes(kind) ? 3.5 : 2.9) * TW / 2 + 20); c.setTransform(s, 0, 0, s, cv.width / 2 - mx * s, cv.height / 2 - my * s + 2 * s); c.imageSmoothingQuality = 'high'; list.forEach(([r, a]) => { c.globalAlpha = a; stamp(c, r, 0, 0); c.globalAlpha = 1; }); };
+  const want = [[qThing(kind, tr, 0, 0, n.w, n.d), 1]]; if (kind === 'shower') want.push([qThing('glass', tr, 0, 0, 1, 1), .8], [qThing('glass', tr, 1, 0, 1, 1), .32]);
+  Art.ready(want.map(q => q[0])).then(l => show(l.map((r, i) => [r, want[i][1]])));
+}
+// 환영 창: 두 사람이 바깥쪽 팔을 흔듦
+const helloDolls = () => G.sims.flatMap((s, i) => [1, 2].map(n => sharp(qDoll(s.look, i ? 0 : 1, 'wave', i ? n : -n))));
+// 로딩 화면: 이사 상자를 들고 제자리에서 걷고, 바닥 무늬가 뒤로 흘러감
+const strollDolls = look => [0, 1, -1].map(a => qDoll(look, 1, a ? 'walk' : 'stand', a, 'calm', 'box'));
+function drawStroll(cv, look, now) {
+  const c = cv.getContext('2d'), v = Math.sin(now / 150), L = strollDolls(look), r = Art.get(L[Math.abs(v) < .45 ? 0 : v > 0 ? 1 : 2], 0) || Art.get(L[0], 0) || Art.get(qDoll(look, 1), 0), k = 6, x = cv.width / 2, y = cv.height - 40;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.imageSmoothingQuality = 'high';
+  c.lineCap = 'round'; c.lineWidth = 7; c.strokeStyle = '#E6D8BC';
+  for (let i = 0; i < 5; i++) { const q = ((i / 5 - now / 2600) % 1 + 1) % 1, X = q * cv.width; c.globalAlpha = Math.min(1, q * 5, (1 - q) * 5); c.beginPath(); c.moveTo(X - 22, y + 14 + i % 2 * 14); c.lineTo(X + 22, y + 14 + i % 2 * 14); c.stroke(); } c.globalAlpha = 1;
+  c.fillStyle = 'rgba(74,48,36,.18)'; c.beginPath(); c.ellipse(x, y, 88, 32, 0, 0, 7); c.fill();
+  if (r) { c.setTransform(k, 0, 0, k, x, y - Math.abs(Math.cos(now / 150)) * 9); stamp(c, r, 0, 0); }
+}
+// 크게 보여 줄 그림은 따로 주문해서 더 촘촘하게 찍음
+const big = new Map(), sharp = q => { let b = big.get(q); if (!b) { big.set(q, b = { t: q.t, o: q.o, k: q.k, hi: 6 }); Object.defineProperty(b, 'low', { value: q }); } return b; };
+// 큰 창 왼쪽 위의 캐릭터: 기쁨(만세), 슬픔, 화남
+const actor = (s, face) => sharp(qDoll(s.look, 1, face === 'glad' ? 'fight' : 'stand', 0, face));
+function drawActor(cv, s, face, now) {
+  const c = cv.getContext('2d'), q = actor(s, face), r = Art.get(q, 0) || Art.get(q.low, 0) || Art.get(qDoll(s.look, 1), 0), k = 5.8;      // 큰 그림이 아직이면 작은 그림으로 채움
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); if (!r) return;
+  c.imageSmoothingQuality = 'high'; const x = face === 'mad' ? Math.sin(now / 45) * 1.6 : 0, y = face === 'glad' ? -Math.abs(Math.sin(now / 170)) * 14 : 0, sag = face === 'sad' ? 1 - .018 * (1 + Math.sin(now / 520)) : 1;
+  c.setTransform(k, 0, 0, k * sag, cv.width / 2 + x, cv.height - 26 + y); stamp(c, r, 0, 0);
+}
+function drawHello(cv, now) {
+  const c = cv.getContext('2d'), n = Math.floor(now / 280) % 2, l = helloDolls(); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.imageSmoothingQuality = 'high';
+  G.sims.forEach((s, i) => { const q = l[i * 2 + (n + i) % 2], r = Art.get(q, 0) || Art.get(q.low, 0) || Art.get(qDoll(s.look, i ? 0 : 1), 0); if (!r) return; const k = 8.6; c.setTransform(k, 0, 0, k, cv.width / 2 + (i ? 1 : -1) * 165, cv.height - 40 - ((n + i) % 2 ? 0 : 8)); stamp(c, r, 0, 0); });
+}
+function portrait(cv, look, full, dir = 1) {
+  const q = qDoll(look, dir); cv.want = q;
+  Art.get(q, 0, r => { if (cv.want !== q) return; const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.imageSmoothingQuality = 'high';
+    const s = cv.width / (full ? 62 : 36); c.setTransform(s, 0, 0, s, cv.width / 2, full ? cv.height - 13 * s : cv.height / 2 + 41 * s); if (full) { c.fillStyle = 'rgba(74,48,36,.18)'; c.beginPath(); c.ellipse(0, 0, 18, 7, 0, 0, 7); c.fill(); } stamp(c, r, 0, 0); });
+}
+
+</script>
+<script>
+// TV 소리. 채널마다 알아들을 수 없는 말소리, 배경 음악, 웃음소리를 그 자리에서 만들어 냅니다.
+// 0 뉴스, 1 드라마, 2 코미디, 3 홈쇼핑
+function makeTV(ac, dest, noiseBuf) {
+  const R = (a, b) => a + Math.random() * (b - a), one = l => l[Math.floor(Math.random() * l.length)];
+  const VOWEL = [[800, 1250], [300, 2250], [360, 850], [500, 1850], [480, 900], [620, 1080], [390, 1400]];
+  let bus = null, cur = -1, lastCh = -1, offAt = -99, nextTalk = 0, nextMusic = 0, turn = 0, bar = 0;
+
+  // 작은 스피커에서 나오는 것처럼 낮은 소리와 높은 소리를 깎음
+  function open(at) {
+    const g = ac.createGain(), hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter();
+    hp.type = 'highpass'; hp.frequency.value = 230; lp.type = 'lowpass'; lp.frequency.value = 3600;
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(1, at + .12);
+    hp.connect(lp).connect(g).connect(dest); return { in: hp, g };
+  }
+  function close() {
+    if (!bus) return;
+    const b = bus; bus = null; offAt = ac.currentTime;
+    b.g.gain.cancelScheduledValues(ac.currentTime); b.g.gain.setTargetAtTime(0, ac.currentTime, .04);
+    setTimeout(() => b.g.disconnect(), 400);
+  }
+  // 음 하나
+  function note(f, at, len, vol, type = 'triangle', slow = .01) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(.0001, at); g.gain.linearRampToValueAtTime(vol, at + slow); g.gain.exponentialRampToValueAtTime(.0001, at + len);
+    o.connect(g).connect(bus.in); o.start(at); o.stop(at + len + .02); return o;
+  }
+  function hiss(at, len, f, vol, q = 1) {
+    const n = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain();
+    n.buffer = noiseBuf; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q;
+    g.gain.setValueAtTime(.0001, at); g.gain.linearRampToValueAtTime(vol, at + Math.min(.02, len / 3)); g.gain.exponentialRampToValueAtTime(.0001, at + len);
+    n.connect(b).connect(g).connect(bus.in); n.start(at, Math.random()); n.stop(at + len + .02);
+  }
+  // 목소리: 성대 소리를 입 모양(모음) 필터에 통과시킴. 걸린 시간을 돌려줌
+  function mouth(at, list, vol) {      // list: [시작, 길이, 높이, 끝 높이, 모음, 세기]
+    const o = ac.createOscillator(), g = ac.createGain(), end = list.at(-1)[0] + list.at(-1)[1];
+    o.type = 'sawtooth'; g.gain.setValueAtTime(0, at);
+    const F = [0, 1].map(i => { const b = ac.createBiquadFilter(), a = ac.createGain(); b.type = 'bandpass'; b.Q.value = i ? 9 : 6; a.gain.value = i ? .75 : 1; o.connect(b).connect(a).connect(g); return b; });
+    for (const [s, len, p, q, v, k] of list) {
+      const t = at + s;
+      o.frequency.setValueAtTime(p, t); o.frequency.linearRampToValueAtTime(q, t + len);
+      F.forEach((b, i) => b.frequency.setTargetAtTime(v[i], t, .018));
+      g.gain.setTargetAtTime(vol * k, t, .012); g.gain.setTargetAtTime(vol * k * .12, t + len * .68, .022);
+    }
+    g.gain.setTargetAtTime(0, at + end, .03);
+    g.connect(bus.in); o.start(at); o.stop(at + end + .25); return end;
+  }
+  function speak(at, { p, n, sp = .15, vol = .8, swing = .12, end = .78 }) {
+    const list = []; let s = 0;
+    for (let i = 0; i < n; i++) {
+      const last = i === n - 1, len = sp * R(.75, 1.25) * (last ? 1.7 : 1), k = p * (1.08 - .16 * i / n) * R(1 - swing, 1 + swing);
+      list.push([s, len, k, last ? k * end : k * R(.94, 1.06), one(VOWEL), R(.7, 1)]);
+      if (Math.random() < .4) hiss(at + s, .045, R(2200, 3400), vol * .1);       // 자음
+      s += len + (Math.random() < .12 ? .09 : 0);
+    }
+    return mouth(at, list, vol);
+  }
+  // 방청객 웃음: 여러 명이 조금씩 어긋나게 하하하
+  function laugh(at, big) {
+    for (let i = 0; i < (big ? 9 : 5); i++) {
+      const p = i % 2 ? R(230, 360) : R(130, 190), list = [], n = Math.floor(R(5, big ? 12 : 8)), sp = R(.13, .19);
+      for (let k = 0; k < n; k++) list.push([k * sp, sp * .62, p * (1.15 - .035 * k), p * (1.02 - .035 * k), one([VOWEL[0], VOWEL[0], VOWEL[5], VOWEL[3]]), 1 - k / (n + 3)]);
+      mouth(at + R(0, .28), list, big ? .3 : .26);
+    }
+    if (big) for (let i = 0; i < 34; i++) hiss(at + R(.3, 1.9), .03, R(1000, 2400), R(.03, .09));     // 박수
+    return big ? 2.1 : 1.3;
+  }
+  const CH = [
+    { // 뉴스: 시작 음악, 또박또박한 앵커와 기자, 초침 같은 배경
+      intro(t) { [[392, 0], [392, .16], [392, .32], [523, .48], [466, .8], [587, 1.0]].forEach(([f, s], i) => { const l = i === 5 ? .9 : .22; note(f, t + s, l, .16, 'sawtooth'); note(f / 2, t + s, l, .16, 'square'); }); return 1.9; },
+      talk(t) {
+        const anchor = turn++ % 5 < 3, p = anchor ? 128 : 215;
+        return speak(t, { p, n: Math.floor(R(11, 19)), sp: .135, swing: .07, end: .72 }) + (turn % 5 === 3 || turn % 5 === 0 ? .8 : .38);
+      },
+      music(t) { note(bar % 4 ? 880 : 1175, t, .05, .035, 'square'); bar++; return .5; } },
+    { // 드라마: 슬픈 피아노, 느리고 감정이 실린 남녀, 가끔 쿵 하는 반전 음악
+      intro: () => .8,
+      talk(t) {
+        if (turn && turn % 6 === 0) { turn++; [147, 175, 208, 294].forEach(f => note(f * 2, t + .15, 1.7, .11, 'sawtooth', .02)); hiss(t + .15, .5, 400, .3); return 2.3; }
+        const w = turn++ % 2; return speak(t, { p: w ? 235 : 118, n: Math.floor(R(4, 10)), sp: .2, swing: .2, end: Math.random() < .35 ? 1.3 : .65 }) + R(.5, 1.2);
+      },
+      music(t) {
+        const c = [[220, 262, 330, 440], [175, 220, 262, 349], [131, 165, 196, 262].map(f => f * 2), [165, 208, 247, 330]][bar++ % 4];
+        [0, 1, 2, 3, 2, 1].forEach((k, i) => note(c[k], t + i * .42, 1.1, .1, 'triangle', .006)); note(c[2] * 2, t, 2.5, .022, 'sawtooth', .9); return 2.52;
+      } },
+    { // 코미디: 빠른 만담, 효과음, 방청객 웃음
+      intro: t => laugh(t, false),
+      talk(t) {
+        const w = turn++ % 2; let s = speak(t, { p: w ? 270 : 165, n: Math.floor(R(4, 11)), sp: .105, swing: .24, end: w ? 1.45 : .8 }) + .12;
+        if (turn % 3 && Math.random() < .55) return s + .1;
+        const o = note(180, t + s, .45, .16, 'sine'); o.frequency.setValueAtTime(180, t + s); o.frequency.exponentialRampToValueAtTime(760, t + s + .32);   // 뿅
+        return s + .3 + laugh(t + s + .3, Math.random() < .45);
+      },
+      music: () => 5 },
+    { // 홈쇼핑: 신나는 음악, 숨 안 쉬는 쇼호스트, 매진 임박 종소리
+      intro(t) { [523, 659, 784, 1047].forEach((f, i) => note(f, t + i * .09, .3, .13)); return .7; },
+      talk(t) {
+        if (++turn % 4 === 0) { for (let i = 0; i < 6; i++) note(i % 2 ? 1319 : 1568, t + i * .075, .12, .1); return .65; }
+        return speak(t, { p: turn % 4 === 3 ? 170 : 260, n: Math.floor(R(12, 22)), sp: .095, swing: .17, end: 1.3 }) + .16;
+      },
+      music(t) {
+        const r = [262, 220, 349, 392][bar++ % 4], b = .23;
+        for (let i = 0; i < 8; i++) { note(r * [1, 1.5, 2, 1.5, 2.5, 2, 1.5, 2][i] * (bar % 4 === 2 && i === 4 ? .952 : 1), t + i * b, .17, .05, 'square'); hiss(t + i * b, .035, 3400, i % 2 ? .07 : .035); }
+        [0, 2, 4, 6].forEach(i => note(i % 4 ? r : r / 2 * 2, t + i * b, .2, .08, 'triangle')); return b * 8;
+      } },
+  ];
+  // until초까지의 소리를 미리 깔아 둠
+  function run(ch, until) {
+    ch = CH[ch] ? ch : 0;
+    const now = ac.currentTime;
+    if (bus && cur !== ch) close();
+    if (!bus) {
+      const fresh = ch !== lastCh || now - offAt > 20;             // 잠깐 멈췄다 켠 것이면 시작 음악은 생략
+      bus = open(now); cur = lastCh = ch; if (fresh) { turn = 0; bar = 0; }
+      nextMusic = now + .05; nextTalk = now + .05;
+      if (fresh) { const d = CH[ch].intro(now + .05); nextTalk += d; if (ch === 0 || ch === 3) nextMusic += d; }
+    }
+    if (nextTalk < now) nextTalk = now + .02; if (nextMusic < now) nextMusic = now + .02;
+    while (nextTalk < until) nextTalk += CH[ch].talk(nextTalk);
+    while (nextMusic < until) nextMusic += CH[ch].music(nextMusic);
+  }
+  return { run, close };
+}
+
+</script>
+<script>
+// 효과음. 소리 파일 없이 브라우저가 그 자리에서 만들어 냅니다.
+const Sound = (() => {
+  let ac = null, out = null, noiseBuf = null, muted = false;
+  try { muted = localStorage.getItem('muted') === '1'; } catch (e) {}
+  const lastAt = {}, loops = {}, TV_VOL = .3;
+  function init() {                                        // 브라우저는 첫 클릭 뒤에만 소리를 허락함
+    if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    ac = new AC(); out = ac.createGain(); out.gain.value = muted ? 0 : .5; out.connect(ac.destination);
+    noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  // 음 하나: 주파수 f에서 to로, 길이 len초
+  function tone(f, len, { to = f, type = 'sine', vol = .2, at = 0 } = {}) {
+    const s = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, s); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), s + len);
+    g.gain.setValueAtTime(.0001, s); g.gain.exponentialRampToValueAtTime(vol, s + .012); g.gain.exponentialRampToValueAtTime(.0001, s + len);
+    o.connect(g).connect(out); o.start(s); o.stop(s + len + .02);
+  }
+  function noise(len, { f = 1000, to = f, q = 1, vol = .2, at = 0, type = 'bandpass' } = {}) {
+    const s = ac.currentTime + at, n = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain();
+    n.buffer = noiseBuf; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, s); b.frequency.exponentialRampToValueAtTime(to, s + len);
+    g.gain.setValueAtTime(.0001, s); g.gain.exponentialRampToValueAtTime(vol, s + .015); g.gain.exponentialRampToValueAtTime(.0001, s + len);
+    n.connect(b).connect(g).connect(out); n.start(s, Math.random()); n.stop(s + len + .02);
+  }
+  const FX = {
+    click: () => tone(620, .06, { to: 820, type: 'triangle', vol: .13 }),
+    ding: () => { tone(784, .3, { vol: .15 }); tone(1047, .4, { at: .1, vol: .13 }); },
+    place: () => { tone(170, .15, { to: 80, vol: .45 }); noise(.07, { f: 700, vol: .2 }); },
+    no: () => { tone(230, .11, { type: 'square', vol: .06 }); tone(175, .16, { at: .11, type: 'square', vol: .06 }); },
+    coin: () => { tone(988, .09, { type: 'triangle', vol: .17 }); tone(1319, .28, { at: .08, type: 'triangle', vol: .17 }); },
+    heart: () => [659, 831, 988].forEach((f, i) => tone(f, .32, { at: i * .09, vol: .13 })),
+    wedding: () => [523, 523, 659, 784, 1047].forEach((f, i) => tone(f, .5, { at: i * .17, type: 'triangle', vol: .17 })),
+    sad: () => [440, 415, 392, 330].forEach((f, i) => tone(f, i > 2 ? .7 : .26, { at: i * .25, to: i > 2 ? 290 : f, type: 'triangle', vol: .17 })),
+    splat: () => { tone(420, .28, { to: 110, vol: .2 }); noise(.35, { f: 900, to: 260, vol: .3, at: .12 }); },
+    thud: () => { tone(130, .3, { to: 45, vol: .6 }); noise(.12, { f: 300, vol: .3 }); },
+    flush: () => { noise(1.5, { f: 1500, to: 280, q: .8, vol: .28 }); tone(190, .4, { to: 80, at: 1.2, vol: .1 }); },
+    munch: () => { noise(.06, { f: 1900, vol: .24 }); noise(.07, { f: 1400, vol: .2, at: .16 }); },
+    sweep: () => { noise(.2, { f: 2600, to: 4200, vol: .16 }); noise(.2, { f: 3600, to: 2300, vol: .14, at: .26 }); },
+    fight: () => { for (let i = 0; i < 6; i++) tone(rnd(130, 330), .12, { to: rnd(90, 420), type: 'sawtooth', vol: .09, at: i * .1 }); noise(.22, { f: 500, vol: .3, at: .3 }); },
+    slap: () => { noise(.05, { f: rnd(1300, 2100), vol: .42, q: .7 }); tone(rnd(210, 290), .08, { to: 110, vol: .16 }); },
+    kiss: () => { tone(620, .09, { to: 1500, vol: .14 }); noise(.05, { f: 2600, vol: .22, at: .08 }); },
+    snore: () => { noise(.8, { f: 170, to: 260, q: 3, vol: .7 }); tone(700, .5, { to: 420, vol: .018, at: .95 }); },
+    step: () => noise(.035, { f: 420, vol: .22 }),
+    // 알아들을 수 없는 웅얼거림. 사람마다 목소리 높이가 다름
+    talk: (who = 0, angry) => { const p = who ? 290 : 185, n = 3 + Math.floor(Math.random() * 4); for (let i = 0; i < n; i++) tone(p * rnd(.85, 1.3), .1, { to: p * rnd(.8, 1.35), type: angry ? 'sawtooth' : 'triangle', vol: angry ? .09 : .16, at: i * .105 }); },
+  };
+  const GAP = { slap: 260, fight: 520, talk: 420, munch: 380, sweep: 520, step: 150, snore: 2600, coin: 150, heart: 300, ding: 250 };
+  function play(name, ...a) {
+    if (!ac || muted || !FX[name]) return;
+    const now = performance.now(); if (now - (lastAt[name] || -1e9) < (GAP[name] || 40)) return;
+    lastAt[name] = now; FX[name](...a);
+  }
+  // 계속 나는 소리: 물, 지글지글
+  const LOOP = { water: [2600, .5, .11], sizzle: [5200, .9, .05] };
+  function loop(name, on) {
+    if (!ac) return;
+    let l = loops[name];
+    if (!l) {
+      if (!on) return;
+      const [f, q, vol] = LOOP[name], n = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain();
+      n.buffer = noiseBuf; n.loop = true; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; g.gain.value = 0;
+      n.connect(b).connect(g).connect(out); n.start(); l = loops[name] = { g, vol, b, f };
+    }
+    const wob = name === 'sizzle' ? .6 + Math.random() * .6 : 1;
+    l.g.gain.setTargetAtTime(on ? l.vol * wob : 0, ac.currentTime, .06);
+  }
+  // TV: 채널 번호를 주면 그 방송 소리가 나고, null이면 꺼짐 (tv.js)
+  let set = null;
+  function tv(ch) {
+    if (!ac) return;
+    if (ch === null || muted) { if (set) set.close(); return; }
+    if (!set) { const g = ac.createGain(); g.gain.value = TV_VOL; g.connect(out); set = makeTV(ac, g, noiseBuf); }
+    set.run(ch, ac.currentTime + .5);
+  }
+  function mute(v) { muted = v; try { localStorage.setItem('muted', v ? '1' : '0'); } catch (e) {} if (out) out.gain.setTargetAtTime(v ? 0 : .5, ac.currentTime, .02); }
+  return { init, play, loop, tv, mute, get muted() { return muted; }, get ac() { return ac; }, get out() { return out; }, names: Object.keys(FX) };
+})();
+
+</script>
+<script>
+// 화면과 조작
+const $ = id => document.getElementById(id);
+const cv = $('view'), ctx = cv.getContext('2d');
+const view = { x: 0, y: 0, zoom: 1, dpr: 1, moved: false };
+const ui = { sel: null, hits: [], floats: [], ghost: null, picked: null, buy: false, mark: true, modals: [], keep: {} };
+const won = n => Math.round(n).toLocaleString() + '원';
+
+function el(tag, cls, textId, v) {
+  const e = document.createElement(tag); if (cls) e.className = cls;
+  if (textId) { e.textContent = t(textId, v); if (!reviewed(textId)) e.classList.add('unrev'); }
+  return e;
+}
+const button = (cls, textId, fn) => { const b = el('button', cls); b.append(el('span', '', textId)); b.onclick = fn; return b; };
+const put = (id, textId) => { const e = $(id); e.replaceChildren(el('span', '', textId)); };
+// 내용이 바뀐 경우에만 다시 그림 (마우스를 올린 상태가 풀리지 않게)
+function redraw(id, key, make) { if (ui.keep[id] === key) return; ui.keep[id] = key; $(id).replaceChildren(...make()); }
+
+// ───────── 알림 ─────────
+G.sound = Sound.play;
+const NOTE_SOUND = { accident: 'splat', collapse: 'thud', faint: 'thud', love_yes: 'heart', love_no: 'sad', marry: 'wedding', divorce: 'sad' };
+G.notify = (textId, v, big) => {
+  Sound.play(NOTE_SOUND[textId] || 'ding');
+  if (big) { ui.modals.push([textId, v]); showModal(); return; }
+  const e = el('button', 'toast'); e.append(el('span', '', textId, v)); e.onclick = () => e.remove();
+  $('toasts').append(e); while ($('toasts').children.length > 4) $('toasts').firstChild.remove();
+  setTimeout(() => e.remove(), 11000);
+};
+G.float = (s, text) => { ui.floats.push({ s, text, at: G.clock }); if (text === '♥') Sound.play('heart'); else if (text.endsWith('원')) Sound.play('coin'); };
+// 큰 창마다 [제목, 표정]. 표정은 glad 기쁨, sad 슬픔, mad 화남
+const POPUP = { love_yes: ['pt_love_yes', 'glad'], love_no: ['pt_love_no', 'sad'], marry: ['pt_marry', 'glad'], divorce: ['pt_divorce', 'mad'] };
+Object.keys(TEXT).filter(k => /^die/.test(k)).forEach(k => POPUP[k] = ['pt_die', 'sad']);      // 2단계
+function showModal() {
+  if (!$('modal').hidden || !ui.modals.length) return;
+  const [id, v] = ui.modals.shift(); $('modalText').replaceChildren(el('span', '', id, v));
+  const hi = id === 'w_body', pop = POPUP[id], cv = $('hello'), turn = ui.scene = (ui.scene || 0) + 1; cv.hidden = $('modalHead').hidden = !hi && !pop;
+  $('modal').classList.toggle('welcome', hi); $('modal').classList.toggle('scene', !!pop);
+  if (hi || pop) {
+    [cv.width, cv.height] = hi ? [840, 600] : [400, 400]; $('modalHead').replaceChildren(el('span', '', hi ? 'w_head' : pop[0]));
+    const who = G.sims[v && v.who || 0], tick = () => { if ($('modal').hidden || ui.scene !== turn) return; hi ? drawHello(cv, performance.now()) : drawActor(cv, who, pop[1], performance.now()); setTimeout(tick, hi ? 140 : 33); }; setTimeout(tick);
+  }
+  $('modal').hidden = false; $('modalOk').focus();
+}
+$('modalOk').onclick = () => { $('modal').hidden = true; showModal(); };
+
+// ───────── 입주 화면 ─────────
+const PERS = ['neat', 'lazy', 'hot', 'sunny'];
+// [항목, 제목 문구, 고를 것들, 이름 문구 앞글자(없으면 색)]
+const OPTIONS = [['sex', 'u_sex', () => ['m', 'f'], 'x_'], ['style', 'u_hair', o => HAIRS[o.sex], 'h_'], ['hair', 'u_hairc', (o, p) => isMinji(p) ? [HAIRC[0]] : HAIRC], ['hat', 'u_hat', () => HATS, 't_'], ['hatc', 'u_hatc', o => o.hat === 'none' ? null : HATC], ['eyes', 'u_eyes', () => EYES, 'e_'], ['mouth', 'u_mouth', () => MOUTHS, 'o_'], ['skin', 'u_skin', () => SKIN], ['shirt', 'u_shirt', () => SHIRT], ['wear', 'u_wear', () => WEARS, 'w_'], ['bottom', 'u_bottom', () => BOTTOM]];
+const isMinji = p => p.name.trim() === '민지';                       // 민지는 무조건 검은 머리
+const cfg = { status: 'mate', people: [{ name: '민지', pers: 'lazy', look: { ...MINJI } }, { name: '민수', pers: 'neat', look: { ...DUDE } }] };
+function createScreen() {
+  const root = $('create'), form = el('div', 'form'); root.hidden = false;
+  form.append(el('h1', '', 'title'), el('p', '', 'sub'));
+  const two = el('div', 'two'); form.append(two);
+  cfg.people.forEach((p, i) => {
+    const who = el('div', 'who'), left = el('div', 'face'), right = el('div'), c = document.createElement('canvas'); c.width = 280; c.height = 330;
+    const rows = el('div'), set = (k, v) => { const o = { ...p.look, [k]: v }; if (!HAIRS[o.sex].includes(o.style)) o.style = HAIRS[o.sex][0]; if (isMinji(p)) o.hair = HAIRC[0]; p.look = o; draw(); };
+    const draw = () => {
+      portrait(c, p.look, true, i ? 0 : 1);
+      rows.replaceChildren(...OPTIONS.flatMap(([k, label, of, pre]) => {
+        const list = of(p.look, p); if (!list) return [];
+        const r = el('div', 'row line'), g = el('div', pre ? 'opts' : 'sw'); r.append(el('span', 'lab', label), g);
+        list.forEach((v, n) => { const b = pre ? button('', pre + v, () => set(k, v)) : el('button'); if (!pre) { b.style.background = v; b.setAttribute('aria-label', t(label) + ' ' + (n + 1)); b.onclick = () => set(k, v); } b.classList.toggle('on', p.look[k] === v); g.append(b); });
+        return [r];
+      }));
+    };
+    left.append(c, button('dice', 'u_random', () => { const o = { ...p.look }; for (const [k, , of] of OPTIONS) { const l = of(o, p); if (l) o[k] = pick(l); } if (Math.random() < .5) o.hat = 'none'; p.look = o; p.pers = pick(PERS); createScreen(); }));
+    const nm = el('div', 'row line'), lb = el('label', 'lab', 'u_name'), inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 8; inp.value = p.name; inp.id = 'name' + i; lb.htmlFor = inp.id;
+    inp.oninput = () => { p.name = inp.value; go.disabled = cfg.people.some(q => !q.name.trim()); isMinji(p) ? set('hair', HAIRC[0]) : draw(); }; nm.append(lb, inp);
+    const r = el('div', 'row line'), g = el('div', 'opts'), d = el('p', 'pd', 'pd_' + p.pers), fact = el('p', 'pf', 'pf_' + p.pers); r.append(el('span', 'lab', 'u_pers'), g);
+    PERS.forEach(q => { const b = button(q === p.pers ? 'on' : '', 'p_' + q, () => { p.pers = q; [...g.children].forEach((e, m) => e.classList.toggle('on', PERS[m] === q)); d.textContent = t('pd_' + q); fact.textContent = t('pf_' + q); }); g.append(b); });
+    left.append(d, fact); right.append(nm, r, rows); draw(); who.append(left, right); two.append(who);
+  });
+  const foot = el('div', 'foot'), g = el('div', 'opts'); foot.append(el('span', 'lab', 'u_rel'), g);
+  ['mate', 'spouse'].forEach(q => g.append(button(q === cfg.status ? 'on' : '', 'st_' + q, e => { cfg.status = q; [...g.children].forEach(b => b.classList.remove('on')); e.currentTarget.classList.add('on'); })));
+  const go = button('big', 'u_start', () => { cfg.people.forEach(p => p.name = p.name.trim()); newGame(cfg); G.started = false; enter(true); });
+  foot.append(go); form.append(foot); root.replaceChildren(form);
+}
+
+// 그림을 준비하는 동안 로딩 화면을 보여 주고 집으로 들어감
+function enter(isNew) {
+  const root = $('create');
+  const card = el('div', 'card'), line = el('p', '', 'u_loading'); const walk = el('canvas', 'stroll'), mover = G.sims[Math.random() < .5 ? 0 : 1].look; walk.width = 560; walk.height = 440; card.append(walk, line); root.replaceChildren(card);
+  const step = now => { if (!walk.isConnected) return; drawStroll(walk, mover, now); requestAnimationFrame(step); }; requestAnimationFrame(step);
+  // 기다리는 동안 문구를 겹치지 않게 돌아가며 보여 줌
+  let left = []; const next = () => { if (!left.length) left = TEXT.u_loading[2].filter(q => q !== line.textContent).sort(() => Math.random() - .5); line.textContent = left.pop(); }, timer = setInterval(next, 2000);
+  Art.ready([...essentials(), ...(isNew ? helloDolls() : [])]).then(() => { clearInterval(timer); warmUp(); G.started = true; root.hidden = true; root.replaceChildren(); ['top', 'panel', 'corner'].forEach(q => $(q).hidden = false); selectSim(G.sims[0]); setSpeed(1); updatePanel(); fit(); Save.write(); if (isNew) { ui.modals.push(['w_body']); showModal(); } });
+}
+// 저장된 집이 있을 때의 시작 화면
+function homeScreen(d) {
+  Save.load(d); const root = $('create'); root.hidden = false; root.classList.add('home');
+  const [a, b] = G.sims, card = el('div', 'card'), cv = el('canvas', 'hi'), foot = el('div', 'pair'), info = el('p'); cv.width = 840; cv.height = 600;
+  const main = () => {
+    info.textContent = Math.floor(G.T / 1440) + 1 + t('u_day') + ' · ' + won(G.money); info.className = '';
+    foot.replaceChildren(button('big', 'u_continue', () => { root.classList.remove('home'); enter(false); }), button('', 'u_new', ask));
+  }, ask = () => {
+    info.replaceChildren(el('span', '', 'u_newask'));
+    foot.replaceChildren(button('big', 'u_new', () => { root.classList.remove('home'); createScreen(); }), button('', 'u_back', main));
+  };
+  main(); card.append(cv, el('h2', '', 'u_home', { a: a.name, b: b.name }), info, foot); root.replaceChildren(el('h1', 'logo', 'title'), card);
+  const wave = () => { if (!cv.isConnected) return; drawHello(cv, performance.now()); setTimeout(wave, 140); }; wave();
+}
+
+// ───────── 아래 패널 ─────────
+function selectSim(s) { ui.sel = s; ui.keep = {}; closeMenu(); }
+function setSpeed(n) { if (n) ui.last = n; G.speed = n; document.querySelectorAll('#speeds button').forEach(b => b.classList.toggle('on', +b.dataset.s === n)); }
+document.querySelectorAll('#speeds button').forEach(b => b.onclick = () => { if (!ui.buy) setSpeed(+b.dataset.s); });
+function bar(label, val, cls, mid) { const r = el('div', 'bar'); if (label) r.append(el('span', '', label)); const i = el('i'), b = el('b', cls); b.style.width = Math.max(2, val) + '%'; i.append(b); if (mid) i.append(el('u')); r.append(i); return r; }
+const crit = v => v < 18 ? 'crit' : v < 40 ? 'low' : '';
+function updatePanel() {
+  const day = Math.floor(G.T / 1440) + 1, h = Math.floor(hourOf()), m = Math.floor(G.T % 60 / 10) * 10;
+  redraw('clock', day + '/' + h + '/' + m, () => { const d = el('span', '', 'u_day'); d.textContent = day + d.textContent + ' ' + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); return [d]; });
+  $('money').textContent = won(G.money);
+  const s = ui.sel; if (!s) return;
+  redraw('tabs', 'sel' + s.i, () => G.sims.map(q => { const b = el('button', q === s ? 'on' : ''), c = document.createElement('canvas'); c.width = c.height = 120; portrait(c, q.look); b.append(c, q.name); b.onclick = () => selectSim(q); return b; }));
+  const n = s.needs;
+  redraw('needs', [n.hunger, n.sleep, n.bladder].map(Math.round).join(), () => ['hunger', 'sleep', 'bladder'].map(k => bar('n_' + k, n[k], crit(n[k]))));
+  const md = Math.round(moodOf(s));
+  redraw('moodHead', 'm' + md, () => [el('span', '', 'n_mood'), bar(null, md, md < 15 ? 'crit' : md < 40 ? 'low' : ''), el('span', '', md < 15 ? 'mood_vbad' : md < 35 ? 'mood_bad' : md < 60 ? 'mood_mid' : md < 80 ? 'mood_good' : 'mood_vgood')]);
+  redraw('moodlets', s.i + s.moods.map(q => q.id + (q.plus || '')).join(), () => s.moods.map(q => {
+    const v = moodVal(s, q.id), b = el('button', 'ml' + (v < 0 ? ' bad' : ''), 'm_' + q.id);
+    b.onmouseenter = b.onfocus = () => { const left = q.until ? Math.max(1, Math.ceil((q.until - G.T) / 60)) : 0; tip(b, 'md_' + q.id, t('u_moodv', { a: (v > 0 ? '+' : '') + v }) + (left ? ' | ' + t('u_moodh', { a: left }) : '')); };
+    b.onmouseleave = b.onblur = () => $('tip').hidden = true; return b;
+  }));
+  redraw('queue', s.i + (s.cur ? labelOf(s.cur) + (s.cur.auto ? 'a' : '') : '-') + s.queue.map(labelOf).join(), () => {
+    const out = [];
+    if (s.cur) { const c = s.cur, x = !c.forced, b = el('button', 'q ' + (!x ? 'auto' : c.auto ? 'self' : 'now'), labelOf(c)); if (x) { b.append(' ×'); b.onclick = () => { if (s.cur !== c) return; if (c.auto) snub(s, c); cancelCur(s); }; } out.push(b); }
+    s.queue.forEach(q => { const b = el('button', 'q', labelOf(q)); b.append(' ×'); b.onclick = () => s.queue = s.queue.filter(z => z !== q); out.push(b); });
+    return out.length ? out : [el('span', 'none', 'u_doing')];
+  });
+  redraw('bond', G.status + Math.round(G.rel) + '/' + Math.round(G.rom), () => { const w = el('span', '', 'st_' + G.status); return [w, bar('r_rel', (G.rel + 100) / 2, G.rel < -20 ? 'crit' : '', true), bar('r_rom', G.rom, 'rom')]; });
+}
+function tip(at, textId, small) {
+  const e = $('tip'); e.replaceChildren(el('span', '', textId)); if (small) { const q = el('small'); q.textContent = small; e.prepend(q); }
+  e.hidden = false; const r = at.getBoundingClientRect(); e.style.left = Math.min(r.left, innerWidth - 275) + 'px'; e.style.top = r.top - e.offsetHeight - 8 + 'px';
+}
+
+// ───────── 행동 메뉴 ─────────
+function closeMenu() { $('menu').hidden = true; ui.resume && ui.resume(); ui.resume = null; }
+function openMenu(target, x, y) {
+  const s = ui.sel, list = menuFor(s, target), e = $('menu'); e.replaceChildren();
+  if (target.sim) { const b = button('', 'a_control', () => selectSim(target.sim)); if (target.sim !== s) e.append(b); }
+  list.forEach(q => e.append(button(q.love ? 'love' : '', q.label, () => { command(s, q.act); closeMenu(); })));
+  if (!e.children.length) return;
+  e.hidden = false; e.style.left = Math.min(x + 6, innerWidth - e.offsetWidth - 10) + 'px'; e.style.top = Math.max(8, Math.min(y - 12, innerHeight - e.offsetHeight - 10)) + 'px';
+}
+
+// ───────── 가구 사기 ─────────
+function toggleBuy(on) {
+  closeMenu(); $('tip').hidden = true;
+  if (!on && ui.ghost) cancelGhost();
+  ui.buy = on; ui.picked = null; $('shop').hidden = !on; $('panel').hidden = on;
+  if (on) { ui.before = G.speed; setSpeed(0); buildCatalog(); shopTools(); } else { setSpeed(ui.before ?? 1); ui.keep = {}; updatePanel(); }
+  fit();
+}
+function buildCatalog() {
+  $('catalog').replaceChildren(...Object.keys(KINDS).flatMap(k => KINDS[k].tiers.map((q, i) => {
+    const b = el('button', 'it'), c = document.createElement('canvas'); c.width = 168; c.height = 144; thumb(c, k, i);
+    const p = el('em'); p.textContent = won(q.price); b.append(c, el('span', '', 'i_' + k + i), p); b.dataset.k = k + i;
+    b.onclick = () => { if (G.money < q.price) return info('u_poor'); cancelGhost(); ui.picked = null; ui.ghost = { kind: k, tier: i, x: 5, y: 6, k: 0, isNew: true }; info(descOf(k, i)); shopTools(); };
+    b.onmouseenter = () => { if (!ui.ghost) info(descOf(k, i)); };
+    return b;
+  })));
+  info(null);
+}
+// 가구 하나하나의 설명이 있으면 그것을, 없으면 종류 설명을 보여 줌
+const descOf = (k, i) => TEXT['d_' + k + i] ? 'd_' + k + i : 'd_' + k;
+function info(id) { $('shopInfo').replaceChildren(...(id ? [el('span', '', id)] : [])); }
+function shopTools() {
+  put('shopHelp', 'u_buyhelp');
+  document.querySelectorAll('.it').forEach(b => b.classList.toggle('on', !!ui.ghost && ui.ghost.isNew && b.dataset.k === ui.ghost.kind + ui.ghost.tier));
+  const out = [];
+  if (ui.ghost) out.push(button('', 'u_rotate', rotate), button('', 'u_cancel', () => { cancelGhost(); shopTools(); }));
+  if (ui.picked) { const f = ui.picked, b = button('', 'u_sell', () => sell(f)); b.append(' +' + won(tier(f).price * .7)); out.push(button('', 'u_rotate', rotate), button('', 'u_move', () => lift(f)), b); }
+  out.push(button('big', 'u_live', () => toggleBuy(false))); $('shopTools').replaceChildren(...out);
+}
+function rotate() {
+  if (ui.ghost) { Sound.play('click'); ui.ghost.k = (ui.ghost.k + 1) % 4; return; }
+  // 놓인 가구는 그 자리에서 돌림. 자리가 안 되는 방향은 건너뜀
+  const f = ui.picked; if (!ui.buy || !f) return; layoutChanged(f);
+  for (let n = 1; n < 4; n++) if (canPlace({ ...f, id: 0, k: (f.k + n) % 4, self: f })) { f.k = (f.k + n) % 4; Sound.play('place'); layoutChanged(); return; }
+  Sound.play('no');
+}
+function sell(f) { G.items = G.items.filter(q => q !== f); layoutChanged(f); G.money += tier(f).price * .7; Sound.play('coin'); ui.picked = null; info(null); shopTools(); }
+function lift(f) { ui.origin = f; layoutChanged(f); G.items = G.items.filter(q => q !== f); ui.ghost = { ...f, isNew: false }; ui.picked = null; shopTools(); }
+function cancelGhost() { if (ui.ghost && !ui.ghost.isNew) { G.items.push(ui.origin); layoutChanged(); } ui.ghost = null; }
+function dropGhost() {
+  const g = ui.ghost; if (!canPlace(g)) return Sound.play('no');
+  Sound.play('place');
+  if (g.isNew) { G.money -= KINDS[g.kind].tiers[g.tier].price; addItem(g.kind, g.tier, g.x, g.y, g.k); if (G.money < KINDS[g.kind].tiers[g.tier].price) ui.ghost = null; }
+  else { Object.assign(ui.origin, { x: g.x, y: g.y, k: g.k }); G.items.push(ui.origin); ui.ghost = null; info(null); }
+  layoutChanged(); shopTools();
+}
+
+// ───────── 문구 검토 목록 ─────────
+function review(all) {
+  const box = $('review'); box.hidden = false; if (ui.reviewSpeed === undefined) { ui.reviewSpeed = G.speed; setSpeed(0); }
+  const mk = button(ui.mark ? 'on' : '', 'rev_mark', () => { ui.mark = !ui.mark; document.body.classList.toggle('mark', ui.mark); review(all); });
+  box.querySelector('header').replaceChildren(button(all ? '' : 'on', 'rev_new', () => review(false)), button(all ? 'on' : '', 'rev_all', () => review(true)), mk, button('end', 'u_close', () => { box.hidden = true; setSpeed(ui.reviewSpeed); ui.reviewSpeed = undefined; }));
+  $('reviewList').replaceChildren(...Object.entries(TEXT).filter(([, e]) => all || !e[1]).map(([id, e]) => {
+    const r = el('div', 'rv' + (e[1] ? '' : ' new')), w = el('div', 'where'), where = whereOf(id), later = where[0] === '*';
+    if (later) { const b = el('em'); b.textContent = '아직 안 나옴'; w.append(b); } w.append(later ? where.slice(1) : where); r.append(w);
+    const no = numbersOf(e); e[2].forEach((q, n) => { const b = el('b'), p = el('div'); b.textContent = no[n]; p.textContent = q.replaceAll('{a}', '○○').replaceAll('{b}', '△△'); r.append(b, p); });
+    return r;
+  }));
+}
+
+// ───────── 카메라와 입력 ─────────
+function resize() { view.dpr = devicePixelRatio || 1; cv.width = innerWidth * view.dpr; cv.height = innerHeight * view.dpr; if (!view.moved) fit(); }
+function fit() {
+  const foot = ui.buy ? $('shop').offsetHeight : $('panel').offsetHeight, top = 74, h = innerHeight - foot - top - 30;
+  view.zoom = clamp(Math.min(innerWidth / ((W + H + 1.5) * TW / 2), h / ((W + H) * TH / 2 + 2.9 * ZU)), .42, 1.8);
+  const [mx, my] = P(W / 2, H / 2, 1.1); view.x = innerWidth / 2 - mx * view.zoom; view.y = top + h / 2 - my * view.zoom; view.moved = false;
+}
+const world = e => [(e.clientX - view.x) / view.zoom, (e.clientY - view.y) / view.zoom];
+let drag = null;
+cv.onpointerdown = e => { drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, far: false }; cv.setPointerCapture(e.pointerId); };
+cv.onpointermove = e => {
+  if (drag && (drag.far || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 6)) { drag.far = true; view.moved = true; view.x = drag.vx + e.clientX - drag.x; view.y = drag.vy + e.clientY - drag.y; return; }
+  if (!G.started) return;
+  if (ui.ghost) moveGhost(e);
+  else if (ui.hits.length) { const q = pickAt(ui, ...world(e)); cv.style.cursor = q.item || q.mess || (q.sim && !ui.buy) ? 'pointer' : 'default'; }
+};
+function moveGhost(e) {
+  const [x, y] = world(e), gx = (x / (TW / 2) + y / (TH / 2)) / 2, gy = (y / (TH / 2) - x / (TW / 2)) / 2, [w, d] = size(ui.ghost);
+  ui.ghost.x = clamp(Math.floor(gx - (w - 1) / 2), 0, W - w); ui.ghost.y = clamp(Math.floor(gy - (d - 1) / 2), 0, H - d);
+}
+cv.onpointercancel = () => drag = null;
+cv.onpointerup = e => {
+  const far = drag && drag.far; drag = null; if (far || !G.started) return;
+  if (ui.ghost) { moveGhost(e); return dropGhost(); }
+  if (!$('menu').hidden) return closeMenu();
+  const q = pickAt(ui, ...world(e));
+  if (ui.buy) { ui.picked = q.item || null; info(q.item ? 'd_' + q.item.kind : null); return shopTools(); }
+  if (q.sim || q.item || q.mess || q.tile) openMenu(q, e.clientX, e.clientY);
+};
+cv.addEventListener('wheel', e => { e.preventDefault(); const z = clamp(view.zoom * Math.exp(-e.deltaY * .0015), .4, 3), k = z / view.zoom; view.x = e.clientX - (e.clientX - view.x) * k; view.y = e.clientY - (e.clientY - view.y) * k; view.zoom = z; view.moved = true; }, { passive: false });
+addEventListener('keydown', e => {
+  if (!G.started || e.target.tagName === 'INPUT' || !$('modal').hidden || !$('review').hidden) return;
+  if (e.key === 'Escape') { if (ui.ghost) { cancelGhost(); shopTools(); } else if (!$('menu').hidden) closeMenu(); else if (ui.buy) toggleBuy(false); }
+  if (e.code === 'KeyR') rotate();
+  if (ui.buy) return;
+  if (e.code === 'Space') { e.preventDefault(); setSpeed(G.speed ? 0 : ui.last || 1); }
+  if (e.key === '1') setSpeed(1); if (e.key === '2') setSpeed(4); if (e.key === '3') setSpeed(14);
+});
+addEventListener('resize', resize);
+
+// ───────── 소리 ─────────
+addEventListener('pointerdown', Sound.init, true); addEventListener('keydown', Sound.init, true);
+addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b) Sound.play('click'); }, true);
+const soundLabel = () => put('btnSound', Sound.muted ? 'u_mute' : 'u_sound');
+$('btnSound').onclick = () => { Sound.mute(!Sound.muted); soundLabel(); }; soundLabel();
+// 물, 요리, TV 소리와 발소리, 코 고는 소리는 지금 상태를 보고 냄
+function ambient(on) {
+  Sound.loop('water', on && G.items.some(f => f.water)); Sound.loop('sizzle', on && G.items.some(f => f.on)); const set = on && G.items.find(f => f.viewers > 0); Sound.tv(set ? set.ch : null);
+  if (!on) return;
+  if (G.sims.some(s => s.asleep)) Sound.play('snore');
+  if (G.speed === 1 && ui.sel && ui.sel.pose === 'walk') Sound.play('step');
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) ambient(false); });
+put('btnBuy', 'u_buy'); put('btnReview', 'u_review'); put('modalOk', 'u_ok');
+$('btnBuy').onclick = () => toggleBuy(true); $('btnReview').onclick = () => review(false);
+if (window.SHARE) { ui.mark = false; $('btnReview').remove(); }              // 공유용 버전에서는 검토 기능을 숨김
+document.body.classList.toggle('mark', ui.mark); document.title = t('title');
+put('btnExit', 'u_exit');
+$('btnExit').onclick = () => { if (ui.buy) toggleBuy(false); if (Save.write()) { G.started = false; location.reload(); } else G.notify('u_savefail'); };
+// 5초마다, 그리고 창을 닫거나 다른 곳으로 갈 때 저장. 가구를 들고 있을 때는 내려놓을 때까지 기다림
+const autosave = () => { if (G.started && !ui.ghost) Save.write(); };
+setInterval(autosave, 5000); addEventListener('pagehide', autosave); document.addEventListener('visibilitychange', () => { if (document.hidden) autosave(); });
+const saved = Save.read();
+resize(); if (saved) homeScreen(saved); else createScreen();
+// 꾸미는 동안 집과 기본 가구를 미리 찍어 둠
+for (const [k, d] of [['bed', 0], ['fridge', 0], ['stove', 0], ['table', 0], ['toilet', 0], ['shower', 0], ['sofa', 0], ['tv', 1]]) { const q = KINDS[k].tiers[0]; Art.get(qThing(k, 0, 0, d, q.w, q.d), 5); }
+[...OUTSIDE, ...LITTER, ...FENCES.map(f => f.q)].forEach(q => Art.get(q, 5));
+
+let last = performance.now(), ptime = 0;
+function frame(now) {
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (G.started) {
+    G.frozen = !(G.speed && $('modal').hidden && !ui.buy);
+    if (!G.frozen) { G.clock += dt * 1000; advance(dt * G.speed); }
+    render(ctx, view, ui, G.clock);
+    if (now - ptime > 180) { ptime = now; updatePanel(); ambient(!G.frozen); }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+</script>
+</body>
+</html>
