@@ -131,6 +131,7 @@ input[type=text] { font:inherit; font-weight:700; width:100%; border:2px solid v
 .pair { display:flex; justify-content:center; align-items:center; gap:12px; flex-wrap:wrap; } .pair button:not(.big) { background:#FBEBC8; border:2.5px solid var(--ink); border-radius:14px; padding:12px 18px; font-size:15px; }
 .home .logo { margin:max(20px,9vh) 0 0; text-align:center; font-size:clamp(46px,13vw,92px); font-weight:900; line-height:1.1; letter-spacing:-.03em; color:#FFF7E8; -webkit-text-stroke:clamp(10px,2.4vw,16px) var(--ink); paint-order:stroke fill; text-shadow:0 7px 0 var(--ink); text-decoration:none; }
 #create.home { align-content:start; }
+.files { display:flex; justify-content:center; gap:4px 18px; flex-wrap:wrap; margin-top:16px; } .files:empty { display:none; } .files button { background:none; border:0; padding:6px 4px; font-size:14px; text-decoration:underline; text-underline-offset:4px; opacity:.75; } .files button:hover { opacity:1; }
 
 </style>
 </head>
@@ -405,6 +406,9 @@ const TEXT = {
     '새로 입주하면 지금 집은 사라집니다. 정들었다고 하지 않으셨어요?',
     '새로 입주하면 지금 집은 사라집니다. 이번 두 사람한테는 잘해 주실 거죠?']], u_back: ['253', NEW, ['돌아가기']],
   u_exit: ['254', NEW, ['저장하고 나가기']], u_savefail: ['255', NEW, ['저장하지 못했습니다. 이 브라우저가 기억하기를 거부하네요.']],
+  u_nohouse: ['256', NEW, ['빈집입니다. 아직은 아무 문제도 없죠.']], u_filesave: ['257', NEW, ['파일로 내려받기']], u_fileload: ['258', NEW, ['파일 불러오기']],
+  u_fileask: ['259', NEW, ['{a}와(과) {b}의 집을 불러오면 지금 집은 사라집니다. 아쉬우면 먼저 파일로 내려받아 두세요.']], u_fileyes: ['260', NEW, ['불러오기']],
+  u_filebad: ['261', NEW, ['이 파일에는 집이 없습니다. 다른 파일을 골라 주세요.']],
   u_moodv: ['240', OK, ['기분 {a}']], u_moodh: ['241', OK, ['{a}시간 남음']],
   // 시작할 때 뜨는 환영 창
   w_head: ['242', OK, ['어서 오세요!']],
@@ -1103,7 +1107,45 @@ const Save = (() => {
       return a.f !== undefined && !o.f || a.m !== undefined && !o.m && !a.all ? null : o;
     }).filter(Boolean));
   }
-  return { write, read, load, key: KEY };
+  // ── 파일 ── 남이 준 파일일 수도 있으니 아는 값만 골라 담고, 하나라도 이상하면 받지 않음
+  const need = ok => { if (!ok) throw Error('bad save'); };
+  const num = (v, lo, hi) => { need(typeof v === 'number' && isFinite(v)); return Math.min(hi, Math.max(lo, v)); };
+  const one = (v, list) => { need(list.includes(v)); return v; };
+  const time = v => v === null || v === undefined ? null : num(v, -1e9, 1e9);
+  const hex = v => { need(typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)); return v; };
+  function clean(d) {
+    need(d && d.v === V && Array.isArray(d.items) && Array.isArray(d.mess) && Array.isArray(d.sims) && d.sims.length === 2 && d.items.length < 200 && d.mess.length < 500);
+    const T = num(d.T, 0, 1e8), ids = new Set(), id = v => { need(Number.isInteger(v) && v >= 0 && v < 1e9 && !ids.has(v)); ids.add(v); return v; };
+    const items = d.items.map(f => {
+      need(f && Object.hasOwn(KINDS, f.kind) && Number.isInteger(f.tier) && KINDS[f.kind].tiers[f.tier] && Number.isInteger(f.x) && Number.isInteger(f.y));
+      const o = { id: id(f.id), kind: f.kind, tier: f.tier, x: f.x, y: f.y, k: one(f.k, [0, 1, 2, 3]) }, [w, h] = size(o); need(o.x >= 0 && o.y >= 0 && o.x + w <= W && o.y + h <= H);
+      if (o.kind === 'fridge') Object.assign(o, { food: Math.floor(num(f.food, 0, 99)), spoilAt: num(f.spoilAt, 0, 1e9), spoiled: !!f.spoiled });
+      if (o.kind === 'stove') Object.assign(o, { meals: Math.floor(num(f.meals, 0, 99)), mealAt: num(f.mealAt, 0, 1e9) });
+      if (o.kind === 'tv') o.ch = one(f.ch, [0, 1, 2, 3]);
+      return o;
+    });
+    const mess = d.mess.map(m => ({ id: id(m.id), kind: one(m.kind, ['dish', 'trash', 'box', 'puddle']), x: num(m.x, 0, W - 1), y: num(m.y, 0, H - 1), r: num(m.r, 0, 1) }));
+    const sims = d.sims.map(s => {
+      need(typeof s.name === 'string' && s.name.trim()); const l = s.look, sex = one(l.sex, ['m', 'f']);
+      const look = { sex, style: one(l.style, HAIRS[sex]), hat: one(l.hat, HATS), eyes: one(l.eyes, EYES), mouth: one(l.mouth, MOUTHS), wear: one(l.wear, WEARS) };
+      for (const k of ['hatc', 'hair', 'skin', 'shirt', 'bottom', 'shoe']) look[k] = hex(l[k]);
+      return { name: s.name.trim().slice(0, 8), pers: one(s.pers, ['neat', 'lazy', 'hot', 'sunny']), look, x: num(s.x, 0, W - .01), y: num(s.y, 0, H - .01), dir: one(s.dir, [0, 1, 2, 3]),
+        needs: { hunger: num(s.needs.hunger, 0, 100), sleep: num(s.needs.sleep, 0, 100), bladder: num(s.needs.bladder, 0, 100) }, dirt: num(s.dirt, 0, 100), health: num(s.health, 0, 100), idle: 0, warned: {}, recent: [], queue: [],
+        moods: s.moods.slice(0, 40).map(m => { need(Object.hasOwn(MOOD, m.id)); return { id: m.id, until: time(m.until), plus: num(m.plus || 0, -50, 50) }; }) };
+    });
+    return { v: V, T, money: num(d.money, -1e12, 1e12), status: one(d.status, ['mate', 'lover', 'spouse', 'ex']), rel: num(d.rel, -100, 100), rom: num(d.rom, 0, 100), angryUntil: num(d.angryUntil, 0, 1e9), sofaSim: d.sofaSim === 1 ? 1 : 0, nextId: Math.max(0, ...ids) + 1, mess, items, sims };
+  }
+  // 지금 저장된 집을 파일로 내려받음
+  function download() {
+    const d = read(); if (!d) return;
+    const a = document.createElement('a'), url = URL.createObjectURL(new Blob([JSON.stringify({ game: 'minji-house', save: d })], { type: 'application/json' }));
+    a.href = url; a.download = `${t('u_home', { a: d.sims[0].name, b: d.sims[1].name })} ${Math.floor(d.T / 1440) + 1}${t('u_day')}.json`.replace(/[\\/:*?"<>|]/g, '_');
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+  // 파일 내용을 읽어 저장 형태로 돌려줌. 이 게임의 파일이 아니면 null
+  function parse(text) { try { const q = JSON.parse(text); need(q.game === 'minji-house'); return clean(q.save); } catch (e) { return null; } }
+  function keep(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch (e) { return false; } }
+  return { write, read, load, download, parse, keep, key: KEY };
 })();
 
 </script>
@@ -2107,18 +2149,32 @@ function enter(isNew) {
   let left = []; const next = () => { if (!left.length) left = TEXT.u_loading[2].filter(q => q !== line.textContent).sort(() => Math.random() - .5); line.textContent = left.pop(); }, timer = setInterval(next, 2000);
   Art.ready([...essentials(), ...(isNew ? helloDolls() : [])]).then(() => { clearInterval(timer); warmUp(); G.started = true; root.hidden = true; root.replaceChildren(); ['top', 'panel', 'corner'].forEach(q => $(q).hidden = false); selectSim(G.sims[0]); setSpeed(1); updatePanel(); fit(); Save.write(); if (isNew) { ui.modals.push(['w_body']); showModal(); } });
 }
-// 저장된 집이 있을 때의 시작 화면
+// 타이틀 화면. d = 저장된 집 (없으면 null)
 function homeScreen(d) {
-  Save.load(d); const root = $('create'); root.hidden = false; root.classList.add('home');
-  const [a, b] = G.sims, card = el('div', 'card'), cv = el('canvas', 'hi'), foot = el('div', 'pair'), info = el('p'); cv.width = 840; cv.height = 600;
+  if (d) Save.load(d); else { newGame(cfg); G.started = false; }                // 저장된 집이 없으면 기본 두 사람이 인사함
+  const root = $('create'); root.hidden = false; root.classList.add('home');
+  const [a, b] = G.sims, card = el('div', 'card'), cv = el('canvas', 'hi'), foot = el('div', 'pair'), info = el('p'), files = el('div', 'files'); cv.width = 840; cv.height = 600;
+  const leave = fn => () => { root.classList.remove('home'); fn(); }, say = (id, v) => info.replaceChildren(el('span', '', id, v));
+  const input = document.createElement('input'); input.type = 'file'; input.hidden = true;
+  const open = () => { input.value = ''; input.click(); };
   const main = () => {
-    info.textContent = Math.floor(G.T / 1440) + 1 + t('u_day') + ' · ' + won(G.money); info.className = '';
-    foot.replaceChildren(button('big', 'u_continue', () => { root.classList.remove('home'); enter(false); }), button('', 'u_new', ask));
+    if (d) info.textContent = Math.floor(G.T / 1440) + 1 + t('u_day') + ' · ' + won(G.money); else say('u_nohouse');
+    foot.replaceChildren(...(d ? [button('big', 'u_continue', leave(() => enter(false))), button('', 'u_new', ask)] : [button('big', 'u_new', leave(createScreen))]));
+    files.replaceChildren(...(d ? [button('', 'u_filesave', () => Save.download())] : []), button('', 'u_fileload', open));
   }, ask = () => {
-    info.replaceChildren(el('span', '', 'u_newask'));
-    foot.replaceChildren(button('big', 'u_new', () => { root.classList.remove('home'); createScreen(); }), button('', 'u_back', main));
+    say('u_newask'); files.replaceChildren();
+    foot.replaceChildren(button('big', 'u_new', leave(createScreen)), button('', 'u_back', main));
   };
-  main(); card.append(cv, el('h2', '', 'u_home', { a: a.name, b: b.name }), info, foot); root.replaceChildren(el('h1', 'logo', 'title'), card);
+  input.onchange = async () => {
+    const f = input.files[0]; if (!f) return;
+    const q = f.size < 2e6 ? Save.parse(await f.text().catch(() => '')) : null;
+    if (!q) { main(); return say('u_filebad'); }
+    const go = () => { if (Save.keep(q)) homeScreen(q); else { main(); say('u_savefail'); } };
+    if (!d) return go();
+    say('u_fileask', { a: q.sims[0].name, b: q.sims[1].name }); files.replaceChildren();
+    foot.replaceChildren(button('big', 'u_fileyes', go), button('', 'u_back', main));
+  };
+  main(); card.append(cv, ...(d ? [el('h2', '', 'u_home', { a: a.name, b: b.name })] : []), info, foot, files, input); root.replaceChildren(el('h1', 'logo', 'title'), card);
   const wave = () => { if (!cv.isConnected) return; drawHello(cv, performance.now()); setTimeout(wave, 140); }; wave();
 }
 
@@ -2288,8 +2344,7 @@ $('btnExit').onclick = () => { if (ui.buy) toggleBuy(false); if (Save.write()) {
 // 5초마다, 그리고 창을 닫거나 다른 곳으로 갈 때 저장. 가구를 들고 있을 때는 내려놓을 때까지 기다림
 const autosave = () => { if (G.started && !ui.ghost) Save.write(); };
 setInterval(autosave, 5000); addEventListener('pagehide', autosave); document.addEventListener('visibilitychange', () => { if (document.hidden) autosave(); });
-const saved = Save.read();
-resize(); if (saved) homeScreen(saved); else createScreen();
+resize(); homeScreen(Save.read());
 // 꾸미는 동안 집과 기본 가구를 미리 찍어 둠
 for (const [k, d] of [['bed', 0], ['fridge', 0], ['stove', 0], ['table', 0], ['toilet', 0], ['shower', 0], ['sofa', 0], ['tv', 1]]) { const q = KINDS[k].tiers[0]; Art.get(qThing(k, 0, 0, d, q.w, q.d), 5); }
 [...OUTSIDE, ...LITTER, ...FENCES.map(f => f.q)].forEach(q => Art.get(q, 5));
