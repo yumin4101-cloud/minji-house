@@ -277,6 +277,8 @@ html { touch-action:pan-x pan-y; } #mini { display:none; }
 #help .week .sctitle, #help .week .scnick, #help .week > p { text-align:center; }
 #help .week #helpBody > p { text-align:center; }
 .week .scrow.pick { cursor:pointer; } .week .scrow.pick:hover { background:#FBEBC8; border-radius:8px; }
+.logrow { display:flex; gap:10px; padding:7px 4px; border-bottom:1px dashed #E3D3B5; text-align:left; font-size:14px; line-height:1.45; } .logago { flex:none; width:64px; color:#9A7F6B; font-size:12px; padding-top:2px; } .logtxt { flex:1; }
+#helpBody.logbody { max-height: 58vh; overflow-y: auto; padding-right: 6px; }
 
 </style>
 </head>
@@ -294,7 +296,7 @@ html { touch-action:pan-x pan-y; } #mini { display:none; }
   </div>
   <div id="money"></div>
 </div>
-<div id="corner" hidden><button id="btnMenu" aria-label="메뉴" aria-expanded="false" aria-controls="cornerMenu"><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div id="cornerMenu" hidden><button id="btnHelp"></button><button id="btnLast"></button><button id="btnWill"></button><button id="btnSound"></button><button id="btnMusic"></button><button id="btnReview"></button><button id="btnAdmin"></button><button id="btnExit"></button></div></div>
+<div id="corner" hidden><button id="btnMenu" aria-label="메뉴" aria-expanded="false" aria-controls="cornerMenu"><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div id="cornerMenu" hidden><button id="btnHelp"></button><button id="btnLast"></button><button id="btnLog"></button><button id="btnWill"></button><button id="btnSound"></button><button id="btnMusic"></button><button id="btnReview"></button><button id="btnAdmin"></button><button id="btnExit"></button></div></div>
 <div id="toasts" aria-live="polite"></div>
 
 <div id="panel" hidden>
@@ -1201,6 +1203,12 @@ const TEXT = {
   sl_lotto: ['1003', OK, ['주운 복권을 {n}번 긁었습니다. 손톱이 남아나질 않네요.']],
   sn_mlm: ['1004', OK, ['다단계 VIP']],
   sl_mlm: ['1005', OK, ['다단계 설명을 {n}번 끝까지 들었습니다. 인내심 하나는 대표님급이에요.']],
+  u_log: ['1067', NEW, ['알림 기록']],
+  u_log_none: ['1068', NEW, ['아직 뜬 알림이 없어요. 조용한 집이네요. 지금은요.']],
+  u_ago_now: ['1069', NEW, ['방금']],
+  u_ago_min: ['1070', NEW, ['{n}분 전']],
+  u_ago_hour: ['1071', NEW, ['{n}시간 전']],
+  u_ago_day: ['1072', NEW, ['{n}일 전']],
   u_last: ['1010', OK, ['지난 점수']],
   u_last_none: ['1011', OK, ['아직 채점한 적이 없어요. 목요일이나 월요일 새벽 2시까지 열심히 (아니면 대충) 살아 보세요.']],
   u_last_when: ['1012', OK, ['{b} 새벽 채점']],
@@ -2331,7 +2339,7 @@ function stepWorld(dt) {
 function advance(min) { while (min > 0) { const d = Math.min(.25, min); stepWorld(d); min -= d; } }
 
 function newGame(cfg) {
-  Object.assign(G, { score: null, week: null, will: true, T: 8 * 60, money: START_MONEY, sims: [], items: [], mess: [], censor: null, slowScene: false, adultLog: [], critters: [], visitor: null, fireTruck: 0, police: 0, rentUp: 0, seize: null, wedSnub: null, evForce: false, evNext: 0, rareNext: 0, evLast: {}, ret: null, digUntil: 0, invest: null, catFed: false, angryUntil: 0, debt: 0, debtSince: 0, billDay: 0, cut: {}, status: cfg.status, rel: cfg.status === 'mate' ? 15 : 45, rom: cfg.status === 'mate' ? 0 : 55 });
+  Object.assign(G, { score: null, week: null, log: [], will: true, T: 8 * 60, money: START_MONEY, sims: [], items: [], mess: [], censor: null, slowScene: false, adultLog: [], critters: [], visitor: null, fireTruck: 0, police: 0, rentUp: 0, seize: null, wedSnub: null, evForce: false, evNext: 0, rareNext: 0, evLast: {}, ret: null, digUntil: 0, invest: null, catFed: false, angryUntil: 0, debt: 0, debtSince: 0, billDay: 0, cut: {}, status: cfg.status, rel: cfg.status === 'mate' ? 15 : 45, rom: cfg.status === 'mate' ? 0 : 55 });
   G.sims = cfg.people.map((c, i) => makeSim(i, c));
   if (cfg.empty) { G.started = true; return; }                          // 빈집으로 시작
   G.money -= FURNISH_FEE;                                              // 자동 가구 배치 서비스
@@ -3031,7 +3039,7 @@ function weekTrack(dt) {
     if (s.asleep) w.t.sleep = (w.t.sleep || 0) + dt;
     if (s.at && s.at.f && s.at.f.kind === 'sofa') w.t.sofa = (w.t.sofa || 0) + dt;
     if (s.cur && s.cur.id === 'watch') w.t.watch = (w.t.watch || 0) + dt;
-    for (const k in s.needs) { if (k === 'fun') continue; const id = s.i + k;      /* 숨은 재미는 감점 안 함 */ if (s.needs[k] < 10 && !w.low[id]) { w.low[id] = 1; w.miss++; } else if (s.needs[k] > 30) w.low[id] = 0; }      // 욕구가 바닥나면 1번
+    for (const k in s.needs) { const id = s.i + k;      /* 숨은 재미도 바닥나면 감점 (사용자 요청) */ if (s.needs[k] < 10 && !w.low[id]) { w.low[id] = 1; w.miss++; } else if (s.needs[k] > 30) w.low[id] = 0; }      // 욕구가 바닥나면 1번
   }
 }
 function weekScore() {
@@ -3077,7 +3085,7 @@ function weekTick(dt) {
 const Save = (() => {
   const KEY = /[?&]test\b/.test(location.search) ? 'house-save-test' : window.SHARE ? 'minji-house-save' : 'house-save', V = 1;
   const SIM = ['x', 'y', 'dir', 'needs', 'dirt', 'health', 'moods', 'idle', 'warned', 'recent', 'snub', 'job', 'skill', 'jobBan', 'offers', 'grump'];
-  const WORLD = ['will', 'T', 'money', 'status', 'rel', 'rom', 'angryUntil', 'sofaSim', 'nextId', 'debt', 'debtSince', 'billDay', 'cut', 'evNext', 'rareNext', 'evAt', 'evPick', 'evLast', 'ret', 'digUntil', 'invest', 'catFed', 'rentUp', 'seize', 'wedSnub', 'fireTruck', 'score', 'week'];
+  const WORLD = ['will', 'T', 'money', 'status', 'rel', 'rom', 'angryUntil', 'sofaSim', 'nextId', 'debt', 'debtSince', 'billDay', 'cut', 'evNext', 'rareNext', 'evAt', 'evPick', 'evLast', 'ret', 'digUntil', 'invest', 'catFed', 'rentUp', 'seize', 'wedSnub', 'fireTruck', 'score', 'week', 'log'];
   const ITEM = ['id', 'kind', 'tier', 'x', 'y', 'k', 'food', 'spoilAt', 'spoiled', 'meals', 'mealAt', 'ch', 'clog', 'broken', 'fixAt', 'burnt', 'fire'];
   const some = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
   // 하던 일은 처음부터 다시 함. 대화와 상한 음식 먹기는 이어서 하지 않음
@@ -3156,6 +3164,7 @@ const Save = (() => {
       debt: num(d.debt || 0, 0, 1e10), debtSince: num(d.debtSince || 0, 0, 1e9), billDay: Math.floor(num(d.billDay || 0, 0, 1e6)), cut: { water: !!(d.cut && d.cut.water), gas: !!(d.cut && d.cut.gas), power: !!(d.cut && d.cut.power) }, mess, items, sims, critters,
       evNext: num(d.evNext || 0, 0, 1e9), rareNext: num(d.rareNext || 0, 0, 1e9), evAt: num(d.evAt || 0, 0, 1e9), evPick: typeof d.evPick === 'string' && EVENTS[d.evPick] ? d.evPick : null, evLast,
       score: d.score && typeof d.score === 'object' ? { p: typeof d.score.p === 'number' ? num(d.score.p, -1, 1e6) : null, warn: typeof d.score.warn === 'number' ? num(d.score.warn, -1, 1e6) : null, total: num(d.score.total || 0, -1e7, 1e7), title: num(d.score.title || 0, -4, 7), ...scoreExtra(d.score) } : null,
+      log: Array.isArray(d.log) ? d.log.slice(-200).filter(x => Array.isArray(x) && typeof x[0] === 'number' && isFinite(x[0]) && typeof x[1] === 'string').map(x => [x[0], x[1].slice(0, 400)]) : [],      /* 알림 기록 [실제 시각, 글] */
       week: weekClean(d.week), digUntil: num(d.digUntil || 0, 0, 1e9), catFed: !!d.catFed,
       rentUp: num(d.rentUp || 0, 0, 1e8), fireTruck: num(d.fireTruck || 0, 0, 1e9), seize: d.seize ? { at: num(d.seize.at, 0, 1e9), pick: !!d.seize.pick, done: !!d.seize.done } : null,
       wedSnub: d.wedSnub ? { at: num(d.wedSnub.at, 0, 1e9), i: d.wedSnub.i === 1 ? 1 : 0, b: typeof d.wedSnub.b === 'string' ? d.wedSnub.b.slice(0, 8) : '' } : null,
@@ -4416,6 +4425,7 @@ const NOTE_SOUND = { fired: 'sad', ev_cut_water: 'sad', ev_cut_gas: 'sad', ev_cu
 // textId에 여러 개를 주면 한 알림에 이어 붙임 (예: 엄마 통화 + 용돈)
 G.notify = (textId, v, big, tail) => {      /* tail = 사건 결과 한 줄과 할 일 (events.js tracked) */
   const ids = [].concat(textId); textId = ids[0]; weekCount(textId);      /* 한 주 점수용 횟수 */
+  try { (G.log || (G.log = [])).push([Date.now(), (tail && tail.title ? t('u_happen', tail.title) + ' · ' : '') + ids.map(k => t(k, v)).join(' ')]); if (G.log.length > 200) G.log.splice(0, G.log.length - 200); } catch (e) {}      /* 알림 기록 (☰ 메뉴) */
   if (big) { Sound.play(tail && tail.title ? 'event' : NOTE_SOUND[textId] || 'ding'); ui.modals.push([textId, v, null, tail && tail.title ? ['u_happen', tail.title] : null, tail && tail.tip]); showModal(); return; }
   noteQ.push([ids, v, tail]); if (!noteBusy) nextNote();
 };
@@ -4870,7 +4880,7 @@ requestAnimationFrame(frame);
   b.onclick = e => { e.stopPropagation(); set(m.hidden); };
   addEventListener('pointerdown', e => { if (!m.hidden && !$('corner').contains(e.target)) set(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
-  for (const id of ['btnReview', 'btnExit', 'btnAdmin', 'btnHelp', 'btnLast']) if ($(id)) $(id).addEventListener('click', () => set(false));      // 공유용에는 검토 버튼이 없음
+  for (const id of ['btnReview', 'btnExit', 'btnAdmin', 'btnHelp', 'btnLast', 'btnLog']) if ($(id)) $(id).addEventListener('click', () => set(false));      // 공유용에는 검토 버튼이 없음
 }
 
 // 구인 공고 창: 컴퓨터로 일자리를 찾으면 세 개 중 하나를 고름 (열려 있는 동안 시간 멈춤)
@@ -4902,6 +4912,16 @@ put('btnAdmin', 'u_admin');
 // ☰ 게임 방법: 항목을 골라 읽음. 열려 있는 동안 시간 멈춤 (사용자 요청)
 const HELP = ['ctrl', 'needs', 'job', 'bill', 'event', 'buy', 'score'];
 // ☰ 지난 점수: 마지막 채점 결과와 지금까지의 별명 (사용자 요청)
+// ☰ 알림 기록: 지금까지 뜬 알림, 실제 시간 기준 '몇 분 전' (사용자 요청)
+put('btnLog', 'u_log');
+const agoText = ms => { const m = Math.floor(ms / 60000); return m < 1 ? t('u_ago_now') : m < 60 ? t('u_ago_min', { n: m }) : m < 1440 ? t('u_ago_hour', { n: Math.floor(m / 60) }) : t('u_ago_day', { n: Math.floor(m / 1440) }); };
+$('btnLog').onclick = () => {
+  const box = $('help'), before = G.speed || ui.last || 1, card = box.querySelector('.card'), log = G.log || [];
+  setSpeed(0); put('helpHead', 'u_log'); $('helpTabs').replaceChildren(); card.classList.add('week'); $('helpBody').classList.add('logbody');
+  const now = Date.now();
+  $('helpBody').replaceChildren(...(log.length ? log.slice().reverse().map(([at, txt]) => { const r = el('div', 'logrow'); const w = el('span', 'logago'); w.textContent = agoText(now - at); const p = el('span', 'logtxt'); p.textContent = txt; r.append(w, p); return r; }) : [el('p', '', 'u_log_none')]));
+  $('helpBtns').replaceChildren(button('big', 'u_close', () => { box.hidden = true; card.classList.remove('week'); $('helpBody').classList.remove('logbody'); setSpeed(before); })); box.hidden = false; $('helpBody').scrollTop = 0;
+};
 put('btnLast', 'u_last');
 $('btnLast').onclick = () => {
   const box = $('help'), before = G.speed || ui.last || 1, card = box.querySelector('.card'), hist = (G.score && G.score.hist) || [];
