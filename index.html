@@ -298,6 +298,11 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
   #btnSkip { grid-area:skip; margin:0; padding:5px 10px; font-size:12.5px; }
   #corner, #btnBuy, #panel ~ #btnBuy { top:96px !important; } #pauseTag { top:92px; } #toasts { top:142px; }
 }
+/* 모바일 (사용자 요청): 사건 창 위에 걸친 사람 그림이 제목을 가리지 않게. 그림을 조금 줄이고 제목을 그만큼 아래로 */
+@media (max-width:640px) {
+  .scene .card { margin-top:96px; padding-top:64px; }
+  .scene #hello { left:-6px; top:-108px; width:160px; height:160px; }
+}
 
 </style>
 </head>
