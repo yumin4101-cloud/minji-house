@@ -284,6 +284,9 @@ html { touch-action:pan-x pan-y; } #mini { display:none; }
 #turn[hidden] { display:none; }
 #panel span.bond::before { content:" · "; } #panel span.bond { color:var(--ink); opacity:.75; }      /* "그냥 동거인 · 지인" (붙어 보이던 것 고침) */
 #tabs button.dead small, button.dead small { display:block; font-size:11px; opacity:.8; } button.dead canvas { filter:grayscale(1); opacity:.7; }
+/* 글자 선택·드래그·커서 막기 (사용자 요청). 이름 칸 같은 입력칸만 예외 */
+html, body, body * { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; caret-color: transparent; }
+input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-select: text; caret-color: auto; }
 
 </style>
 </head>
@@ -6745,6 +6748,9 @@ $('btnAdmin').onclick = () => {
   }
 };
 
+// 드래그·복사·붙여넣기 막기 (사용자 요청). 입력칸 안에서는 그대로 됨
+{ const typing = e => e.target.closest && e.target.closest('input, textarea, [contenteditable="true"]');
+  for (const k of ['dragstart', 'selectstart', 'copy', 'cut', 'paste', 'contextmenu']) addEventListener(k, e => { if (!typing(e)) e.preventDefault(); }, true); }
 
 </script>
 </body>
