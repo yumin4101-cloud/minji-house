@@ -2199,9 +2199,16 @@ const messScore = () => G.mess.reduce((a, m) => a + (m.kind === 'puddle' ? 2 : 1
 // 말풍선: textId가 있으면 검토 상태를 화면에 표시, 아니면 그림
 // G.clock = 화면 시계(ms). 일시정지하면 같이 멈춤. 멈춘 동안 생긴 말풍선은 바로 다 보이게 함
 const bubbleAt = () => G.clock - (G.frozen ? 200 : 0);
-// 말풍선 시간 (사용자 요청: 너무 빨리 지나감): 글자 수에 따라 5~10초. 말하는 중엔 아이콘 생각 풍선이 덮지 않음
-function say(s, textId, v) { const text = t(textId, v); s.bubble = { text, id: textId, at: bubbleAt(), ms: Math.min(10000, Math.max(5000, 2000 + text.length * 120)) }; }
-function think(s, icon, ms = 1500) { const b = s.bubble; if (b && b.text && G.clock - b.at < b.ms) return; s.bubble = { icon, at: bubbleAt(), ms }; }
+// 말풍선 속도 (사용자 요청: 빨리 지나가고 속사포처럼 쏟아짐)
+// 대사: 글자 수에 따라 5~10초, 끝나고 2.5초 쉼. 생각 풍선(아이콘): 최소 2.5초, 끝나고 1.5초 쉼. 쉬는 동안 새 풍선은 그냥 넘어감
+function say(s, textId, v) {
+  if (G.clock < (s.talkFree || 0)) return; const text = t(textId, v), ms = Math.min(10000, Math.max(5000, 2000 + text.length * 120));
+  s.bubble = { text, id: textId, at: bubbleAt(), ms }; s.talkFree = G.clock + ms + 2500; s.thinkFree = G.clock + ms + 1500;
+}
+function think(s, icon, ms = 1500) {
+  if (G.clock < (s.thinkFree || 0)) return; ms = Math.max(ms, 2500);
+  s.bubble = { icon, at: bubbleAt(), ms }; s.thinkFree = G.clock + ms + 1500;
+}
 
 function dropMess(s, kind) {
   const [sx, sy] = tileOf(s), free = [];
