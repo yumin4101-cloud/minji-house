@@ -362,7 +362,7 @@ const TEXT = {
     '{a}의 장난 전화는 실패했습니다. 엄마가 받았습니다. 벌금 10,000원에 잔소리 한 시간은 덤입니다.',
     '{a}의 장난 전화는 실패했습니다. 웃음을 못 참았거든요. 10,000원을 합의금으로 지불했습니다. 웃음값치고는 비싸네요.']],
   // ───────── 직장·고지서 (돈 단계) ─────────
-  ev_reject: ['378', OK, ['{a}은(는) {b}에 떨어졌습니다. 자기소개서에 "게으르지만 성실합니다"라고 쓴 게 문제였을까요?', '{a}은(는) {b}에 떨어졌습니다. 면접관이 {a}의 눈빛에서 퇴사 의지를 읽었다네요.', '{a}은(는) {b}에 떨어졌습니다. 자기계발을 좀 더 열심히 해보는 건 어때요?']],
+  ev_reject: ['378', OK, ['{a}은(는) {b}에 지원했습니다만, 취직에 실패했습니다! 자기소개서에 "게으르지만 성실합니다"라고 쓴 게 문제였을까요?', '{a}은(는) {b}에 지원했습니다만, 취직에 실패했습니다! 면접관이 {a}의 눈빛에서 퇴사 의지를 읽었다네요.', '{a}은(는) {b}에 지원했습니다만, 취직에 실패했습니다! 자기계발을 좀 더 열심히 해보는 건 어때요?']],
   late2:  ['329', OK, ['{a}은(는) 또 지각했습니다. 지각 경고 2회. 다음은 없습니다. 진짜로요.']],
   absent: ['330', OK, ['{a}은(는) 오늘 출근하지 않았습니다. 무단결근 경고 1회. 회사는 꼭 이럴 때에만 {a}을(를) 기억한다니까요.']],
   absent2: ['331', OK, ['{a}은(는) 또 결근했습니다. 경고 2회. 회사 단톡방에서 {a} 얘기가 한창이래요.']],
@@ -3189,7 +3189,7 @@ function ambient(on) {
   if (G.speed === 1 && ui.sel && ui.sel.pose === 'walk') Sound.play('step');
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) ambient(false); });
-{ const b = $('btnBuy'); b.innerHTML = '<svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M7 15v-3a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v3" fill="#fff8e8"/><path d="M4 15a2.5 2.5 0 0 1 5 0v3h14v-3a2.5 2.5 0 0 1 5 0v7H4z" fill="#fff8e8"/><path d="M7 22v3M25 22v3"/></svg>'; b.setAttribute('aria-label', t('u_buy')); b.title = t('u_buy'); b.classList.add('icon'); }      // 가구 가게: 소파 아이콘 put('btnReview', 'u_review'); put('modalOk', 'u_ok');
+{ const b = $('btnBuy'); b.innerHTML = '<svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M7 15v-3a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v3" fill="#fff8e8"/><path d="M4 15a2.5 2.5 0 0 1 5 0v3h14v-3a2.5 2.5 0 0 1 5 0v7H4z" fill="#fff8e8"/><path d="M7 22v3M25 22v3"/></svg>'; b.setAttribute('aria-label', t('u_buy')); b.title = t('u_buy'); b.classList.add('icon'); }      /* 가구 가게: 소파 아이콘 */ put('btnReview', 'u_review'); put('modalOk', 'u_ok');
 $('btnBuy').onclick = () => toggleBuy(true); $('btnReview').onclick = () => review(false);
 if (window.SHARE) { ui.mark = false; $('btnReview').remove(); }              // 공유용 버전에서는 검토 기능을 숨김
 document.body.classList.toggle('mark', ui.mark); document.title = t('title');
