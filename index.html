@@ -276,6 +276,7 @@ html { touch-action:pan-x pan-y; } #mini { display:none; }
 #help.week h3, #help .week h3 { font-size:15px; font-weight:800; margin:16px 0 4px; }
 #help .week .sctitle, #help .week .scnick, #help .week > p { text-align:center; }
 #help .week #helpBody > p { text-align:center; }
+.week .scrow.pick { cursor:pointer; } .week .scrow.pick:hover { background:#FBEBC8; border-radius:8px; }
 
 </style>
 </head>
@@ -3042,8 +3043,8 @@ function weekScore() {
   sc.title = sc.total >= 0 ? TITLE_AT.reduce((a, at, i) => sc.total >= at ? i : a, 0) : -TITLE_BAD.reduce((a, at, i) => i && sc.total <= at ? i + 1 : a, 1);      /* -1 ~ -4 */
   const nicks = NICK.filter(([, f]) => f(w)).map(n => n[0]), nick = nicks.length ? pick(nicks) : 'plain';
   // ☰ 지난 점수에서 다시 보기
-  sc.last = { at: G.T, week, ms, os, total: sc.total, title: sc.title, nick, main: main.map(m => [m[0], { ...m[1] }, m[2]]), odd: odd.map(o => ({ id: o.id, c: o.c, p: o.p })), place: rank.findIndex(q => q.me) + 1, of: rank.length };
-  sc.hist = [...(sc.hist || []), { at: G.T, nick, week }].slice(-8);
+  sc.last = { at: G.T, week, ms, os, total: sc.total, title: sc.title, nick, main: main.map(m => [m[0], { ...m[1] }, m[2]]), odd: odd.map(o => ({ id: o.id, c: o.c, p: o.p })), place: rank.findIndex(q => q.me) + 1, of: rank.length, mid: weekday() === 3 };
+  sc.hist = [...(sc.hist || []), sc.last];      // 채점 기록 전부 (자세한 내용까지, 사용자 요청)
   return { main, ms, odd, os, week, rank, total: sc.total, title: sc.title, up: sc.title !== before, bad: sc.title < before, nick };
 }
 // 채점은 일주일에 두 번: 목요일 새벽 2시, 월요일 새벽 2시 (사용자 요청). 몇 번째 채점 구간인지
@@ -3055,7 +3056,7 @@ function weekTick(dt) {
   weekTrack(dt);
   const p = scoreId(), next = scoreId(G.T + 360);
   if (next > p && G.score.warn !== next) { G.score.warn = next; G.notify('sc_soon'); }      // 6시간 전 알림
-  if (p > G.score.p) { const r = weekScore(); r.mid = weekday() === 3; G.score.last.mid = r.mid; G.score.p = p; G.week = newWeek(); if (G.weekShow) G.weekShow(r); }
+  if (p > G.score.p) { const r = weekScore(); r.mid = weekday() === 3; G.score.p = p; G.week = newWeek(); if (G.weekShow) G.weekShow(r); }
 }
 
 </script>
@@ -3175,11 +3176,11 @@ function scoreExtra(d) {
   const r = {}, n = v => typeof v === 'number' && isFinite(v) ? v : 0, id = v => typeof v === 'string' ? v.replace(/[^a-z0-9_@]/gi, '').slice(0, 30) : '';
   const acc = weekClean(d.acc); if (acc) r.acc = { n: acc.n, a: acc.a, t: acc.t };
   if (Array.isArray(d.prevOdd)) r.prevOdd = d.prevOdd.slice(0, 5).map(id);
-  const L = d.last;
-  if (L && typeof L === 'object') r.last = { at: n(L.at), week: n(L.week), ms: n(L.ms), os: n(L.os), total: n(L.total), title: Math.max(-4, Math.min(7, Math.round(n(L.title)))), nick: id(L.nick) || 'plain', mid: !!L.mid,
+  const res = L => L && typeof L === 'object' ? { at: n(L.at), week: n(L.week), ms: n(L.ms), os: n(L.os), total: n(L.total), title: Math.max(-4, Math.min(7, Math.round(n(L.title)))), nick: id(L.nick) || 'plain', mid: !!L.mid,
     main: Array.isArray(L.main) ? L.main.slice(0, 6).map(m => [id(m && m[0]), { n: n(m && m[1] && m[1].n), b: typeof (m && m[1] && m[1].b) === 'string' ? m[1].b.slice(0, 20) : '' }, n(m && m[2])]) : [],
-    odd: Array.isArray(L.odd) ? L.odd.slice(0, 5).map(o => ({ id: id(o && o.id), c: n(o && o.c), p: n(o && o.p) })) : [], place: n(L.place), of: n(L.of) };
-  if (Array.isArray(d.hist)) r.hist = d.hist.slice(-8).map(h => ({ at: n(h && h.at), nick: id(h && h.nick) || 'plain', week: n(h && h.week) }));
+    odd: Array.isArray(L.odd) ? L.odd.slice(0, 5).map(o => ({ id: id(o && o.id), c: n(o && o.c), p: n(o && o.p) })) : [], place: n(L.place), of: n(L.of) } : null;
+  if (d.last) r.last = res(d.last);
+  if (Array.isArray(d.hist)) r.hist = d.hist.slice(-1000).map(res).filter(Boolean);      // 채점 기록 전부 (예전 저장의 기록은 별명·점수만 있음)
   return r;
 }
 
@@ -4891,19 +4892,24 @@ const HELP = ['ctrl', 'needs', 'job', 'bill', 'event', 'buy', 'score'];
 // ☰ 지난 점수: 마지막 채점 결과와 지금까지의 별명 (사용자 요청)
 put('btnLast', 'u_last');
 $('btnLast').onclick = () => {
-  const box = $('help'), before = G.speed || ui.last || 1, L = G.score && G.score.last, card = box.querySelector('.card');
+  const box = $('help'), before = G.speed || ui.last || 1, card = box.querySelector('.card'), hist = (G.score && G.score.hist) || [];
   const close = () => { box.hidden = true; card.classList.remove('week'); setSpeed(before); };
   setSpeed(0); put('helpHead', 'u_last'); $('helpTabs').replaceChildren(); card.classList.add('week');
   const when = T => (Math.floor(T / 1440) + 1) + t('u_day') + ' ' + t('u_wd' + weekday(T));
-  if (!L) $('helpBody').replaceChildren(el('p', '', 'u_last_none'));
-  else $('helpBody').replaceChildren(
-    el('p', 'scnote', 'u_last_when', { b: when(L.at) }),
-    el('div', 'sctitle' + (L.title < 0 ? ' bad' : ''), 'sc_title_q', { b: t(titleKey(L.title)) }),
-    el('p', '', 'u_last_sum', { n: pts(L.week), b: L.total.toLocaleString(), c: t('sc_rank_me', { n: L.place }) + ' / ' + L.of }),
-    scNick(L.nick),
-    el('h3', '', 'sc_main_head'), ...L.main.map(([k, v, p]) => scRow('', k, v, p)),
-    el('h3', '', 'sc_odd_head'), ...L.odd.map(o => { const l = el('span'); l.append(el('em', '', 'sn_' + o.id), el('span', '', 'sl_' + o.id, { n: o.c })); return scRow('odd', l, null, o.p); }),
-    ...((G.score.hist || []).length > 1 ? [el('h3', '', 'u_last_hist'), ...G.score.hist.slice().reverse().map(h => scRow('', el('span', '', 'u_last_histrow', { b: when(h.at), r: t('nk_' + h.nick) }), null, h.week))] : []));
+  const oddRow = o => { const l = el('span'); l.append(el('em', '', 'sn_' + o.id), el('span', '', 'sl_' + o.id, { n: o.c })); return scRow('odd', l, null, o.p); };
+  // 채점 하나를 자세히 + 아래에 지금까지의 기록 전부. 기록 줄을 누르면 그 회차를 자세히 (사용자 요청)
+  const show = L => {
+    const detail = !L ? [el('p', '', 'u_last_none')] : [
+      el('p', 'scnote', 'u_last_when', { b: when(L.at) }),
+      ...(L.title != null ? [el('div', 'sctitle' + (L.title < 0 ? ' bad' : ''), 'sc_title_q', { b: t(titleKey(L.title)) })] : []),
+      ...(L.total != null ? [el('p', '', 'u_last_sum', { n: pts(L.week), b: L.total.toLocaleString(), c: t('sc_rank_me', { n: L.place }) + ' / ' + L.of })] : []),
+      scNick(L.nick),
+      ...((L.main || []).length ? [el('h3', '', 'sc_main_head'), ...L.main.map(([k, v, p]) => scRow('', k, v, p))] : []),
+      ...((L.odd || []).length ? [el('h3', '', 'sc_odd_head'), ...L.odd.map(oddRow)] : [])];
+    const list = hist.length > 1 ? [el('h3', '', 'u_last_hist'), ...hist.slice().reverse().map(h => { const r = scRow('pick' + (h === L ? ' me' : ''), el('span', '', 'u_last_histrow', { b: when(h.at), r: t('nk_' + h.nick) }), null, h.week); r.onclick = () => { show(h); $('helpBody').scrollTop = 0; box.scrollTop = 0; }; return r; })] : [];
+    $('helpBody').replaceChildren(...detail, ...list);
+  };
+  show(hist[hist.length - 1] || G.score && G.score.last);
   $('helpBtns').replaceChildren(button('big', 'u_close', close)); box.hidden = false;
 };
 put('btnHelp', 'u_help');
