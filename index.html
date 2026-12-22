@@ -1734,7 +1734,7 @@ const ACT = {
       const m = CHANNEL_MOOD[f.ch];
       if (m) { ['news', 'drama', 'comedy'].forEach(q => q !== m && dropMood(s, q)); addMood(s, m, MOOD[m][1] * tier(f).fun, Math.round(MOOD[m][0] * (mul - 1))); }
       funUp(s, 12 * mul * tier(f).fun);      /* TV는 30분마다 재미 */
-      if (f.ch === 3 && G.money >= SHOP_PRICE && Math.random() < (moodOf(s) < 45 ? .85 : .5)) { pay(SHOP_PRICE, s); dropMess(s, 'box'); G.ret = { n: SHOP_PRICE, until: G.T + 1440 }; G.notify('ev_shop', { a: s.name }); }      /* 홈쇼핑을 보면 30분마다 충동구매 (사용자 요청) */
+      if (f.ch === 3 && G.money >= SHOP_PRICE && Math.random() < (moodOf(s) < 45 ? .85 : .5)) { pay(SHOP_PRICE, s); dropMess(s, 'box'); G.ret = { n: SHOP_PRICE, until: G.T + 1440 }; G.notify('ev_shop', { a: s.name }, false, { tip: 'h_shop' }); }      /* 반품 안내 상자 같이 (사용자 요청). 홈쇼핑을 보면 30분마다 충동구매 (사용자 요청) */
     };
     const seat = near && (yield* walk(s, useTiles(near)));
     if (!seat && !(yield* goTo(s, f))) return;
@@ -2181,7 +2181,7 @@ function menuFor(s, target) {
   }
   if (f.kind === 'stove') { if (f.meals) add('a_eatMeal', { id: 'eatMeal', f }); if (cookable(s)) add('a_cook', { id: 'cook', f }); }
   if (f.kind === 'table') { const fr = byKind('fridge').find(q => q.food && !q.spoiled); if (fr) add('a_eat', { id: 'eat', f: fr }); }
-  if (f.kind === 'shower') { const hot = !cut('water') && !f.broken; if (hot) add('a_shower', { id: 'shower', f }); else add('a_cold', { id: 'cold', f }); /* 찬물로 씻기는 온수가 안 나올 때만 */ if (moodOf(s) < 45 && hot) add('a_cry', { id: 'cry', f }); if (f.broken && !f.fixAt) add('a_repair', { id: 'repair', f }); }
+  if (f.kind === 'shower') { const hot = !cut('water') && !cut('gas') && !f.broken; if (hot) add('a_shower', { id: 'shower', f }); else add('a_cold', { id: 'cold', f }); /* 찬물로 씻기는 온수가 안 나올 때만 */ if (moodOf(s) < 45 && hot) add('a_cry', { id: 'cry', f }); if (f.broken && !f.fixAt) add('a_repair', { id: 'repair', f }); }
   if (f.kind === 'toilet') { if (!f.clog) { add('a_toilet', { id: 'toilet', f }); add('a_toiletphone', { id: 'toiletphone', f }); } else { add('a_plunge', { id: 'plunge', f }); if (!f.fixAt) add('a_repair', { id: 'repair', f }); } }
   if (f.kind === 'bed') { add('a_sleep', { id: 'sleep', f }); add('a_kick', { id: 'kick', f }); }
   if (f.kind === 'sofa') { add('a_sit', { id: 'sit', f }); add('a_nap', { id: 'nap', f }); if (G.digUntil > G.T) add('a_dig', { id: 'dig', f }); }
@@ -2251,7 +2251,7 @@ function autonomy(s) {
   }
   const o = other(s);
   if (!strike) {
-    if (s.dirt > 55) for (const f of near('shower')) add(s.dirt / 3.2 + f.tier * 4, { id: cut('water') || f.broken ? 'cold' : 'shower', f });
+    if (s.dirt > 55) for (const f of near('shower')) add(s.dirt / 3.2 + f.tier * 4, { id: cut('water') || cut('gas') || f.broken ? 'cold' : 'shower', f });
     if (G.mess.length) add(s.pers === 'neat' ? 26 : s.pers === 'lazy' ? (messScore() > 8 ? 6 : 0) : messScore() * 1.3, { id: 'clean', all: s.pers === 'neat', m: G.mess[0] });
     if (!o.asleep && !o.away && !s.hold && G.T > G.angryUntil - 9 * 60) {          // 싸운 뒤 다섯 시간은 서로 피함
       add(11, { id: 'social', kind: 'chat' }); if (s.pers === 'sunny') add(11, { id: 'social', kind: 'joke' });
@@ -2430,10 +2430,9 @@ const EVENTS = {
     run() { const f = orAny(byKind('toilet').filter(f => !f.clog), byKind('toilet')); if (!f) return; f.clog = true; G.notify('ev_toilet'); } },
   spoil: { w: OFTEN, when: () => byKind('fridge').some(f => f.food > 0 && !f.spoiled), run() { const f = orAny(byKind('fridge').filter(f => f.food > 0 && !f.spoiled), byKind('fridge')); if (!f) return; f.food = Math.max(f.food, 1); f.spoilAt = G.T; f.spoiled = true; G.notify('ev_spoil'); } },      // 알림은 냉장고가 냄
   roach: { w: NORMAL, when: () => critters('roach').length < 4, mul: () => messScore() >= 5 ? 2 : 1, run() { spawn('roach'); G.notify('ev_roach'); } },
-  cold: { w: NORMAL, when: () => hotNow().length > 0, mul: () => 3 * (hotNow().some(f => f.tier === 0) ? 1.5 : 1),      // 누가 따뜻한 물로 씻는 중일 때만 (사용자 요청)
-    run() { const f = orAny(hotNow(), byKind('shower')); if (!f) return; f.broken = true; f.water = 'cold'; const s = G.sims.find(q => q.at && q.at.f === f); if (s) { addMood(s, 'cold'); think(s, '🥶', 2000); } G.notify('ev_cold'); } },
+  /* cold(온수 고장) 사건은 뺌: 찬물은 고지서를 안 내서 끊겼을 때만 (사용자 요청) */
   shop: { w: OFTEN, when: () => watching().length > 0 && G.money >= SHOP_PRICE, mul: () => watching().some(s => moodOf(s) < 45) ? 2 : 1,
-    run() { const s = anyOf(watching()) || who(); pay(SHOP_PRICE, s); dropMess(s, 'box'); G.ret = { n: SHOP_PRICE, until: G.T + 1440 }; G.notify('ev_shop', { a: s.name }); } },
+    run() { const s = anyOf(watching()) || who(); pay(SHOP_PRICE, s); dropMess(s, 'box'); G.ret = { n: SHOP_PRICE, until: G.T + 1440 }; G.notify('ev_shop', { a: s.name }, false, { tip: 'h_shop' }); } },
   coin: { w: OFTEN, when: () => byKind('sofa').length > 0 && awake().length > 0, mul: () => G.sims.some(s => s.at && s.at.f.kind === 'sofa') ? 2 : 1,
     run() { const s = G.sims.find(s => s.at && s.at.f.kind === 'sofa') || who(); G.money += 500; G.float(s, '+500원'); G.digUntil = G.T + 360; G.notify('ev_coin', { a: s.name }); } },
   noise: { w: NORMAL, when: () => (hourOf() >= 20 || hourOf() < 1) && awake().length > 0, mul: () => watching().length || G.T < G.angryUntil ? 2 : 1,
@@ -4437,7 +4436,7 @@ function nextNote() {
   Sound.play(tail && tail.title ? 'event' : NOTE_SOUND[ids[0]] || 'ding');      /* 사건 알림은 다른 소리 */
   const e = el('button', 'toast'); if (tail && tail.title) e.append(el('b', 'thead', 'u_happen', tail.title));      /* 사건 알림 맨 위: '(사건) 발생' */
   ids.forEach((id, i) => e.append(...(i ? [' '] : []), el('span', '', id, v))); e.onclick = () => e.remove();
-  if (tail && (tail.res.length || !tail.tip)) {      /* 결과: 친밀도 -5 · 민지: 잃어버린 푸딩 / 할 일 */
+  if (tail && tail.res && (tail.res.length || !tail.tip)) {      /* res 없이 tip만 오는 알림도 있음 (홈쇼핑 반품 안내) */      /* 결과: 친밀도 -5 · 민지: 잃어버린 푸딩 / 할 일 */
     const r = el('div', 'tipbox resbox'); r.append(el('b', '', 'u_res'));      /* 결과 상자: 한 줄에 하나씩 */
     if (tail.res.length) tail.res.forEach(([id, x]) => r.append(el('span', 'line', id, x))); else r.append(el('span', 'line', 'u_res_none'));
     e.append(r);
