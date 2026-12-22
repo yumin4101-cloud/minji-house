@@ -2294,7 +2294,7 @@ const ACT = {
   // 조명 켜기/끄기. 밤에 무드등을 켜면 분위기가 좋아짐
   lamp: function* (s, a) {
     if (!(yield* goTo(s, a.f))) return;
-    yield* spend(s, 1); a.f.on = !a.f.on; G.sound('lamp');
+    yield* spend(s, 1); a.f.on = !a.f.on;      /* 조명은 소리 없음 (사용자 요청: 치익 소리 싫음) */
     const h = hourOf(); if (a.f.on && a.f.tier === 1 && (h >= 18 || h < 6)) { home().forEach(q => addMood(q, 'cozy')); weekCount('done_cozy'); }
   },
   // 세면대
@@ -5404,7 +5404,6 @@ const Sound = (() => {
     n.connect(b).connect(g).connect(out); n.start(s, Math.random()); n.stop(s + len + .02);
   }
   const FX = {
-    lamp: () => { noise(.025, { f: 3200, q: 4, vol: .035 }); },      // 조명 스위치: 아주 작은 딸깍 (사용자 요청: 시끄러움)
     click: () => tone(620, .06, { to: 820, type: 'triangle', vol: .13 }),
     ding: () => { tone(784, .3, { vol: .15 }); tone(1047, .4, { at: .1, vol: .13 }); },
     place: () => { tone(170, .15, { to: 80, vol: .45 }); noise(.07, { f: 700, vol: .2 }); },
