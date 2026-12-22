@@ -233,6 +233,7 @@ html { touch-action:pan-x pan-y; } #mini { display:none; }
 @media (max-width:640px), (max-height:500px) { #pauseTag { top:56px; font-size:12.5px; padding:2px 10px; } }
 #admin .card { max-height:90vh; overflow:auto; }
 #btnSound.icon { gap:6px; }
+.namebox { display:flex; gap:6px; align-items:center; } .namebox input { flex:1; } .namedice { width:38px; height:36px; padding:0; border:2px solid var(--ink); background:#FBEBC8; border-radius:10px; font-size:18px; flex-shrink:0; }
 
 </style>
 </head>
@@ -1241,6 +1242,7 @@ function* adultTalk(s, a) {
     faceTo(s, spot.x, spot.y); if (!o.at) faceTo(o, s.x, s.y);
     if (moodOf(o) < 35) { say(o, 's_adultno'); romChange(-3); addMood(s, 'awkward'); return; }      // 한쪽 기분이 나쁘면 거절
     G.adultLog = [...(G.adultLog || []).filter(t => G.T - t < 60), G.T];
+    G.slowScene = true;                                             // 빨리감기여도 이 장면은 천천히 (ui.js frame)
     yield* act(s, o, 'kiss', 8, true);
     const r = Math.random(), cx = f && where !== 'toilet' ? f.x + size(f)[0] / 2 : (s.x + spot.x) / 2, cy = f && where !== 'toilet' ? f.y + size(f)[1] / 2 : (s.y + spot.y) / 2;
     G.censor = { kind: r < .3 ? 'plant' : r < .5 ? 'doc' : 'mosaic', x: cx, y: cy, z: where === 'bed' ? .5 : .6, t0: performance.now(), toss: [], cols: [s, o].flatMap(q => [q.look.skin, q.look.shirt, q.look.bottom, q.look.hair]) };
@@ -1255,7 +1257,7 @@ function* adultTalk(s, a) {
     romChange(10); good(s, o, 6, 'adult'); for (const q of [s, o]) q.dirt = clamp(q.dirt + 20);
     G.float(o, '♥');
     G.notify(where === 'toilet' ? 'ev_adult_toilet' : 'ev_adult', { a: s.name, b: o.name });
-  } finally { G.censor = null; o.hold = false; s.pose = 'stand'; }
+  } finally { G.censor = null; G.slowScene = false; o.hold = false; s.pose = 'stand'; }
 }
 // ───────── 직장 ─────────
 // 평일(월~금)에만 일함. 1일째가 월요일. start = 출근 시각, hours = 일하는 시간
@@ -1446,13 +1448,13 @@ function menuFor(s, target) {
   if (target.mess) { add('a_clean', { id: 'clean', m: target.mess }); if (G.mess.length > 1) add('a_cleanAll', { id: 'clean', all: true }); }
   if (target.tile) add('a_goto', { id: 'goto', x: target.tile[0], y: target.tile[1] });
   if (target.mail && G.debt) add('a_bills', { id: 'bills' });
-  if (target.sim && target.sim !== s && adultOk() && !target.sim.away) {      // 어른의 대화...: 상대가 서 있으면 바닥, 변기에 앉아 있으면 변기(숨은 이벤트)
+  if (target.sim && target.sim !== s)
+    for (const k in SOCIAL) if (!SOCIAL[k].show || SOCIAL[k].show(s, target.sim)) out.push({ label: 'a_' + k, act: { id: 'social', kind: k }, love: SOCIAL[k].love });
+  if (target.sim && target.sim !== s && adultOk() && !target.sim.away) {      // 어른의 대화...(메뉴 맨 아래): 상대가 서 있으면 바닥, 변기에 앉아 있으면 변기(숨은 이벤트)
     const o = target.sim;
     if (o.at && o.at.f.kind === 'toilet') out.push({ label: 'a_adult', act: { id: 'adult', where: 'toilet', f: o.at.f }, love: 1 });
     else if (!o.at) out.push({ label: 'a_adult', act: { id: 'adult', where: 'floor' }, love: 1 });
   }
-  if (target.sim && target.sim !== s)
-    for (const k in SOCIAL) if (!SOCIAL[k].show || SOCIAL[k].show(s, target.sim)) out.push({ label: 'a_' + k, act: { id: 'social', kind: k }, love: SOCIAL[k].love });
   const f = target.item;
   if (!f) return out;
   if (f.kind === 'fridge') {
@@ -1610,7 +1612,7 @@ function stepWorld(dt) {
 function advance(min) { while (min > 0) { const d = Math.min(.25, min); stepWorld(d); min -= d; } }
 
 function newGame(cfg) {
-  Object.assign(G, { will: true, T: 8 * 60, money: START_MONEY, sims: [], items: [], mess: [], censor: null, adultLog: [], angryUntil: 0, debt: 0, debtSince: 0, billDay: 0, cut: {}, status: cfg.status, rel: cfg.status === 'mate' ? 15 : 45, rom: cfg.status === 'mate' ? 0 : 55 });
+  Object.assign(G, { will: true, T: 8 * 60, money: START_MONEY, sims: [], items: [], mess: [], censor: null, slowScene: false, adultLog: [], angryUntil: 0, debt: 0, debtSince: 0, billDay: 0, cut: {}, status: cfg.status, rel: cfg.status === 'mate' ? 15 : 45, rom: cfg.status === 'mate' ? 0 : 55 });
   G.sims = cfg.people.map((c, i) => makeSim(i, c));
   if (cfg.empty) { G.started = true; return; }                          // 빈집으로 시작
   G.money -= FURNISH_FEE;                                              // 자동 가구 배치 서비스
@@ -1655,7 +1657,7 @@ const Save = (() => {
   function write() { try { localStorage.setItem(KEY, JSON.stringify(pack())); return true; } catch (e) { return false; } }
   function read() { try { const d = JSON.parse(localStorage.getItem(KEY)); return d && d.v === V && d.sims.length === 2 && d.items ? d : null; } catch (e) { return null; } }
   function load(d) {
-    Object.assign(G, some(d, WORLD), { mess: d.mess, items: [], sims: [], censor: null, adultLog: [] });      // 어른의 대화 검열 화면은 이어지지 않음
+    Object.assign(G, some(d, WORLD), { mess: d.mess, items: [], sims: [], censor: null, slowScene: false, adultLog: [] });      // 어른의 대화 검열 화면은 이어지지 않음
     const top = d.nextId;
     for (const q of d.items) if (KINDS[q.kind] && KINDS[q.kind].tiers[q.tier]) Object.assign(addItem(q.kind, q.tier, q.x, q.y, q.k), q);
     G.nextId = top;
@@ -2883,8 +2885,19 @@ $('modalOk').onclick = () => { $('modal').hidden = true; showModal(); };
 const PERS = ['neat', 'lazy', 'hot', 'sunny'];
 // [항목, 제목 문구, 고를 것들, 이름 문구 앞글자(없으면 색)]
 const OPTIONS = [['sex', 'u_sex', () => ['m', 'f'], 'x_'], ['style', 'u_hair', o => HAIRS[o.sex], 'h_'], ['hair', 'u_hairc', () => HAIRC], ['hat', 'u_hat', () => HATS, 't_'], ['hatc', 'u_hatc', o => o.hat === 'none' ? null : HATC], ['eyes', 'u_eyes', () => EYES, 'e_'], ['mouth', 'u_mouth', () => MOUTHS, 'o_'], ['skin', 'u_skin', () => SKIN], ['shirt', 'u_shirt', () => SHIRT], ['wear', 'u_wear', () => WEARS, 'w_'], ['bottom', 'u_bottom', () => BOTTOM]];
-const isMinji = p => p.name.trim() === '민지';                       // 민지는 '아무나'를 눌러도 검은 머리. 직접 고르는 건 자유
-const cfg = { status: 'mate', people: [{ name: '민지', pers: 'lazy', look: { ...MINJI } }, { name: '민수', pers: 'neat', look: { ...DUDE } }] };
+// 랜덤 이름 (사용자가 정한 목록). 기본 두 사람도 이름·성별·외모·성격 모두 랜덤
+const NAMES = { m: ['유민', '온유', '민후', '성웅', '재원', '규원', '지우', '도윤', '승준', '경찬', '예성', '은석', '유찬', '준식', '민우', '민수', '규한', '형관', '승규'],
+  f: ['진설', '한별', '주하', '한빈', '은서', '윤서', '가은', '민지', '유정', '혜민', '수연', '재현', '정현', '은유', '윤하', '지은', '령은'] };
+const SHOES = ['#8a5a3c', '#e2705a', '#3a2a2c', '#5d7fc0'];
+function randLook(sex) {
+  const o = { ...DUDE, sex: sex || pick(['m', 'f']) };
+  for (const [k, , of] of OPTIONS) { if (k === 'sex') continue; const l = of(o); if (l) o[k] = pick(l); }
+  if (Math.random() < .5) o.hat = 'none'; o.shoe = pick(SHOES); return o;
+}
+const randName = (sex, not) => pick(NAMES[sex].filter(n => n !== not));
+function randPeople() { const a = randLook(), b = randLook(), na = randName(a.sex), nb = randName(b.sex, na); return [{ name: na, pers: pick(PERS), look: a }, { name: nb, pers: pick(PERS), look: b }]; }
+const cfg = { status: 'mate', people: randPeople() };
+const freshCreate = () => { cfg.people = randPeople(); cfg.status = 'mate'; createScreen(0); };      // 새 가족 만들기를 누를 때마다 새로 랜덤
 // 만들기는 3단계: 첫 번째 사람 → 두 번째 사람 → 두 사람의 관계. 사람마다 탭 넷 (기본 정보, 얼굴·머리, 상의, 하의)
 const TABS = [['basic', 'u_tab_basic', []], ['face', 'u_tab_face', ['style', 'hair', 'eyes', 'mouth', 'hat', 'hatc']], ['top', 'u_tab_top', ['shirt']], ['bottom', 'u_tab_bottom', ['wear', 'bottom']]];
 const BASIC = ['sex', 'skin'];
@@ -2913,12 +2926,14 @@ function createScreen(step = 0) {
       tabs.replaceChildren(...TABS.map(([k, id]) => button(ui_make.tab === k ? 'on' : '', id, () => { ui_make.tab = k; draw(); })));
       if (ui_make.tab !== 'basic') { pane.replaceChildren(...optRows(TABS.find(x => x[0] === ui_make.tab)[2])); return; }
       const nm = el('div', 'row line'), lb = el('label', 'lab', 'u_name'), inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 8; inp.value = p.name; inp.id = 'name' + step; lb.htmlFor = inp.id;
-      inp.oninput = () => { p.name = inp.value; next.disabled = !p.name.trim(); }; nm.append(lb, inp);
+      inp.oninput = () => { p.name = inp.value; next.disabled = !p.name.trim(); };
+      const nd = el('button', 'namedice'); nd.textContent = '🎲'; nd.setAttribute('aria-label', t('u_random')); nd.title = t('u_random'); nd.onclick = () => { p.name = inp.value = randName(p.look.sex, cfg.people[1 - step].name); next.disabled = false; };      // 이름만 랜덤
+      const box = el('div', 'namebox'); box.append(inp, nd); nm.append(lb, box);
       const r = el('div', 'row line'), g = el('div', 'opts'); r.append(el('span', 'lab', 'u_pers'), g);
       PERS.forEach(q => g.append(button(q === p.pers ? 'on' : '', 'p_' + q, () => { p.pers = q; persDesc.textContent = t('pd_' + q); persFact.textContent = t('pf_' + q); [...g.children].forEach((e, m) => e.classList.toggle('on', PERS[m] === q)); })));
       pane.replaceChildren(nm, ...optRows(BASIC), r, persDesc, persFact);
     };
-    left.append(c, button('dice', 'u_random', () => { const o = { ...p.look }; for (const [k, , of] of OPTIONS) { const l = of(o, p); if (l) o[k] = pick(l); } if (Math.random() < .5) o.hat = 'none'; if (isMinji(p)) o.hair = HAIRC[0]; p.look = o; p.pers = pick(PERS); createScreen(step); }));
+    left.append(c, button('dice', 'u_random', () => { const o = { ...p.look }; for (const [k, , of] of OPTIONS) { const l = of(o, p); if (l) o[k] = pick(l); } if (Math.random() < .5) o.hat = 'none'; p.look = o; p.pers = pick(PERS); p.name = randName(o.sex, cfg.people[1 - step].name); createScreen(step); }));
     right.append(tabs, pane); body.append(left, right); form.append(body);
     const next = button('big', 'u_next', () => { p.name = p.name.trim(); if (!p.name) return; ui_make.tab = 'basic'; createScreen(step + 1); }); next.disabled = !p.name.trim();
     foot.append(step ? button('', 'u_prev', () => { ui_make.tab = 'basic'; createScreen(step - 1); }) : el('span'), next);
@@ -2964,11 +2979,11 @@ function homeScreen(d) {
   const open = () => { input.value = ''; input.click(); };
   const main = () => {
     if (d) info.textContent = Math.floor(G.T / 1440) + 1 + t('u_day') + ' · ' + won(G.money); else say('u_nohouse');
-    foot.replaceChildren(...(d ? [button('big', 'u_continue', leave(() => enter(false))), button('', 'u_new', ask)] : [button('big', 'u_new', leave(() => createScreen(0)))]));
+    foot.replaceChildren(...(d ? [button('big', 'u_continue', leave(() => enter(false))), button('', 'u_new', ask)] : [button('big', 'u_new', leave(freshCreate))]));
     files.replaceChildren(...(d ? [button('', 'u_filesave', () => Save.download())] : []), button('', 'u_fileload', open));
   }, ask = () => {
     say('u_newask'); files.replaceChildren();
-    foot.replaceChildren(button('big', 'u_new', leave(() => createScreen(0))), button('', 'u_back', main));
+    foot.replaceChildren(button('big', 'u_new', leave(freshCreate)), button('', 'u_back', main));
   };
   input.onchange = async () => {
     const f = input.files[0]; if (!f) return;
@@ -3216,7 +3231,7 @@ function frame(now) {
   const dt = Math.min(.1, (now - last) / 1000); last = now;
   if (G.started) {
     G.frozen = !(G.speed && $('modal').hidden && !ui.buy);
-    if (!G.frozen) { G.clock += dt * 1000; advance(dt * G.speed); }
+    if (!G.frozen) { G.clock += dt * 1000; advance(dt * (G.slowScene ? Math.min(G.speed, 2) : G.speed)); }      // 어른의 대화(키스+검열)는 빨리감기여도 2배속까지만 (합쳐서 약 8초)
     render(ctx, view, ui, G.clock);
     if (now - ptime > 180) { ptime = now; updatePanel(); ambient(!G.frozen); }
   }
