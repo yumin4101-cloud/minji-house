@@ -1269,6 +1269,19 @@ const TEXT = {
   tip_room: ['1598', NEW, ['벽을 세워 방을 나눠 보세요. 문 닫힌 욕실은 마음이 편하고, 문 닫힌 침실은 잠이 잘 옵니다. 문을 깜빡하면… 그건 그것대로 재밌고요.']],
   tip_turn: ['1599', NEW, ['Q와 E를 누르면 집을 돌려 볼 수 있어요. 반대편에서 보면 현관문도 있답니다. 늘 뒤통수만 보셨잖아요.']],
   tip_refund: ['1600', NEW, ['홈쇼핑에서 충동구매하셨나요? 하루 안에 전화기로 반품하면 반값은 돌려받아요. 나머지 반값은 교훈 값이고요.']],
+  ev_memorial: ['1657', NEW, ['{b}이(가) {a}의 영정 사진을 올려 두었습니다. 향은 하루에 한 대씩만. 월세에 향값은 포함 안 돼 있어요.']],
+  a_mourn: ['1658', NEW, ['고인 기리기']],
+  ev_mourn_good: ['1659', NEW, ['{a}이(가) {b}의 사진 앞에서 한참 서 있었습니다. 조금 가벼워졌대요. 사진 속 {b}은(는) 여전히 그 표정이고요.']],
+  ev_mourn_bad: ['1660', NEW, ['{a}이(가) {b}의 사진을 보다가 그날 냉장고를 안 채운 게 생각났답니다. 사진이 대답은 안 해 주네요.']],
+  ev_mourn_gloat: ['1661', NEW, ['{a}이(가) {b}의 사진 앞에서 묵념했습니다. 입꼬리가 살짝 올라가 있었지만, 못 본 걸로 할게요.']],
+  ev_mourn_foebad: ['1662', NEW, ['{a}이(가) {b}의 사진 앞에 섰는데, 사진이 째려보는 것 같답니다. 기분 탓이에요. 아마도요.']],
+  s_mourn: ['1663', NEW, ['…', '향이 다 탔네.', '거기는 월세 없지?']],
+  s_miss: ['1664', NEW, ['{a}이(가) 있었으면 이거 같이 봤을 텐데.', '푸딩이 그대로 있네…', '{a} 칫솔 아직 못 버렸어.', '집이 너무 조용해.']],
+  s_miss_foe: ['1665', NEW, ['리모컨이 늘 제자리에 있어. 좋다.', '{a}… 아냐, 아무것도.', '방이 넓어졌네.', '설거지 내가 다 해야 하는구나.']],
+  m_mourned: ['1666', NEW, ['그리움 달램']], md_mourned: ['1667', NEW, ['사진 앞에서 한참 서 있었어요. 대답은 없었지만 조금 나아졌어요.']],
+  m_gloat: ['1668', NEW, ['조용한 승리']], md_gloat: ['1669', NEW, ['묵념은 했어요. 속으로 무슨 생각을 했는지는 묻지 마세요.']],
+  m_guilt: ['1670', NEW, ['죄책감']], md_guilt: ['1671', NEW, ['그때 좀 잘해 줄걸. 이제 와서 생각나는 건 꼭 이런 거예요.']],
+  tip_memorial: ['1672', NEW, ['누군가 떠나면 영정 사진이 가구 위에 남아요. 눌러서 기려 보세요. 원수였다면… 그래도 묵념은 하는 게 예의죠.']],
   tip_reaper: ['1653', NEW, ['저승사자가 와도 너무 슬퍼하지 마세요. 저승도 서류로 굴러가는 곳이라, 절반 넘게는 그냥 돌아가신답니다.']],
   tip_death: ['1654', NEW, ['굶기, 밤샘, 불구경, TV 때리기… 생각보다 갈 길이 많은 집이에요. 전부 해 보실 필요는 없습니다.']],
   tip_funeral: ['1655', NEW, ['장례비는 30만 원이에요. 사흘 일당이죠. 살아 있을 때 아끼는 게 결국 남는 장사예요.']],
@@ -2015,7 +2028,7 @@ const MOOD = {
   talk: [12, 4], awkward: [-8, 2], fight: [-45, 8], vent: [12, 3], shame: [-30, 6],
   drama: [20, 4], comedy: [24, 3], news: [-12, 3], nagged: [-14, 4], kiss: [24, 5], fresh: [10, 4], bidet: [8, 3], cursed: [-15, 3], cheat: [0, 12], adult: [26, 6],
   surf: [12, 3], game: [26, 3], video: [16, 3], book: [14, 4], selfhelp: [22, 2], comic: [20, 3], delivery: [20, 5], bored: [-12, 3], grumpy: [-22, 0], comfy: [16, 4],
-  privacy: [6, 2], privateadult: [10, 6], brink: [15, 24], grief: [-40, 72], relief: [20, 48], hospital: [5, 12], tvfixed: [8, 4], tvfail: [-8, 4], doubt: [-150, 0], abandoned: [-18, 24], runfree: [10, 24], runstay: [10, 6], runmissed: [15, 8], reunion: [22, 10], runawkward: [-8, 12], boxtrip: [-14, 4], mlmblocked: [-16, 8], partygood: [30, 12], partybad: [-20, 12], partybetray: [-18, 12], insulted: [-14, 4], momjoked: [-28, 10], karaoke: [20, 3], duet: [22, 4], noisewake: [-12, 3], fishzen: [12, 3], fishgrief: [-12, 12], planttalk: [8, 3], console: [16, 3], gamerage: [-10, 2], gamewin: [18, 4], gamelose: [-10, 3], coffee: [8, 3], jitter: [-10, 4], punchout: [20, 4], saving: [6, 6], safelock: [-12, 4], cozy: [10, 3], photohurt: [-15, 6], workout: [18, 4], mchair: [22, 4], mchairmax: [-6, 2], cleanclothes: [12, 24], washsit: [15, 2], selflove: [14, 3], selfhate: [-8, 2], mirrorface: [8, 2], bath: [25, 5], bubble: [30, 5], pruney: [-6, 2], cleanhands: [4, 2], brushed: [8, 4], freshface: [6, 3],      /* 새 가구 기분 */
+  privacy: [6, 2], privateadult: [10, 6], mourned: [12, 8], gloat: [10, 6], guilt: [-12, 4], brink: [15, 24], grief: [-40, 72], relief: [20, 48], hospital: [5, 12], tvfixed: [8, 4], tvfail: [-8, 4], doubt: [-150, 0], abandoned: [-18, 24], runfree: [10, 24], runstay: [10, 6], runmissed: [15, 8], reunion: [22, 10], runawkward: [-8, 12], boxtrip: [-14, 4], mlmblocked: [-16, 8], partygood: [30, 12], partybad: [-20, 12], partybetray: [-18, 12], insulted: [-14, 4], momjoked: [-28, 10], karaoke: [20, 3], duet: [22, 4], noisewake: [-12, 3], fishzen: [12, 3], fishgrief: [-12, 12], planttalk: [8, 3], console: [16, 3], gamerage: [-10, 2], gamewin: [18, 4], gamelose: [-10, 3], coffee: [8, 3], jitter: [-10, 4], punchout: [20, 4], saving: [6, 6], safelock: [-12, 4], cozy: [10, 3], photohurt: [-15, 6], workout: [18, 4], mchair: [22, 4], mchairmax: [-6, 2], cleanclothes: [12, 24], washsit: [15, 2], selflove: [14, 3], selfhate: [-8, 2], mirrorface: [8, 2], bath: [25, 5], bubble: [30, 5], pruney: [-6, 2], cleanhands: [4, 2], brushed: [8, 4], freshface: [6, 3],      /* 새 가구 기분 */
 };
 // 지겨움: 같은 놀이를 연달아 하면 재미가 25%씩 줄고, 세 번째부터 '지겨움' 기분. 2시간마다 한 번씩 잊음
 const FUN_KEY = { watch: 'tv', surf: 'surf', game: 'game', video: 'video', read: 'read', selfhelp: 'read', comic: 'comic' };
@@ -2276,7 +2289,7 @@ function* eatIt(s, food, good, spoiled) {
   dropMess(s, good ? 'dish' : 'trash');
 }
 // ───────── 죽음 (사용자 요청: 심즈처럼 잦게, 대신 저승사자가 자주 돌려보냄. 둘 다 죽으면 게임 끝) ─────────
-const REVIVE = .6, FUNERAL = 300000, HOSPITAL = 300000;
+const REVIVE = .6, FUNERAL = 300000, HOSPITAL = 100000;
 const living = () => G.sims.filter(s => !s.dead);
 // 죽을 고비: 그 자리에 쓰러지고 저승사자가 옴 (cause: hungry, sick, fire, shock, box, work, sofa, laugh, 없으면 그냥)
 function doom(s, cause = '', sure) {
@@ -2297,10 +2310,19 @@ function fate(s) {
   G.notify(c && TEXT['die_' + c] ? 'die_' + c : 'die', { a: s.name, who: s.i }, true);
   const poor = G.money < FUNERAL; G.debt = (G.debt || 0) + FUNERAL; if (!G.debtSince) G.debtSince = G.T; G.notify(poor ? 'funeral_poor' : 'funeral', { b: wonOf(FUNERAL) });
   if (!o.dead) addMood(o, bondOf() <= 1 ? 'relief' : 'grief');
+  if (!o.dead) { const f = memorialHost(); if (f) { f.memorial = s.i; G.notify('ev_memorial', { a: s.name, b: o.name }); } }      /* 고인 흔적: 영정 사진 */
   if (!living().length) G.over = true;
   if (typeof afterDeath === 'function') afterDeath(s);
 }
 // 입원: 8시간 병원에 다녀오고 병원비. 기운 회복
+// 고인 흔적 (사용자 요청): 책장·책상·TV 같은 가구 위에 영정 사진을 올려 둠. 남은 사람이 기리거나, 가끔 고인 얘기를 함
+const MEMORIAL_ON = ['shelf', 'desk', 'tv', 'table', 'fridge', 'aquarium', 'safe', 'coffee', 'washer', 'sink'];
+function memorialHost() { for (const k of MEMORIAL_ON) { const f = G.items.find(q => q.kind === k && !q.burnt && q.memorial == null); if (f) return f; } return null; }
+const memorialOf = () => G.items.find(f => f.memorial != null && G.sims[f.memorial] && G.sims[f.memorial].dead);
+function missTick(s, dt) {      // 남은 사람이 가끔 고인 얘기 (깨어 있고 집에 있을 때, 평균 8시간에 한 번)
+  const d = G.sims.find(q => q.dead); if (!d || s.asleep || s.away || s.doom || Math.random() > dt / 480) return;
+  say(s, bondOf() <= 1 ? 's_miss_foe' : 's_miss', { a: d.name });
+}
 function hospital(s) { if (s.dead || s.doom || s.away) return; force(s, 'hospital'); }
 function relChange(v) { G.rel = clamp(G.rel + v, -100, 100); }
 // 친밀도 단계 (사용자 요청): 동거인·연인과 따로, 관계도에 따라 원수 ~ 좋은 친구
@@ -2779,6 +2801,14 @@ const ACT = {
     if (r < .1) return doom(s, 'shock');
     if (r < .55) { addMood(s, 'tvfixed'); G.notify('ev_tvbang_good', { a: s.name }); } else if (r < .8) { addMood(s, 'tvfail'); G.notify('ev_tvbang_bad', { a: s.name }); } else say(s, 's_tvbang');
   },
+  mourn: function* (s, a) {      // 고인 기리기: 좋음(그리움을 달램) / 나쁨(죄책감) / 아무 일 없음. 원수였으면 결이 다름
+    if (!(yield* goTo(s, a.f))) return; think(s, '🙏', 3000);
+    yield* spend(s, 15, () => { if (Math.random() < .2) think(s, pick(['🙏', '🕯️', '💭']), 900); });
+    const d = G.sims[a.f.memorial], foe = bondOf() <= 1, r = Math.random(), v = { a: s.name, b: d ? d.name : '' };
+    if (r < .5) { addMood(s, foe ? 'gloat' : 'mourned'); G.notify(foe ? 'ev_mourn_gloat' : 'ev_mourn_good', v); }
+    else if (r < .75) { addMood(s, 'guilt'); G.notify(foe ? 'ev_mourn_foebad' : 'ev_mourn_bad', v); }
+    else say(s, 's_mourn', v);
+  },
   collapse: function* (s) {
     s.pose = 'floor';
     try { yield* spend(s, 420, sleeping(s, 9, 25)); } finally { s.pose = 'stand'; s.asleep = false; }
@@ -3164,6 +3194,7 @@ function menuFor(s, target) {
   if (f.kind === 'plant') { if (!cut('water')) add('a_waterplant', { id: 'waterplant', f }); add('a_planttalk', { id: 'planttalk', f }); }
   if (f.kind === 'console' && !cut('power')) { add('a_console', { id: 'console', f }); if (!other(s).away && !other(s).asleep) add('a_versus', { id: 'console', vs: true, f }); }
   if (f.kind === 'coffee' && !cut('power')) add('a_coffee', { id: 'coffee', f });
+  if (f.memorial != null && G.sims[f.memorial] && G.sims[f.memorial].dead) add('a_mourn', { id: 'mourn', f });
   if (f.kind === 'sandbag') { add('a_punch', { id: 'punch', f }); if (G.rel < 30) add('a_punchface', { id: 'punch', face: true, f }); }
   if (f.kind === 'cattower') { if (critters('cat').length) add('a_catplay', { id: 'catplay', f }); else add('a_catcall', { id: 'catcall', f }); }
   if (f.kind === 'telescope') { const h = hourOf(); add(h >= 20 || h < 5 ? 'a_stargaze' : 'a_peep', { id: 'stargaze', f }); }
@@ -3283,6 +3314,7 @@ function autonomy(s) {
     for (const f of near('plant')) { if (!cut('water') && G.T - (f.wetAt || 0) > 1440) add((s.pers === 'neat' ? 18 : s.pers === 'lazy' ? 3 : 9) * (f.dry || G.T - f.wetAt > 3000 ? 3 : 1), { id: 'waterplant', f }); add(mood < 45 ? 9 : 4, { id: 'planttalk', f }); }
     if (!cut('power')) for (const f of near('console')) if (freeSlot(f) >= 0) { add((s.pers === 'lazy' ? 12 : 8) * fb * funMul(s, 'console'), { id: 'console', f }); if (oFree && f.used.every(u => u === null)) add(5 * fb * funMul(s, 'console'), { id: 'console', vs: true, f }); }
     if (!cut('power')) for (const f of near('coffee')) if (n.sleep < 55 && h >= 6 && h < 20) add((60 - n.sleep) / 2, { id: 'coffee', f });
+    { const f = memorialOf(); if (f && !s.moods.some(m => m.id === 'mourned' || m.id === 'gloat' || m.id === 'guilt')) add(s.moods.some(m => m.id === 'grief') ? 6 : 1.5, { id: 'mourn', f }); }
     for (const f of near('sandbag')) { add(mood < 45 ? (s.pers === 'hot' ? 18 : 9) : 2, { id: 'punch', f }); if (G.rel < 20 && mood < 40) add(s.pers === 'hot' ? 10 : 4, { id: 'punch', face: true, f }); }
     for (const f of near('cattower')) { if (critters('cat').length) add(8 * fb, { id: 'catplay', f }); else add(1.2, { id: 'catcall', f }); }
     for (const f of near('safe')) { if (G.money > 400000) add(s.pers === 'neat' ? 12 : 5, { id: 'deposit', f }); if (f.cash && G.money < 30000 && !(f.lockUntil > G.T)) add(25, { id: 'withdraw', f }); }
@@ -3318,6 +3350,7 @@ function stepSim(s, dt) {
   if (!s.asleep) n.fun = clamp(n.fun - RATE.fun * h / (s.away ? .6 : 1));      /* 일하는 동안도 같은 속도 */
   if (n.fun <= 0) s.grump = true; else if (n.fun > 15) s.grump = false;      /* 재미 0 → 짜증 (25 넘게 채울 때까지) */
   s.dirt = clamp(s.dirt + 3.2 * h);
+  missTick(s, dt);
   s.health = clamp(s.health + (n.hunger < 10 || messScore() >= 8 ? -1.2 : .8) * h);
   s.moods = s.moods.filter(m => !m.until || m.until > G.T);
   setMood(s, 'house', messScore() >= 5); setMood(s, 'body', s.dirt > 70); setMood(s, 'sick', s.health < 45); setMood(s, 'grumpy', !!s.grump);
@@ -4391,7 +4424,7 @@ const Save = (() => {
   const KEY = /[?&]test\b/.test(location.search) ? 'house-save-test' : window.SHARE ? 'minji-house-save' : 'house-save', V = 1;
   const SIM = ['x', 'y', 'dir', 'needs', 'dirt', 'health', 'moods', 'idle', 'warned', 'recent', 'snub', 'job', 'skill', 'jobBan', 'offers', 'grump', 'awakeAt', 'loveOn', 'loveOff', 'run', 'lowT', 'runCool', 'pf', 'dead'];
   const WORLD = ['will', 'T', 'money', 'status', 'rel', 'rom', 'angryUntil', 'sofaSim', 'nextId', 'debt', 'debtSince', 'billDay', 'cut', 'evNext', 'rareNext', 'evAt', 'evPick', 'evLast', 'ret', 'mlmPay', 'mlmCall', 'boxAt', 'leakAt', 'shopLog', 'clogLog', 'adultAuto', 'bond', 'tipSeen', 'robotNext', 'rideNote', 'walls', 'wishAt', 'wishWho', 'lampBill', 'lampLove', 'lampLoveWho', 'peaceUntil', 'digUntil', 'invest', 'catFed', 'rentUp', 'seize', 'wedSnub', 'fireTruck', 'score', 'week', 'log', 'laundryAt'];      /* 로봇청소기(G.robot)는 저장 안 함: 불러오면 받침대에 있음 */
-  const ITEM = ['id', 'kind', 'tier', 'x', 'y', 'k', 'food', 'spoilAt', 'spoiled', 'meals', 'mealAt', 'ch', 'clog', 'broken', 'fixAt', 'burnt', 'fire', 'rack', 'usedAt', 'run', 'by', 'fedAt', 'dead', 'wetAt', 'dry', 'cash', 'lockUntil', 'on', 'photo', 'photoUntil'];
+  const ITEM = ['id', 'kind', 'tier', 'x', 'y', 'k', 'food', 'spoilAt', 'spoiled', 'meals', 'mealAt', 'ch', 'clog', 'broken', 'fixAt', 'burnt', 'fire', 'rack', 'usedAt', 'run', 'by', 'fedAt', 'dead', 'wetAt', 'dry', 'cash', 'lockUntil', 'on', 'memorial', 'photo', 'photoUntil'];
   const some = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
   // 하던 일은 처음부터 다시 함. 대화와 상한 음식 먹기는 이어서 하지 않음
   const AGAIN = ['goto', 'shop', 'trash', 'eat', 'eatMeal', 'cook', 'toilet', 'shower', 'cold', 'cry', 'sleep', 'nap', 'sit', 'watch', 'clean'];
@@ -5522,7 +5555,22 @@ function drawItem(c, f, now, ghost) {
   if (f.spoiled) for (let i = 0; i < 3; i++) { const t = (now / 2200 + i / 3) % 1, a = place(f, { x: .5, y: .5 }), [x, y] = P(a.x, a.y, 1.55 + t * .5); c.globalAlpha = 1 - t; c.strokeStyle = '#8aa84a'; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 12 + i * 12, y); c.quadraticCurveTo(x - 7 + i * 12, y - 4, x - 12 + i * 12, y - 8); c.stroke(); c.globalAlpha = 1; }
   if (f.kind === 'tv' && f.viewers > 0 && viewK(f.k) < 2) drawShow(c, f, now);
   if (f.kind === 'sandbag' && f.photo != null && f.photoUntil > G.T && G.sims[f.photo] && !ghost) bagPhoto(c, f, G.sims[f.photo], now);
+  if (f.memorial != null && G.sims[f.memorial] && G.sims[f.memorial].dead && !ghost) memorialPhoto(c, f, m, ox, oy, G.sims[f.memorial], now);
   return { m, ox, oy };
+}
+// 영정 사진 (고인 흔적, 사용자 요청): 가구 맨 위에 검은 띠 두른 흑백 사진 + 향 연기
+const deadFaces = new Map();
+function memorialPhoto(c, f, m, ox, oy, d, now) {
+  let pc = deadFaces.get(d.i); if (!pc || pc.look !== d.look) { pc = document.createElement('canvas'); pc.width = pc.height = 96; pc.look = d.look; portrait(pc, d.look); deadFaces.set(d.i, pc); }
+  const res = m.res || RES, [w0, d0] = size(f), cx = ISO(...anchorV(f.x + w0 / 2, f.y + d0 / 2, 0, 0))[0], top = oy + m.y0 / res + 6;
+  c.save(); c.translate(cx, top - 6); c.scale(1.3, 1.3);
+  c.fillStyle = '#2b2326'; c.fillRect(-10, -12, 20, 24); c.fillStyle = '#f3efe6'; c.fillRect(-8, -10, 16, 20);
+  c.filter = 'grayscale(1) contrast(1.05)'; c.drawImage(pc, -7, -9, 14, 14); c.filter = 'none';
+  c.strokeStyle = '#111'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(-10, -6); c.lineTo(-4, -12); c.moveTo(10, -6); c.lineTo(4, -12); c.stroke();      // 검은 띠
+  c.fillStyle = '#fff'; for (const [x, y] of [[-12, 11], [-9, 13], [12, 11], [9, 13]]) { c.beginPath(); c.arc(x, y, 2.3, 0, 7); c.fill(); }      // 국화
+  c.fillStyle = '#8a6a3a'; c.fillRect(-.6, 8, 1.2, 6);      // 향
+  for (let i = 0; i < 3; i++) { const t = (now / 2400 + i / 3) % 1; c.globalAlpha = .5 * (1 - t); c.strokeStyle = '#cfcfcf'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(0, 8); c.quadraticCurveTo(Math.sin(t * 6 + i) * 4, 8 - t * 14, Math.sin(t * 9 + i) * 3, 8 - t * 26); c.stroke(); }
+  c.restore();
 }
 // 샌드백에 붙인 사진 (사용자 요청): 상대 얼굴 사진을 테이프로 붙여 둠. 치는 중이면 흔들림
 const bagFaces = new Map();
@@ -6090,7 +6138,7 @@ function afterDeath(s) {
   ui.modals.push([{ week: { big: true, last: true, end: true, head: 'go_head', body: [el('div', 'sctitle' + ((sc.title || 0) < 0 ? ' bad' : ''), 'sc_title_q', { b: t(titleKey(sc.title || 0)) }), el('span', '', 'go_body', { n: days, b: pts(sc.total || 0) })] } }]);
 }
 function restartLife() { try { localStorage.removeItem(Save.key); } catch (e) {} G.started = false; location.reload(); }
-const TIPS = ['tip_lamp', 'tip_toilet', 'tip_sandbag', 'tip_selfie', 'tip_roach', 'tip_mirror', 'tip_scope', 'tip_room', 'tip_turn', 'tip_refund', 'tip_party', 'tip_reaper', 'tip_death', 'tip_funeral', 'tip_happy'];
+const TIPS = ['tip_lamp', 'tip_toilet', 'tip_sandbag', 'tip_selfie', 'tip_roach', 'tip_mirror', 'tip_scope', 'tip_room', 'tip_turn', 'tip_refund', 'tip_party', 'tip_reaper', 'tip_death', 'tip_funeral', 'tip_happy', 'tip_memorial'];
 const scNick = id => { const b = el('div', 'scnick'); b.append(el('em', '', 'sc_nick_head'), el('b', '', 'sc_nick_q', { b: t('nk_' + id) }), el('span', '', 'nr_' + id)); return b; };      /* 이번 주 별명 상자 */
 function weekPage(p) {
   const m = $('modal'), cv = $('hello'), turn = ui.scene = (ui.scene || 0) + 1;
