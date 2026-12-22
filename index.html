@@ -3632,7 +3632,7 @@ function newGame(cfg) {
   Object.assign(G, { walls: defaultWalls(), roomsAt: null, over: false, reaper: null, score: null, week: null, log: [], robot: null, laundryAt: 0, outs: [], outId: 0, will: true, T: 8 * 60, money: START_MONEY, sims: [], items: [], mess: [], censor: null, slowScene: false, adultLog: [], critters: [], visitor: null, fireTruck: 0, police: 0, rentUp: 0, seize: null, wedSnub: null, evForce: false, evNext: 0, rareNext: 0, evLast: {}, ret: null, digUntil: 0, invest: null, catFed: false, angryUntil: 0, debt: 0, debtSince: 0, billDay: 0, cut: {}, status: cfg.status, rel: cfg.status === 'mate' ? 15 : 45, rom: cfg.status === 'mate' ? 0 : 55 });
   rebuildWalls();
   G.sims = cfg.people.map((c, i) => makeSim(i, c));
-  if (cfg.empty) { G.started = true; return; }                          // 빈집으로 시작
+  if (cfg.empty) { G.money += 500000; G.started = true; return; }      // 빈집으로 시작: 50만 원 더 (사용자 요청, 170만 → 220만)
   G.money -= FURNISH_FEE;                                              // 자동 가구 배치 서비스
   addItem('bed', 0, 0, 0); addItem('bed', 0, 2, 0);
   const fr = addItem('fridge', 0, 5, 0); fr.food = 4; fr.spoilAt = G.T + 3 * 1440;
