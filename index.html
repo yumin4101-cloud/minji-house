@@ -1075,7 +1075,8 @@ const TEXT = {
   u_help: ['820', OK, ['게임 방법']],
   w_score: ['821', OK, ['그리고 매주 목요일과 월요일 새벽, 누군가 당신의 삶에 점수를 매깁니다. 최고점을 노려보세요!']],
   hp_ctrl: ['822', OK, ['기본 조작']], hp_keys: ['1732', NEW, ['키보드']],
-  hb_keys: ['1733', NEW, ['스페이스: 다음 사람 고르기\n0: 멈추기 / 다시 재생\n1 · 2 · 3: 보통 · 빠르게 · 아주 빠르게\nQ · E: 시점 왼쪽 · 오른쪽으로 돌리기\nEsc: 메뉴 닫기. 가구 가게에서는 놓던 가구 취소, 한 번 더 누르면 가게 닫기\n가구 가게에서 R: 들고 있거나 고른 가구 돌리기\n가구 가게에서 Ctrl+Z (맥은 ⌘+Z): 방금 한 일 되돌리기\n키보드로도 인생은 되돌릴 수 없습니다.']],
+  hb_keys: ['1733', NEW, ['스페이스: 다음 사람 고르기\n0: 멈추기 / 다시 재생\n1 · 2 · 3: 보통 · 빠르게 · 아주 빠르게\nQ · E: 시점 왼쪽 · 오른쪽으로 돌리기\nEsc: 메뉴 닫기. 가구 가게에서는 놓던 가구 취소, 한 번 더 누르면 가게 닫기\n가구 가게에서 R: 들고 있거나 고른 가구 돌리기\n가구 가게에서 Ctrl+Z (맥은 ⌘+Z): 방금 한 일 되돌리기\n키보드로도 인생은 되돌릴 수 없다는 사실 기억하세요!']],
+  w_howto: ['1734', OK, ['☰ 메뉴 화면에 \'게임 방법\'에서 게임하는 법을 알아보세요!']],
   hp_needs: ['823', OK, ['해야 할 일']],
   hp_job: ['824', OK, ['직업 구하기']],
   hp_bill: ['825', OK, ['고지서']],
@@ -6525,7 +6526,7 @@ function enter(isNew) {
   const step = now => { if (!walk.isConnected) return; drawStroll(walk, mover, now); requestAnimationFrame(step); }; requestAnimationFrame(step);
   // 기다리는 동안 문구를 겹치지 않게 돌아가며 보여 줌
   let left = []; const next = () => { if (!left.length) left = TEXT.u_loading[2].filter(q => q !== line.textContent).sort(() => Math.random() - .5); line.textContent = left.pop(); }, timer = setInterval(next, 2000);
-  Art.ready([...essentials(), ...(isNew ? helloDolls() : [])]).then(() => { clearInterval(timer); warmUp(); G.started = true; Music.play('home'); root.hidden = true; root.replaceChildren(); ['top', 'panel', 'corner'].forEach(q => $(q).hidden = false); selectSim(G.sims.find(q => !q.dead) || G.sims[0]); if (G.over) afterDeath(G.sims[0]); willLabel(); setSpeed(1); updatePanel(); fit(); Save.write(); if (isNew) { ui.modals.push([['w_body', 'w_score']]); showModal(); }      /* 환영 창 끝에 점수 한 줄 */ });
+  Art.ready([...essentials(), ...(isNew ? helloDolls() : [])]).then(() => { clearInterval(timer); warmUp(); G.started = true; Music.play('home'); root.hidden = true; root.replaceChildren(); ['top', 'panel', 'corner'].forEach(q => $(q).hidden = false); selectSim(G.sims.find(q => !q.dead) || G.sims[0]); if (G.over) afterDeath(G.sims[0]); willLabel(); setSpeed(1); updatePanel(); fit(); Save.write(); if (isNew) { ui.modals.push([['w_body', 'w_score']], ['w_howto']); showModal(); }      /* 환영 창 다음에 게임 방법 안내 (사용자 요청) */      /* 환영 창 끝에 점수 한 줄 */ });
 }
 // 타이틀 화면. d = 저장된 집 (없으면 null)
 function homeScreen(d) {
