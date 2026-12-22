@@ -288,6 +288,8 @@ html { touch-action:pan-x pan-y; } #mini { display:none; }
 /* 글자 선택·드래그·커서 막기 (사용자 요청). 이름 칸 같은 입력칸만 예외 */
 html, body, body * { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; caret-color: transparent; }
 input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-select: text; caret-color: auto; }
+#btnSkip { margin-left:8px; padding:4px 12px; color:var(--ink); font-size:12.5px; font-weight:700; background:var(--yellow); border:2px solid var(--ink); border-radius:10px; white-space:nowrap; }      /* 퇴근까지/일어날 때까지 스킵 */
+#btnSkip[hidden] { display:none; }
 
 </style>
 </head>
@@ -1743,6 +1745,8 @@ const TEXT = {
   sl_pn_runaway: ['1422', NEW, ['식구가 {n}번 집을 나갔습니다. 동네에 소문 다 났어요.']],
   et_lamp: ['1423', NEW, ['요술 램프']],
   en_lamp: ['1424', NEW, ['요술 램프']],
+  en_party: ['1673', NEW, ['은밀한 파티 초대']],
+  u_skip_work: ['1674', NEW, ['퇴근까지 스킵']], u_skip_sleep: ['1675', NEW, ['일어날 때까지 스킵']],
   ev_lamp: ['1425', NEW, ['{a}이(가) 길에서 낡은 램프를 주웠습니다. 먼지를 닦으면 뭔가 나올 것 같은 모양이에요. 대부분은 그냥 먼지만 나오지만요.']],
   c_lamp_rub: ['1426', NEW, ['문질러 본다']],
   c_lamp_toss: ['1427', NEW, ['그냥 버린다']],
@@ -3897,13 +3901,13 @@ function critterTick(dt) {
 function worldTick(dt) {
   weekTick(dt);
   // 관리자 모드로 부른 사건: 자기 시계(G.evAt)로, 조건·2일 규칙 다 무시하고 무조건 일어남. 랜덤도 아무 사건이나
-  if (G.evAt && G.T >= G.evAt) {
+  if (G.evAt && G.T >= G.evAt && !G.skipping) {
     const ids = Object.keys(EVENTS), id = EVENTS[G.evPick] ? G.evPick : pick(ids); G.evAt = 0; G.evPick = null; G.evForce = false;
     (G.evLast = G.evLast || {})[id] = G.T;
     try { tracked(id, () => EVENTS[id].run()); } catch (e) { console.error('사건 실패', id, e); }
   }
   if (!G.evNext) G.evNext = G.T + 120 + rnd(0, EV_GAP);
-  if (G.T >= G.evNext) {
+  if (G.T >= G.evNext && !G.skipping) {      // 스킵하는 동안엔 사건이 안 남. 끝나면 밀린 게 바로 나옴
     G.evNext = G.T + 40 - Math.log(1 - Math.random()) * (EV_GAP - 40);      // 평균 EV_GAP분마다
     const last = G.evLast = G.evLast || {}, pool = Object.entries(EVENTS).filter(([id, e]) => (G.evForce || !(last[id] > G.T - EV_NOREPEAT)) && e.when()).map(([id, e]) => [id, e, e.w * (e.mul ? e.mul() : 1)]);
     let r = Math.random() * pool.reduce((a, p) => a + p[2], 0);
@@ -3917,6 +3921,7 @@ function worldTick(dt) {
 const NOISY = ['watch', 'sing', 'punch', 'tvbang', 'kick'];
 const noiseCause = () => home().some(s => s.cur && NOISY.includes(s.cur.id)) || G.T < G.angryUntil;
 function noiseTick() {
+  if (G.skipping) return;
   if (!noiseCause()) { G.noiseRoll = 0; return; }
   if (G.noiseRoll || (G.evLast && G.evLast.noise > G.T - 360) || !awake().length || !$('modal').hidden) return;
   G.noiseRoll = 1; if (Math.random() < .9) { (G.evLast = G.evLast || {}).noise = G.T; tracked('noise', () => EVENTS.noise.run()); }
@@ -3925,7 +3930,7 @@ function worldRest(dt) {
   noiseTick();
   // 드문 사건만 따로 한 번 더 뽑음: 평균 2.5일에 한 번. 기본 뽑기와 합쳐 5일에 3번쯤 (사용자 요청)
   if (!G.rareNext) G.rareNext = G.T + rnd(600, RARE_GAP);
-  if (G.T >= G.rareNext) {
+  if (G.T >= G.rareNext && !G.skipping) {
     const last = G.evLast = G.evLast || {}, pool = Object.entries(EVENTS).filter(([id, e]) => e.w === RARE && !(last[id] > G.T - EV_NOREPEAT) && e.when());
     if (!pool.length || (G.T - G.evNext > -60 && G.T - G.evNext < 60)) G.rareNext = G.T + 60;      // 지금 될 게 없으면(도둑은 새벽만) 한 시간 뒤 다시
     else { G.rareNext = G.T + 360 - Math.log(1 - Math.random()) * (RARE_GAP - 360); const [id, e] = pick(pool); last[id] = G.T; tracked(id, () => e.run()); }
@@ -6605,13 +6610,21 @@ for (const [k, d] of [['bed', 0], ['fridge', 0], ['stove', 0], ['table', 0], ['t
 
 let last = performance.now(), ptime = 0;
 const TIME_SCALE = 1.8;      // 게임 시간 흐름: 보통 속도에서 1초에 1.8분 (사용자 요청으로 1분에서 올림)
+// 스킵 (사용자 요청): 모두 출근했으면 '퇴근까지', 모두 잠들었으면 '일어날 때까지' 시간을 건너뜀. 그동안 사건은 안 남
+const skipKind = () => { const l = G.sims.filter(s => !s.dead); if (!l.length || G.over) return null; if (l.every(s => s.away && s.cur && s.cur.id === 'work')) return 'work'; if (l.every(s => s.asleep && !s.away)) return 'sleep'; return null; };
+{ const b = el('button', 'skipBtn'); b.id = 'btnSkip'; b.hidden = true; $('speeds').after(b); b.onclick = () => { const k = skipKind(); if (!k) return; ui.skip = k; ui.skipEnd = G.T + 16 * 60; G.skipping = true; b.hidden = true; if (!G.speed) setSpeed(1); }; }
+function skipLabel() { const b = $('btnSkip'), k = !ui.skip && G.started && skipKind(); b.hidden = !k; if (k && b.dataset.k !== k) { b.dataset.k = k; b.replaceChildren(el('span', '', k === 'work' ? 'u_skip_work' : 'u_skip_sleep')); } }
+function skipStep() {      // 한 프레임에 게임 시간 40분씩. 알림 창이 뜨거나 누가 돌아오거나 깨면 멈춤
+  for (let i = 0; i < 160; i++) { if (skipKind() !== ui.skip || G.T >= ui.skipEnd || !$('modal').hidden) { ui.skip = null; G.skipping = false; return; } stepWorld(.25); }
+}
 function frame(now) {
   const dt = Math.min(.1, (now - last) / 1000); last = now;
   if (G.started) {
     G.frozen = !(G.speed && $('modal').hidden && !ui.buy);
-    if (!G.frozen) { G.clock += dt * 1000; advance(G.slowScene ? dt * Math.min(G.speed * TIME_SCALE, 2) : dt * G.speed * TIME_SCALE); }      // 어른의 대화(키스+검열)는 빨리감기여도 1초에 2분까지만 (합쳐서 약 8초)
+    if (ui.skip) { if (!$('modal').hidden) { ui.skip = null; G.skipping = false; } else skipStep(); }
+    else if (!G.frozen) { G.clock += dt * 1000; advance(G.slowScene ? dt * Math.min(G.speed * TIME_SCALE, 2) : dt * G.speed * TIME_SCALE); }      // 어른의 대화(키스+검열)는 빨리감기여도 1초에 2분까지만 (합쳐서 약 8초)
     render(ctx, view, ui, G.clock);
-    if (now - ptime > 180) { ptime = now; updatePanel(); ambient(!G.frozen); }
+    if (now - ptime > 180) { ptime = now; updatePanel(); ambient(!G.frozen); skipLabel(); }
   }
   requestAnimationFrame(frame);
 }
