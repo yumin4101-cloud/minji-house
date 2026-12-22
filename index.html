@@ -368,6 +368,7 @@ const TEXT = {
   // ───────── 욕구 알림 ─────────
   warn_bladder: ['9', OK, ['{a}은(는) 용변 욕구가 바닥에 다다랐습니다. 싸는 거 참는 사람이 세상에서 제일 멍청한 거 모르세요?']],
   warn_sleep:   ['10', OK, ['{a}은(는) 너무 졸립니다. 더 헛소리를 하기 전에 빨리 재웠어야죠.']],
+  warn_fun: ['1064', NEW, ['{a}은(는) 너무 심심합니다. 이대로 가면 세상 모든 게 짜증 날 거예요.']],
   warn_hunger:  ['10-1', OK, ['{a}은(는) 배가 등가죽에 붙었습니다. 먹고 살자고 하는 일인데, 너무하시네요.']],
   accident:     ['17', OK, ['{a}은(는) 바닥에 실수했습니다. 냄새 빠지는 데 시간 좀 걸리겠네요.']],
   collapse:     ['18', OK, ['{a}은(는) 그 자리에서 잠들었습니다. 침대는 장식으로 사셨나 봐요.']],
@@ -446,6 +447,7 @@ const TEXT = {
   ev_mom_100000:  ['325', OK, ['게다가 용돈으로 100,000원을 보내 주셨습니다!! 엄마, 무슨 좋은 일 있으세요?']],
   ev_mom_1000000: ['326', OK, ['게다가 용돈으로 1,000,000원을 보내 주셨습니다!!! 엄마, 혹시 무슨 일 있으세요? 괜찮으신 거죠?']],
   ev_water:  ['277', OK, ['{a}은(는) 너무 많이 울어서 수도세 3,000원이 좀 더 나왔습니다. 안타깝네요...']],
+  ev_side: ['1066', NEW, ['{a}은(는) 부업을 끝내고 {b}을(를) 벌었습니다. 시급으로 따지면… 따지지 마세요.']],
   ev_shop:   ['24', OK, ['{a}은(는) 홈쇼핑에서 또 특가 상품을 샀습니다. 기분도 나쁜데, 매진 임박이면 사야죠. 통장 잔고도 매진 임박인 건 물론이죠.']],
   ev_coin:   ['25', OK, ['{a}은(는) 소파 밑에서 500원을 주웠습니다. 이번 달 최고의 투자 수익이네요.']],
   ev_noise:  ['26', OK, ['옆집에서 시끄럽다고 항의하러 왔습니다. 덕분에 우리 집 비밀을 다 알게 됐다네요.']],
@@ -562,6 +564,7 @@ const TEXT = {
   m_comic: ['311', OK, ['만화책 봄']],      md_comic: ['311', OK, ['한 권만 보려다 완결까지 봤습니다. 어른의 체력이죠.']],
   m_cursed: ['346', OK, ['욕먹음']],        md_cursed: ['346', OK, ['오늘 하루 종일 모르는 사람들한테 욕을 들었습니다. 고객님이 왕이라면서요. 저딴 왕 따위 탄핵시켜버리세요.']],
   m_comfy: ['318', OK, ['편안해짐']],       md_comfy: ['318', OK, ['엄마 목소리를 들으니 마음이 놓입니다. 용돈 얘기는 다음에 꺼내기로 하죠.']],
+  m_grumpy: ['1065', NEW, ['짜증']], md_grumpy: ['1065', NEW, ['재미가 바닥났어요. 숨 쉬는 것도 짜증 나요. 뭐라도 하고 놀게 해 주세요.']],
   m_bored: ['312', OK, ['지겨움']],         md_bored: ['312', OK, ['매일 똑같은 걸로 놀면 지겹다구요! 2시간만 있다가 합시다.']],
   m_fresh: ['234', OK, ['개운함']],        md_fresh: ['234', OK, ['새 사람이 된 기분입니다. 물론 착각이지만요.']],
   m_bidet: ['235', OK, ['산뜻함']],        md_bidet: ['235', OK, ['최신 기술을 온 몸으로 느꼈습니다. 사실 온 몸이 아니라 \'그 부위\'라는 사실은… 비밀로 해 주세요.']],
@@ -588,7 +591,7 @@ const TEXT = {
   u_furn_note: ['271', OK, ['자동 가구 구입 및 배치 서비스는 가구 구입 비용과 잘 부탁한다는 떡값이 더해져 160만 원이 소요됩니다.']],
   u_furn_yes: ['272', OK, ['배치된 채 시작']], u_furn_no: ['273', OK, ['직접 배치하기']], u_random: ['111', OK, ['랜덤']],
   st_mate: ['112', OK, ['그냥 동거인']], st_lover: ['113', OK, ['연인']], st_spouse: ['114', OK, ['부부']], st_ex: ['115', OK, ['이별한 사이']],
-  n_hunger: ['116', OK, ['식욕']], n_sleep: ['117', OK, ['수면욕']], n_bladder: ['118', OK, ['용변']], n_mood: ['119', OK, ['기분']],
+  n_hunger: ['116', OK, ['식욕']], n_sleep: ['117', OK, ['수면욕']], n_bladder: ['118', OK, ['용변']], n_fun: ['1063', NEW, ['재미']], n_mood: ['119', OK, ['기분']],
   r_rel: ['120', OK, ['친밀도']], r_rom: ['121', OK, ['설렘']],
   u_buy: ['122', OK, ['가구']], u_live: ['123', OK, ['삶으로 돌아가기']], u_review: ['124', OK, ['문구 검토']],
   u_sell: ['125', OK, ['팔기']], u_move: ['126', OK, ['옮기기']], u_rotate: ['127', OK, ['돌리기 (R)']], u_ok: ['128', OK, ['확인']],
@@ -1357,7 +1360,7 @@ const reviewed = id => !!(TEXT[id] && TEXT[id][1]);
 // 생활 시뮬레이션. 화면과 상관없는 규칙만 있습니다.
 // 밸런스를 바꾸려면 아래 숫자들을 고치면 됩니다.
 const W = 12, H = 10;
-const RATE = { hunger: 5, sleep: 5.6, bladder: 7 };          // 한 시간에 줄어드는 양 (깨어 있을 때)
+const RATE = { hunger: 5, sleep: 5.6, bladder: 7, fun: 2.2 };      /* fun = 재미: 숨은 값 (사용자 요청). 놀지 않으면 3일쯤 걸려 바닥 */          // 한 시간에 줄어드는 양 (깨어 있을 때)
 const START_MONEY = 1700000, FURNISH_FEE = 1600000, SHOP_COST = 40000, SHOP_FOOD = 6;
 
 // 가구: w,d = 차지하는 칸, front = 앞에서만 쓸 수 있음, slots = 앉거나 눕는 자리
@@ -1397,14 +1400,17 @@ const MOOD = {
   house: [-30, 0], body: [-20, 0], cold: [-20, 3], floor: [-30, 24], sick: [-40, 0], dumped: [-75, 12], broke: [-105, 18], divorced: [-135, 18], fired: [-80, 72], grief: [-100, 168],
   talk: [12, 4], awkward: [-8, 2], fight: [-45, 8], vent: [12, 3], shame: [-30, 6],
   drama: [20, 4], comedy: [24, 3], news: [-12, 3], nagged: [-14, 4], kiss: [24, 5], fresh: [10, 4], bidet: [8, 3], cursed: [-15, 3], cheat: [0, 12], adult: [26, 6],
-  surf: [12, 3], game: [26, 3], video: [16, 3], book: [14, 4], selfhelp: [22, 2], comic: [20, 3], delivery: [20, 5], bored: [-12, 3], comfy: [16, 4],
+  surf: [12, 3], game: [26, 3], video: [16, 3], book: [14, 4], selfhelp: [22, 2], comic: [20, 3], delivery: [20, 5], bored: [-12, 3], grumpy: [-22, 0], comfy: [16, 4],
 };
 // 지겨움: 같은 놀이를 연달아 하면 재미가 25%씩 줄고, 세 번째부터 '지겨움' 기분. 2시간마다 한 번씩 잊음
 const FUN_KEY = { watch: 'tv', surf: 'surf', game: 'game', video: 'video', read: 'read', selfhelp: 'read', comic: 'comic' };
 function funCount(s, key) { const b = (s.bored || (s.bored = {}))[key]; return b ? Math.max(0, b.n - (G.T - b.t) / 120) : 0; }
 const funMul = (s, key) => Math.max(.25, 1 - .25 * funCount(s, key));
 function funGo(s, key) { const n = funCount(s, key) + 1; s.bored[key] = { n, t: G.T }; if (n >= 3) addMood(s, 'bored'); return Math.max(.25, 1 - .25 * (n - 1)); }
-const funMood = (s, id, mul) => addMood(s, id, 0, Math.round(MOOD[id][0] * (mul - 1)));
+const funMood = (s, id, mul) => { addMood(s, id, 0, Math.round(MOOD[id][0] * (mul - 1))); funUp(s, 30 * mul); };
+// 재미 채우기: 놀거리는 funMood, 그 밖의 즐거운 일은 기분이 붙을 때 FUN_PLUS 만큼
+const funUp = (s, n) => { if (s.needs && s.needs.fun != null) s.needs.fun = clamp(s.needs.fun + n); };
+const FUN_PLUS = { talk: 10, kiss: 12, adult: 40, toiletphone: 20, capy: 15, cat: 15, firewatch: 20, armwin: 10, armlose: 5, kicked: 6, midnight: 10, snoopgood: 10, nostalgia: 10, lucky: 30, freefood: 8, delivery: 8, guestnice: 10 };
 const CHANNEL_MOOD = ['news', 'drama', 'comedy', null];
 
 // 안쪽 낮은 벽: 침실과 욕실. [x, y, 길이, 방향]
@@ -1500,7 +1506,7 @@ const byKind = k => G.items.filter(f => f.kind === k);
 
 // ───────── 사람 ─────────
 function makeSim(i, c) {
-  return { i, name: c.name, look: c.look, pers: c.pers, x: 5.5 + i * 2, y: 6.5, dir: i ? 0 : 1, needs: { hunger: 70, sleep: 85, bladder: 75 }, dirt: 20, health: 100,
+  return { i, name: c.name, look: c.look, pers: c.pers, x: 5.5 + i * 2, y: 6.5, dir: i ? 0 : 1, needs: { hunger: 70, sleep: 85, bladder: 75, fun: 70 }, dirt: 20, health: 100,
     moods: [], queue: [], cur: null, at: null, pose: 'stand', step: 0, asleep: false, hold: false, idle: 0, warned: {}, bubble: null, carry: null, prog: 0, recent: [], job: null, away: false, skill: 0, jobBan: 0 };
 }
 function moodVal(s, id) {
@@ -1511,6 +1517,7 @@ function moodVal(s, id) {
   return Math.round(v);
 }
 function addMood(s, id, hours, plus = 0) {
+  if (FUN_PLUS[id]) funUp(s, FUN_PLUS[id]);
   let h = hours || MOOD[id][1];
   if (MOOD[id][0] < 0 && s.pers === 'hot') h /= 2;
   const m = s.moods.find(m => m.id === id), until = h ? G.T + h * 60 : null;
@@ -1718,6 +1725,8 @@ const ACT = {
       part = Math.floor(n / 30);
       const m = CHANNEL_MOOD[f.ch];
       if (m) { ['news', 'drama', 'comedy'].forEach(q => q !== m && dropMood(s, q)); addMood(s, m, MOOD[m][1] * tier(f).fun, Math.round(MOOD[m][0] * (mul - 1))); }
+      funUp(s, 12 * mul * tier(f).fun);      /* TV는 30분마다 재미 */
+      if (f.ch === 3 && G.money >= SHOP_PRICE && Math.random() < (moodOf(s) < 45 ? .85 : .5)) { pay(SHOP_PRICE, s); dropMess(s, 'box'); G.ret = { n: SHOP_PRICE, until: G.T + 1440 }; G.notify('ev_shop', { a: s.name }); }      /* 홈쇼핑을 보면 30분마다 충동구매 (사용자 요청) */
     };
     const seat = near && (yield* walk(s, useTiles(near)));
     if (!seat && !(yield* goTo(s, f))) return;
@@ -1735,7 +1744,7 @@ const ACT = {
   surf: function* (s, a) { const mul = funGo(s, 'surf'); if (yield* atDesk(s, a.f, 60)) funMood(s, 'surf', mul * tier(a.f).fun); },
   game: function* (s, a) { const mul = funGo(s, 'game'); if (yield* atDesk(s, a.f, 90, dt => { s.needs.sleep = clamp(s.needs.sleep - 6 * dt / 60); })) funMood(s, 'game', mul * tier(a.f).fun); },
   video: function* (s, a) { const mul = funGo(s, 'video'); if (yield* atDesk(s, a.f, 60)) funMood(s, 'video', mul * tier(a.f).fun); },
-  side: function* (s, a) { if (yield* atDesk(s, a.f, 120)) { const n = tier(a.f).pay; G.money += n; G.float(s, '+' + n.toLocaleString() + '원'); } },
+  side: function* (s, a) { if (yield* atDesk(s, a.f, 120)) { const n = tier(a.f).pay; G.money += n; G.float(s, '+' + n.toLocaleString() + '원'); G.notify('ev_side', { a: s.name, b: n.toLocaleString() + '원' }); } },      /* 부업 결과 알림 (사용자 요청) */
   ragepc: function* (s, a) { if (yield* rage(s, a.f)) G.notify('ev_rage_pc', { a: s.name }); },
   // ── 책장 ──
   read: function* (s, a) { const mul = funGo(s, 'read'); if (yield* reading(s, a.f, 60, 'book0')) funMood(s, 'book', mul * tier(a.f).fun); },
@@ -2153,7 +2162,7 @@ function menuFor(s, target) {
   if (target.sim && target.sim !== s && adultOk() && !target.sim.away) {      // 어른의 대화...(메뉴 맨 아래): 상대가 서 있으면 바닥, 변기에 앉아 있으면 변기(숨은 이벤트)
     const o = target.sim;
     if (o.at && o.at.f.kind === 'toilet') out.push({ label: 'a_adult', act: { id: 'adult', where: 'toilet', f: o.at.f }, love: 1 });
-    else if (!o.at) out.push({ label: 'a_adult', act: { id: 'adult', where: 'floor' }, love: 1 });
+    else out.push({ label: 'a_adult', act: { id: 'adult', where: 'floor' }, love: 1 });      /* 상대가 소파·책상 등을 쓰고 있어도 뜸 (일어나서 바닥으로) */
   }
   const f = target.item;
   if (!f) return out;
@@ -2175,7 +2184,7 @@ function menuFor(s, target) {
   if (f.kind === 'phone') { if (G.money >= DELIVERY) add('a_delivery', { id: 'delivery', f }); for (const id of ['friend', 'mom', 'prank']) add('a_' + id, { id, f }); if (G.ret && G.T < G.ret.until) add('a_refund', { id: 'refund', f }); }
   return out;
 }
-const labelOf = a => a.id === 'work' && (a.forced || a.resume) ? 'a_working' : a.id === 'social' ? 'a_' + a.kind : a.id === 'watch' ? 'a_watch' + (a.ch ?? a.f.ch) : a.id === 'clean' && a.all ? 'a_cleanAll' : 'a_' + a.id;
+const labelOf = a => a.id.startsWith('guest') && G.visitor && typeof gk === 'function' ? gk(G.visitor, 'a_' + a.id) : a.id === 'work' && (a.forced || a.resume) ? 'a_working' : a.id === 'social' ? 'a_' + a.kind : a.id === 'watch' ? 'a_watch' + (a.ch ?? a.f.ch) : a.id === 'clean' && a.all ? 'a_cleanAll' : 'a_' + a.id;
 
 // ───────── 지시와 취소 ─────────
 function start(s, a) { a.owe = null; a.cooked = false; s.cur = a; a.gen = ACT[a.id](s, a); a.first = true; s.idle = 0; }
@@ -2249,15 +2258,16 @@ function autonomy(s) {
   if ((hourOf() >= 22 || hourOf() < 4) && n.hunger < 75) for (const f of near('fridge')) if (f.food && !f.spoiled) add(7, { id: 'midnight', f });
   if (!strike && !cut('power') && mood < 55) for (const f of near('desk')) if (freeSlot(f) >= 0) add(4, { id: 'stalk', f });
   if (mood < 25 && !cut('water')) for (const f of near('shower')) if (!f.broken && !s.moods.some(m => m.id === 'cried')) add(14, { id: 'cry', f });
-  for (const f of G.items) if (f.kind === 'tv' && !f.fire && !f.burnt && !cut('power')) add((strike ? 20 : 11) * funMul(s, 'tv'), { id: 'watch', f, ch: f.viewers ? undefined : pick([0, 1, 1, 2, 2, 3]) });
+  const fb = n.fun < 60 ? 1 + (60 - n.fun) / 20 : 1;      /* 재미가 낮을수록 놀거리를 더 찾음 */
+  for (const f of G.items) if (f.kind === 'tv' && !f.fire && !f.burnt && !cut('power')) add((strike ? 20 : 11) * fb * funMul(s, 'tv'), { id: 'watch', f, ch: f.viewers ? undefined : pick([0, 1, 1, 2, 2, 3]) });
   if (!strike && !cut('power')) {
     for (const f of near('desk')) if (freeSlot(f) >= 0) {
-      add(8 * funMul(s, 'surf'), { id: 'surf', f }); add(8 * funMul(s, 'video'), { id: 'video', f }); add((s.pers === 'hot' || s.pers === 'lazy' ? 10 : 6) * funMul(s, 'game'), { id: 'game', f });
+      add(8 * fb * funMul(s, 'surf'), { id: 'surf', f }); add(8 * fb * funMul(s, 'video'), { id: 'video', f }); add((s.pers === 'hot' || s.pers === 'lazy' ? 10 : 6) * fb * funMul(s, 'game'), { id: 'game', f });
       add(G.money < 300000 ? 12 : s.pers === 'neat' ? 4 : 1.5, { id: 'side', f });
     }
   }
   if (!strike) {
-    for (const f of near('shelf')) { add((s.pers === 'neat' || s.pers === 'sunny' ? 9 : 4) * funMul(s, 'read'), { id: 'read', f }); add(7 * funMul(s, 'comic'), { id: 'comic', f }); add(3 * funMul(s, 'read'), { id: 'selfhelp', f }); }
+    for (const f of near('shelf')) { add((s.pers === 'neat' || s.pers === 'sunny' ? 9 : 4) * fb * funMul(s, 'read'), { id: 'read', f }); add(7 * fb * funMul(s, 'comic'), { id: 'comic', f }); add(3 * funMul(s, 'read'), { id: 'selfhelp', f }); }
     for (const f of near('phone')) { add(o.asleep || G.T < G.angryUntil ? 9 : 4, { id: 'friend', f }); add(2, { id: 'mom', f }); add(s.pers === 'hot' || s.pers === 'sunny' ? 3 : 1, { id: 'prank', f }); }
   }
   if (mood < 30) { for (const f of near('desk')) add(s.pers === 'hot' ? 14 : 7, { id: 'ragepc', f }); for (const f of near('shelf')) add(s.pers === 'hot' ? 14 : 7, { id: 'ragebook', f }); }
@@ -2281,12 +2291,14 @@ function stepSim(s, dt) {
   n.hunger = clamp(n.hunger - RATE.hunger * h * (s.asleep ? .5 : 1));
   if (!s.asleep) n.sleep = clamp(n.sleep - RATE.sleep * h * (s.pers === 'lazy' ? 1.15 : 1));
   n.bladder = clamp(n.bladder - RATE.bladder * h * (s.asleep ? .45 : 1));
+  if (!s.asleep) n.fun = clamp(n.fun - RATE.fun * h / (s.away ? .6 : 1));      /* 일하는 동안도 같은 속도 */
+  if (n.fun <= 0) s.grump = true; else if (n.fun > 15) s.grump = false;      /* 재미 0 → 짜증 (25 넘게 채울 때까지) */
   s.dirt = clamp(s.dirt + 3.2 * h);
   s.health = clamp(s.health + (n.hunger < 10 || messScore() >= 8 ? -1.2 : .8) * h);
   s.moods = s.moods.filter(m => !m.until || m.until > G.T);
-  setMood(s, 'house', messScore() >= 5); setMood(s, 'body', s.dirt > 70); setMood(s, 'sick', s.health < 45);
+  setMood(s, 'house', messScore() >= 5); setMood(s, 'body', s.dirt > 70); setMood(s, 'sick', s.health < 45); setMood(s, 'grumpy', !!s.grump);
   setMood(s, 'love', G.rom >= 75 && G.rel >= 45 && G.status !== 'ex' && !s.moods.some(m => m.id === 'dumped'));
-  if (!s.asleep && !s.away) { warn(s, 'bladder', 'warn_bladder'); warn(s, 'sleep', 'warn_sleep'); warn(s, 'hunger', 'warn_hunger'); }
+  if (!s.asleep && !s.away) { warn(s, 'bladder', 'warn_bladder'); warn(s, 'sleep', 'warn_sleep'); warn(s, 'hunger', 'warn_hunger'); warn(s, 'fun', 'warn_fun'); }
 
   const onToilet = s.at && s.at.f.kind === 'toilet';
   if (n.bladder <= 0 && !onToilet) {
@@ -2337,8 +2349,8 @@ function newGame(cfg) {
 // 사건(이벤트). 하루 평균 3번 일어나고, 같은 사건은 2일 안에 다시 일어나지 않습니다.
 // 출현률: 자주 4 / 보통 2 / 드물게 1. 조건이 맞으면 배수(mul)만큼 더 잘 나옴.
 // 작은 일은 흘러가는 알림, 고를 게 있는 사건은 제목 달린 선택 창(게임이 멈춤).
-const OFTEN = 4, NORMAL = 2, RARE = 1, RARE_GAP = 2.5 * 1440;
-const EV_GAP = 330,      /* 평균 약 5.5시간 = 기본 하루 4번 + 드문 사건 = 하루 4~5번 (사용자 요청) */ EV_NOREPEAT = 2 * 1440, REPAIR = 50000, SPRAY = 20000, SHOP_PRICE = 39000;
+const OFTEN = 4, NORMAL = 2, RARE = 1, RARE_GAP = 1.2 * 1440;      /* 대형 사건: 평균 2.5일 → 약 1.2일에 한 번 (사용자 요청: 너무 적음) */
+const EV_GAP = 290,      /* 평균 약 4.8시간 (사용자 요청: 조금 더 자주) */ EV_NOREPEAT = 2 * 1440, REPAIR = 50000, SPRAY = 20000, SHOP_PRICE = 39000;
 
 Object.assign(MOOD, {
   gross: [-15, 3], roach: [-10, 0], pet: [12, 6], smell: [-10, 2], fooled: [-25, 12], wrongbye: [-15, 4], survey: [-12, 3], creepy: [-15, 4],
@@ -2727,7 +2739,7 @@ function fireTick() {
 // ── 세 번째 사람 (도둑, 친척). 한 번에 한 명. 사람과 같은 그림으로 그림 ──
 const THIEF_LOOK = { sex: 'm', style: 'short', hat: 'beanie', hatc: '#2f2a33', eyes: 'dot', mouth: '-', wear: 'pants', hair: '#2f282c', skin: '#f6cfa6', shirt: '#2f2a33', bottom: '#2f2a33', shoe: '#2f2a33', mask: true };
 function makeVisitor(kind, look) {
-  return { kind, i: 2, look, x: OUTSIDE_AT[0], y: OUTSIDE_AT[1], dir: 3, pose: 'stand', step: 0, moods: [], pers: 'neat', needs: { hunger: 80, sleep: 80, bladder: 80 }, dirt: 0, prog: 0, bubble: null, first: true };
+  return { kind, i: 2, look, x: OUTSIDE_AT[0], y: OUTSIDE_AT[1], dir: 3, pose: 'stand', step: 0, moods: [], pers: 'neat', needs: { hunger: 80, sleep: 80, bladder: 80, fun: 80 }, dirt: 0, prog: 0, bubble: null, first: true };
 }
 const visitors = () => G.visitor && !G.visitor.out ? [G.visitor] : [];
 function visitorTick(dt) {
@@ -3019,7 +3031,7 @@ function weekTrack(dt) {
     if (s.asleep) w.t.sleep = (w.t.sleep || 0) + dt;
     if (s.at && s.at.f && s.at.f.kind === 'sofa') w.t.sofa = (w.t.sofa || 0) + dt;
     if (s.cur && s.cur.id === 'watch') w.t.watch = (w.t.watch || 0) + dt;
-    for (const k in s.needs) { const id = s.i + k; if (s.needs[k] < 10 && !w.low[id]) { w.low[id] = 1; w.miss++; } else if (s.needs[k] > 30) w.low[id] = 0; }      // 욕구가 바닥나면 1번
+    for (const k in s.needs) { if (k === 'fun') continue; const id = s.i + k;      /* 숨은 재미는 감점 안 함 */ if (s.needs[k] < 10 && !w.low[id]) { w.low[id] = 1; w.miss++; } else if (s.needs[k] > 30) w.low[id] = 0; }      // 욕구가 바닥나면 1번
   }
 }
 function weekScore() {
@@ -3064,7 +3076,7 @@ function weekTick(dt) {
 // 저장. 이 브라우저 안에 집 하나를 저장합니다. 주소 뒤에 ?test를 붙이면 따로 저장해서 진짜 집을 건드리지 않습니다.
 const Save = (() => {
   const KEY = /[?&]test\b/.test(location.search) ? 'house-save-test' : window.SHARE ? 'minji-house-save' : 'house-save', V = 1;
-  const SIM = ['x', 'y', 'dir', 'needs', 'dirt', 'health', 'moods', 'idle', 'warned', 'recent', 'snub', 'job', 'skill', 'jobBan', 'offers'];
+  const SIM = ['x', 'y', 'dir', 'needs', 'dirt', 'health', 'moods', 'idle', 'warned', 'recent', 'snub', 'job', 'skill', 'jobBan', 'offers', 'grump'];
   const WORLD = ['will', 'T', 'money', 'status', 'rel', 'rom', 'angryUntil', 'sofaSim', 'nextId', 'debt', 'debtSince', 'billDay', 'cut', 'evNext', 'rareNext', 'evAt', 'evPick', 'evLast', 'ret', 'digUntil', 'invest', 'catFed', 'rentUp', 'seize', 'wedSnub', 'fireTruck', 'score', 'week'];
   const ITEM = ['id', 'kind', 'tier', 'x', 'y', 'k', 'food', 'spoilAt', 'spoiled', 'meals', 'mealAt', 'ch', 'clog', 'broken', 'fixAt', 'burnt', 'fire'];
   const some = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
@@ -3135,7 +3147,7 @@ const Save = (() => {
       const look = { sex, style: one(l.style, HAIRS[sex]), hat: one(l.hat, HATS), eyes: one(l.eyes, EYES), mouth: one(l.mouth, MOUTHS), wear: one(l.wear, WEARS) };
       for (const k of ['hatc', 'hair', 'skin', 'shirt', 'bottom', 'shoe']) look[k] = hex(l[k]);
       return { name: s.name.trim().slice(0, 8), pers: one(s.pers, ['neat', 'lazy', 'hot', 'sunny']), look, x: num(s.x, 0, W - .01), y: num(s.y, 0, H - .01), dir: one(s.dir, [0, 1, 2, 3]),
-        needs: { hunger: num(s.needs.hunger, 0, 100), sleep: num(s.needs.sleep, 0, 100), bladder: num(s.needs.bladder, 0, 100) }, dirt: num(s.dirt, 0, 100), health: num(s.health, 0, 100), idle: 0, warned: {}, recent: [], queue: [],
+        needs: { hunger: num(s.needs.hunger, 0, 100), sleep: num(s.needs.sleep, 0, 100), bladder: num(s.needs.bladder, 0, 100), fun: typeof s.needs.fun === 'number' && isFinite(s.needs.fun) ? num(s.needs.fun, 0, 100) : 70 }, grump: !!s.grump,  dirt: num(s.dirt, 0, 100), health: num(s.health, 0, 100), idle: 0, warned: {}, recent: [], queue: [],
         skill: Math.floor(num(s.skill || 0, 0, 1000)), jobBan: num(s.jobBan || 0, 0, 1e9), offers: s.offers && Array.isArray(s.offers.ids) && s.offers.ids.every(i => JOBS[i]) ? { d: Math.floor(num(s.offers.d, 0, 1e6)), ids: s.offers.ids.slice(0, 3) } : null,
         job: s.job ? { id: one(s.job.id, Object.keys(JOBS)), warns: Math.floor(num(s.job.warns || 0, 0, 2)), ach: num(s.job.ach || 0, 0, 100), rank: Math.floor(num(s.job.rank || 0, 0, 2)), last: time(s.job.last), back: 0 } : null,
         moods: s.moods.slice(0, 40).map(m => { need(Object.hasOwn(MOOD, m.id)); return { id: m.id, until: time(m.until), plus: num(m.plus || 0, -300, 300) }; }) };
@@ -4933,7 +4945,7 @@ $('btnAdmin').onclick = () => {
     const slider = (s, key, label, now, lo = 0) => { const r = el('label', 'arow'), v = el('b'), i = el('input'); i.type = 'range'; i.min = lo; i.max = 100; i.value = Math.round(now); v.textContent = i.value; i.oninput = () => v.textContent = i.value; val[s.i + key] = i; r.append(el('span', '', label), i, v); return r; };
     for (const s of G.sims) {
       const g = el('fieldset', 'agroup'), lg = el('legend'); lg.textContent = s.name; g.append(lg);
-      for (const k of ['hunger', 'sleep', 'bladder']) g.append(slider(s, k, 'n_' + k, s.needs[k]));
+      for (const k of ['hunger', 'sleep', 'bladder', 'fun']) g.append(slider(s, k, 'n_' + k, s.needs[k]));
       g.append(slider(s, 'mood', 'n_mood', moodOf(s))); rows.push(g);
     }
     const both = el('fieldset', 'agroup'), bl = el('legend'); bl.textContent = G.sims.map(q => q.name).join(' · '); both.append(bl, slider({ i: 'w' }, 'rel', 'r_rel', G.rel, -100), slider({ i: 'w' }, 'rom', 'r_rom', G.rom)); rows.push(both);      // 두 사람 사이: 친밀도(-100~100), 설렘
@@ -4953,7 +4965,7 @@ $('btnAdmin').onclick = () => {
     $('adminBody').replaceChildren(...rows, m, evs, evb, tms, tmb);
     $('adminBtns').replaceChildren(button('big', 'u_admin_apply', () => {
       for (const s of G.sims) {
-        for (const k of ['hunger', 'sleep', 'bladder']) s.needs[k] = +val[s.i + k].value;
+        for (const k of ['hunger', 'sleep', 'bladder', 'fun']) s.needs[k] = +val[s.i + k].value;
         const want = +val[s.i + 'mood'].value; dropMood(s, 'cheat');
         if (Math.abs(want - moodOf(s)) >= 1) {        // 숨은 기분 하나로 원하는 값에 맞춤 (12시간 뒤 사라짐)
           const raw = 50 + s.moods.reduce((a, q) => a + moodVal(s, q.id), 0), d = want - raw;
