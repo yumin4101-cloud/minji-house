@@ -4816,7 +4816,8 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (ui.ghost) { cancelGhost(); shopTools(); } else if (!$('menu').hidden) closeMenu(); else if (ui.buy) toggleBuy(false); }
   if (e.code === 'KeyR') rotate();
   if (ui.buy) return;
-  if (e.code === 'Space') { e.preventDefault(); setSpeed(G.speed ? 0 : ui.last || 1, true); }
+  if (e.code === 'Space') { e.preventDefault(); const l = G.sims.filter(q => !q.dead && !q.gone), i = l.indexOf(ui.sel); if (l.length) selectSim(l[(i + 1) % l.length]); }      /* 스페이스 = 사람 바꾸기 (사용자 요청) */
+  if (e.key === '0') setSpeed(G.speed ? 0 : ui.last || 1, true);      /* 0 = 일시정지 / 다시 재생 */
   if (e.key === '1') setSpeed(1, true); if (e.key === '2') setSpeed(4, true); if (e.key === '3') setSpeed(14, true);
 });
 addEventListener('resize', resize);
