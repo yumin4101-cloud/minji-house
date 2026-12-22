@@ -76,7 +76,7 @@ button:disabled { opacity:.45; cursor:default; }
 
 #shopTop { display:flex; justify-content:space-between; align-items:center; gap:14px; margin-bottom:10px; min-height:36px; }
 #shopHelp { color:var(--soft); } #shopTools { display:flex; gap:8px; white-space:nowrap; }
-#shopTools button { background:#FBEBC8; } #shopTools button.on { background:var(--yellow); } #shopTools .big { background:var(--coral); padding:7px 16px; }
+#shopTools button { background:#FBEBC8; } #shopTools button.on { background:var(--yellow); } #shopTools .big { background:var(--coral); padding:7px 16px; } #shopTools button.ok { background:var(--coral); color:#fff; } #shopTools button.ok:disabled { background:#e6dcc8; color:#9b8f7c; cursor:default; }
 #catalog { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; }
 .it { flex:0 0 112px; background:#FBEBC8; border-radius:14px; padding:6px; font-size:12.5px; line-height:1.35; }
 .it.on { background:var(--yellow); } .it canvas { width:84px; height:72px; display:block; margin:0 auto 3px; }
@@ -314,12 +314,20 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 .repline { margin-top:6px; font-size:12.5px; display:flex; gap:6px; align-items:baseline; } .repline b { color:var(--deep); } .repline b.bad { color:#b0413e; }
 .bar b.rep { background:#7b8fd1; }
 
+/* 자리 잡은 가구 위 확인·취소 (사용자 요청) */
+#ghostBtns { position:fixed; z-index:6; display:flex; gap:10px; transform:translate(-50%, -100%); pointer-events:none; }
+#ghostBtns[hidden] { display:none; }
+#ghostBtns button { pointer-events:auto; width:44px; height:44px; border-radius:50%; border:2.5px solid var(--ink); font:800 22px/1 inherit; display:grid; place-items:center; box-shadow:0 3px 0 var(--ink); cursor:pointer; padding:0; }
+#ghostOk { background:#49a79b; color:#fff; } #ghostOk:disabled { background:#cfc6b4; color:#6f6656; cursor:default; opacity:1; box-shadow:none; transform:translateY(3px); }
+#ghostNo { background:#fff6e6; color:var(--ink); }
+
 </style>
 </head>
 <body>
 <canvas id="view"></canvas>
 
 <div id="pauseTag" hidden></div>
+<div id="ghostBtns" hidden><button id="ghostOk" aria-label="확인">✓</button><button id="ghostNo" aria-label="취소">✕</button></div>
 <div id="top" hidden>
   <div id="clock"></div>
   <div id="speeds" role="group" aria-label="속도">
@@ -638,7 +646,7 @@ const TEXT = {
   r_rel: ['120', OK, ['친밀도']], r_rom: ['121', OK, ['설렘']],
   u_buy: ['122', OK, ['가구']], u_live: ['123', OK, ['삶으로 돌아가기']], u_review: ['124', OK, ['문구 검토']],
   u_sell: ['125', OK, ['팔기']], u_move: ['126', OK, ['옮기기']], u_rotate: ['127', OK, ['돌리기 (R)']], u_ok: ['128', OK, ['확인']],
-  u_buyhelp: ['129', OK, ['가구를 골라 바닥에 놓으세요. 이미 놓여 있는 가구는 눌러서 옮기거나 팔 수 있습니다.']],
+  u_buyhelp: ['129', NEW, ['가구를 고르고 바닥을 눌러 자리를 잡은 뒤, 가구 위에 뜬 ✓를 누르세요. 이미 놓여 있는 가구는 눌러서 옮기거나 팔 수 있습니다.']],
   u_wd0: ['358', OK, ['월요일']], u_wd1: ['358', OK, ['화요일']], u_wd2: ['358', OK, ['수요일']], u_wd3: ['358', OK, ['목요일']], u_wd4: ['358', OK, ['금요일']], u_wd5: ['358', OK, ['토요일']], u_wd6: ['358', OK, ['일요일']],
   u_nojob: ['359', OK, ['백수']], u_jobhours: ['360', OK, ['평일 {a}시~{b}시']], u_warns: ['361', OK, ['경고 {n}회']],
   u_jobhead: ['362', OK, ['구인 공고']], u_jobwho: ['363', OK, ['{a}에게 딱 맞는 일자리를 찾았습니다. 골라보세요.']], u_jobpay: ['364', OK, ['일당 {a}']], u_jobpay0: ['365', OK, ['일당은 운에 달림']],
@@ -1075,7 +1083,7 @@ const TEXT = {
   u_help: ['820', OK, ['게임 방법']],
   w_score: ['821', OK, ['그리고 매주 목요일과 월요일 새벽, 누군가 당신의 삶에 점수를 매깁니다. 최고점을 노려보세요!']],
   hp_ctrl: ['822', OK, ['기본 조작']], hp_keys: ['1732', NEW, ['키보드']],
-  hb_keys: ['1733', NEW, ['스페이스: 다음 사람 고르기\n0: 멈추기 / 다시 재생\n1 · 2 · 3: 보통 · 빠르게 · 아주 빠르게\nQ · E: 시점 왼쪽 · 오른쪽으로 돌리기\nEsc: 메뉴 닫기. 가구 가게에서는 놓던 가구 취소, 한 번 더 누르면 가게 닫기\n가구 가게에서 R: 들고 있거나 고른 가구 돌리기\n가구 가게에서 Ctrl+Z (맥은 ⌘+Z): 방금 한 일 되돌리기\n키보드로도 인생은 되돌릴 수 없다는 사실 기억하세요!']],
+  hb_keys: ['1733', NEW, ['스페이스: 다음 사람 고르기\n0: 멈추기 / 다시 재생\n1 · 2 · 3: 보통 · 빠르게 · 아주 빠르게\nQ · E: 시점 왼쪽 · 오른쪽으로 돌리기\nEsc: 메뉴 닫기. 가구 가게에서는 놓던 가구 취소, 한 번 더 누르면 가게 닫기\n가구 가게에서 R: 들고 있거나 고른 가구 돌리기\n가구 가게에서 Enter: 자리 잡은 가구 놓기(✓)\n가구 가게에서 Ctrl+Z (맥은 ⌘+Z): 방금 한 일 되돌리기\n키보드로도 인생은 되돌릴 수 없다는 사실 기억하세요!']],
   w_howto: ['1734', OK, ['☰ 메뉴 화면에 \'게임 방법\'에서 게임하는 법을 알아보세요!']],
   hp_needs: ['823', OK, ['해야 할 일']],
   hp_job: ['824', OK, ['직업 구하기']],
@@ -3633,7 +3641,7 @@ function newGame(cfg) {
   rebuildWalls();
   G.sims = cfg.people.map((c, i) => makeSim(i, c));
   if (cfg.empty) { G.money += 500000; G.started = true; return; }      // 빈집으로 시작: 50만 원 더 (사용자 요청, 170만 → 220만)
-  G.money -= FURNISH_FEE;                                              // 자동 가구 배치 서비스
+  G.money -= FURNISH_FEE; G.money += 50000;      // 자동 가구 배치 서비스. 남는 돈 10만 → 15만 (사용자 요청, 서비스 값 160만은 그대로)
   addItem('bed', 0, 0, 0); addItem('bed', 0, 2, 0);
   const fr = addItem('fridge', 0, 5, 0); fr.food = 4; fr.spoilAt = G.T + 3 * 1440;
   addItem('stove', 0, 6, 0); addItem('table', 0, 5, 3);
@@ -6657,9 +6665,9 @@ function buildCatalog() {
   $('catalog').replaceChildren(...Object.keys(KINDS).flatMap(k => KINDS[k].tiers.map((q, i) => [q, i]).sort((a, b) => a[0].price - b[0].price).map(([q, i]) => {
     const b = el('button', 'it'), c = document.createElement('canvas'); c.width = 168; c.height = 144; thumb(c, k, i);
     const p = el('em'); p.textContent = won(q.price); b.append(c, el('span', '', 'i_' + k + i), p); b.dataset.k = k + i;
-    b.onclick = () => {      /* 한 번 누르면 설명, 같은 가구를 한 번 더 누르면 배치 (돈이 모자라면 설명 + 모자람 안내) (사용자 요청) */
+    b.onclick = () => {      /* 누르면 설명과 함께 바로 집음 (돈이 모자라면 설명 + 모자람 안내) */
       const poor = G.money < q.price;
-      if (ui.shopSel !== k + i) { ui.shopSel = k + i; document.querySelectorAll('#catalog .it.sel').forEach(e => e.classList.remove('sel')); b.classList.add('sel'); return info(poor ? [descOf(k, i), 'u_poor'] : descOf(k, i)); }
+      ui.shopSel = k + i; document.querySelectorAll('#catalog .it.sel').forEach(e => e.classList.remove('sel')); b.classList.add('sel');      /* 한 번만 눌러도 집음 (사용자 요청). 놓을 땐 자리 잡고 확인 */
       if (poor) { Sound.play('no'); return info([descOf(k, i), 'u_poor']); }
       cancelGhost(); ui.picked = null; ui.wall = null; ui.ghost = { kind: k, tier: i, x: 5, y: 6, k: 0, isNew: true }; info(descOf(k, i)); shopTools();
     };
@@ -6677,13 +6685,13 @@ function shopTools() {
   const out = [];
   // 벽 세우기 / 문 달기 (사용자 요청): 누른 도구로 칸 경계를 누르거나 끌면 세우고, 이미 있는 걸 누르면 허묾
   for (const [id, tool] of [['u_wall', 'wall'], ['u_door', 'door']]) { const b = button(ui.wall === tool ? 'on' : '', id, () => { cancelGhost(); ui.picked = null; ui.wall = ui.wall === tool ? null : tool; info(ui.wall ? 'u_wallhelp' : null); shopTools(); }); out.push(b); }
-  if (ui.ghost) out.push(button('', 'u_rotate', rotate), button('', 'u_cancel', () => { cancelGhost(); shopTools(); }));
+  if (ui.ghost) out.push(button('', 'u_rotate', rotate), button('', 'u_cancel', () => { cancelGhost(); shopTools(); }));      /* 확인(✓)·취소(✕)는 가구 위에 뜸 (사용자 요청) */
   if (ui.picked) { const f = ui.picked, b = button('', 'u_sell', () => sell(f)); b.append(' +' + won(tier(f).price * (f.burnt ? .1 : .7))); out.push(button('', 'u_rotate', rotate), button('', 'u_move', () => lift(f)), b); }
   if (undoStack.length) out.push(button('', 'u_undo', undo));
   out.push(button('big', 'u_live', () => toggleBuy(false))); $('shopTools').replaceChildren(...out);
 }
 function rotate() {
-  if (ui.ghost) { Sound.play('click'); ui.ghost.k = (ui.ghost.k + 1) % 4; return; }
+  if (ui.ghost) { Sound.play('click'); ui.ghost.k = (ui.ghost.k + 1) % 4; shopTools(); return; }
   // 놓인 가구는 그 자리에서 돌림. 자리가 안 되는 방향은 건너뜀
   const f = ui.picked; if (!ui.buy || !f) return; layoutChanged(f);
   for (let n = 1; n < 4; n++) if (canPlace({ ...f, id: 0, k: (f.k + n) % 4, self: f })) { f.k = (f.k + n) % 4; Sound.play('place'); layoutChanged(); return; }
@@ -6702,10 +6710,18 @@ function undo() {
 function sell(f) { const um = undoMark(); G.items = G.items.filter(q => q !== f); layoutChanged(f); G.money += tier(f).price * (f.burnt ? .1 : .7); Sound.play('coin'); undoPush(um); ui.picked = null; info(null); shopTools(); }
 function lift(f) { ui.moveMark = undoMark(); ui.origin = f; layoutChanged(f); G.items = G.items.filter(q => q !== f); ui.ghost = { ...f, isNew: false }; ui.picked = null; shopTools(); }
 function cancelGhost() { if (ui.ghost && !ui.ghost.isNew) { G.items.push(ui.origin); layoutChanged(); } ui.ghost = null; ui.moveMark = null; }
+// 자리 잡은 가구 위에 ✓ ✕ 버튼 (사용자 요청): 바닥을 한 번 눌러 자리를 잡으면 뜸
+$('ghostOk').onclick = () => { if (ui.ghost) dropGhost(); };
+$('ghostNo').onclick = () => { cancelGhost(); shopTools(); };
+(function ghostBtns() {
+  const b = $('ghostBtns'), g = ui.ghost, show = !!(g && g.pinned && ui.buy && G.started); if (b.hidden !== !show) b.hidden = !show;
+  if (show) { const [w, d] = size(g), [x, y] = P(g.x + w / 2, g.y + d / 2, 1.7); b.style.left = (x * view.zoom + view.x) + 'px'; b.style.top = (y * view.zoom + view.y) + 'px'; $('ghostOk').disabled = !canPlace(g); }
+  requestAnimationFrame(ghostBtns);
+})();
 function dropGhost() {
   const g = ui.ghost; if (!canPlace(g)) return Sound.play('no');
   Sound.play('place');
-  if (g.isNew) { const um = undoMark(); G.money -= KINDS[g.kind].tiers[g.tier].price; addItem(g.kind, g.tier, g.x, g.y, g.k); undoPush(um); if (G.money < KINDS[g.kind].tiers[g.tier].price) ui.ghost = null; }
+  if (g.isNew) { const um = undoMark(); G.money -= KINDS[g.kind].tiers[g.tier].price; addItem(g.kind, g.tier, g.x, g.y, g.k); undoPush(um); if (G.money < KINDS[g.kind].tiers[g.tier].price) ui.ghost = null; else g.pinned = false; }
   else { Object.assign(ui.origin, { x: g.x, y: g.y, k: g.k }); G.items.push(ui.origin); undoPush(ui.moveMark); ui.moveMark = null; ui.ghost = null; info(null); }
   layoutChanged(); shopTools();
 }
@@ -6758,7 +6774,7 @@ cv.onpointermove = e => {
   if (drag && (drag.far || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > (e.pointerType === 'touch' ? 10 : 6))) { drag.far = true; view.moved = true; view.x = drag.vx + e.clientX - drag.x; view.y = drag.vy + e.clientY - drag.y; keepView(); return; }
   if (!G.started) return;
   if (ui.buy && ui.wall) { ui.wallHover = edgeAt(e); cv.style.cursor = ui.wallHover ? 'crosshair' : 'default'; }
-  else if (ui.ghost) moveGhost(e);
+  else if (ui.ghost && !ui.ghost.pinned) moveGhost(e);
   else if (ui.hits.length) { const q = pickAt(ui, ...world(e)); cv.style.cursor = q.item || q.mess || (q.critter && !ui.buy) || (q.visitor && !ui.buy) || (q.mail && G.debt) || (q.sim && !ui.buy) ? 'pointer' : 'default'; }
 };
 // ───── 벽 세우기 (사용자 요청) ─────
@@ -6822,7 +6838,7 @@ cv.onpointerup = e => {
     if (n) { undoPush(p.um); rebuildWalls(); layoutChanged(); wallsDone(p.before); shopTools(); } return; }
   if (liftFinger(e)) return;
   const far = drag && drag.far; drag = null; if (far || !G.started) return;
-  if (ui.ghost) { moveGhost(e); return dropGhost(); }
+  if (ui.ghost) { moveGhost(e); ui.ghost.pinned = true; Sound.play('click'); return shopTools(); }
   if (!$('menu').hidden) return closeMenu();
   const q = pickAt(ui, ...world(e));
   if (ui.buy) { ui.picked = q.item || null; info(q.item ? 'd_' + q.item.kind : null); return shopTools(); }
@@ -6832,6 +6848,7 @@ cv.addEventListener('wheel', e => { e.preventDefault(); const z = clamp(view.zoo
 addEventListener('keydown', e => {
   if (!G.started || e.target.tagName === 'INPUT' || !$('modal').hidden || !$('review').hidden) return;
   if (e.key === 'Escape') { if (ui.ghost) { cancelGhost(); shopTools(); } else if (!$('menu').hidden) closeMenu(); else if (ui.buy) toggleBuy(false); }
+  if (ui.ghost && ui.ghost.pinned && e.key === 'Enter') { e.preventDefault(); dropGhost(); return; }      /* Enter = 확인 */
   if (ui.buy && e.code === 'KeyZ' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); undo(); return; }
   if (e.code === 'KeyR') rotate();
   if (e.code === 'KeyQ') turnView(-1); if (e.code === 'KeyE') turnView(1);      /* 시점 돌리기 */
