@@ -68,7 +68,7 @@ button:disabled { opacity:.45; cursor:default; }
 #menu button.love { color:#FFB9C4; }
 #tip { position:fixed; max-width:260px; background:var(--ink); color:#fff; border-radius:12px; padding:9px 13px; z-index:9; pointer-events:none; }
 #tip small { display:block; color:var(--yellow); font-weight:700; }
-#modal, #ask, #jobs, #admin, #review, #create { position:fixed; inset:0; background:rgba(58,42,44,.5); display:grid; place-items:center; z-index:10; padding:16px; overflow:auto; }
+#modal, #ask, #jobs, #admin, #help, #review, #create { position:fixed; inset:0; background:rgba(58,42,44,.5); display:grid; place-items:center; z-index:10; padding:16px; overflow:auto; }
 .card { background:var(--paper); border-radius:24px; padding:30px 32px 26px; width:min(430px,100%); text-align:center; box-shadow:0 7px 0 var(--ink); }
 .card p { font-size:18px; font-weight:700; line-height:1.6; margin:0 0 22px; text-wrap:balance; }
 
@@ -248,6 +248,35 @@ html { touch-action:pan-x pan-y; } #mini { display:none; }
 .tipbox .line { display:block; }
 .toast .thead { display:block; font-size:12.5px; color:var(--coral); margin-bottom:2px; }      /* 사건 알림 제목 '(사건) 발생' */
 
+/* 한 주 점수 */
+.week #modalText { text-align:left; }
+.week .scrow { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:7px 4px; border-bottom:1px dashed var(--line); font-size:15px; font-weight:600; }
+.week .scrow b { white-space:nowrap; font-size:16px; }
+.week .scrow.sum { border:0; font-weight:800; font-size:17px; padding-top:10px; }
+.week .scrow.me { background:#FBEBC8; border-radius:8px; font-weight:800; }
+.week .scrow.odd em { display:block; font-style:normal; font-weight:800; font-size:13px; color:var(--soft); }
+.week .scnote { margin-top:10px; font-size:14px; color:var(--soft); font-weight:600; }
+.week.welcome #modalText { text-align:center; }
+.week .sctitle { font-size:28px; font-weight:800; color:#C4553F; margin:-4px 0 12px; }
+/* 게임 방법 */
+#help .card { width:min(560px,100%); text-align:left; }
+#help h2 { text-align:center; }
+#helpTabs { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:6px 0 14px; }
+#helpTabs button { padding:6px 12px; font-size:14px; border-radius:999px; }
+#helpTabs button.on { background:var(--accent, #E8705A); color:#fff; }
+#helpBody { min-height:200px; font-size:15px; line-height:1.6; font-weight:600; }
+#helpBody p { margin:0 0 8px; }
+.home .tagline { margin:6px 0 0; text-align:center; font-size:clamp(15px,3.6vw,20px); font-weight:800; color:var(--ink); }
+#help h2 { font-size:26px; font-weight:800; margin:0 0 6px; }
+.week .sctitle.bad { color:#6B5B8C; }
+.week .scnick { margin:14px auto 0; padding:10px 14px; border:2px dashed var(--line); border-radius:12px; max-width:380px; }
+.week .scnick em { display:block; font-style:normal; font-size:12.5px; font-weight:800; color:var(--soft); }
+.week .scnick b { display:block; font-size:19px; font-weight:800; margin:2px 0 4px; }
+.week .scnick span { font-size:14px; font-weight:600; }
+#help.week h3, #help .week h3 { font-size:15px; font-weight:800; margin:16px 0 4px; }
+#help .week .sctitle, #help .week .scnick, #help .week > p { text-align:center; }
+#help .week #helpBody > p { text-align:center; }
+
 </style>
 </head>
 <body>
@@ -264,7 +293,7 @@ html { touch-action:pan-x pan-y; } #mini { display:none; }
   </div>
   <div id="money"></div>
 </div>
-<div id="corner" hidden><button id="btnMenu" aria-label="메뉴" aria-expanded="false" aria-controls="cornerMenu"><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div id="cornerMenu" hidden><button id="btnWill"></button><button id="btnSound"></button><button id="btnMusic"></button><button id="btnReview"></button><button id="btnAdmin"></button><button id="btnExit"></button></div></div>
+<div id="corner" hidden><button id="btnMenu" aria-label="메뉴" aria-expanded="false" aria-controls="cornerMenu"><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div id="cornerMenu" hidden><button id="btnHelp"></button><button id="btnLast"></button><button id="btnWill"></button><button id="btnSound"></button><button id="btnMusic"></button><button id="btnReview"></button><button id="btnAdmin"></button><button id="btnExit"></button></div></div>
 <div id="toasts" aria-live="polite"></div>
 
 <div id="panel" hidden>
@@ -289,6 +318,7 @@ html { touch-action:pan-x pan-y; } #mini { display:none; }
 <div id="modal" hidden><div class="card"><canvas id="hello" width="840" height="600" aria-hidden="true" hidden></canvas><h2 id="modalHead" hidden></h2><p id="modalText"></p><button id="modalOk" class="big"></button></div></div>
 <div id="ask" hidden><div class="card"><canvas id="askFace" width="400" height="400" aria-hidden="true"></canvas><h2 id="askHead"></h2><p id="askText"></p><div class="pair" id="askBtns"></div><div class="files" id="askFile"></div></div></div>
 <div id="jobs" hidden><div class="card"><h2 id="jobsHead"></h2><p id="jobsWho"></p><div id="jobsList"></div><div class="pair" id="jobsBtns"></div></div></div>
+<div id="help" hidden><div class="card"><h2 id="helpHead"></h2><div id="helpTabs"></div><div id="helpBody"></div><div class="pair" id="helpBtns"></div></div></div>
 <div id="admin" hidden><div class="card"><h2 id="adminHead"></h2><div id="adminBody"></div><div class="pair" id="adminBtns"></div></div></div>
 <div id="review" hidden><div class="sheet"><header></header><div id="reviewList"></div></div></div>
 <div id="create"></div>
@@ -794,6 +824,7 @@ const TEXT = {
   m_jealous: ['590', OK, ['질투']], md_jealous: ['590', OK, ['상대가 첫사랑과 문자하는 걸 봤어요. 아무 일 아니라는데요.']],
   m_free: ['591', OK, ['홀가분']], md_free: ['591', OK, ['첫사랑을 차단했어요. 이제야 진짜 끝났어요.']],
   ev_offwork: ['592', OK, ['{a}이(가) 퇴근했습니다. 오늘 일당은 {b}. 내일도 출근이라는 건 잠시 잊으세요.']],
+  ev_offwork_fri: ['592-2', OK, ['{a}이(가) 퇴근했습니다. 오늘 일당은 {b}. 월요일에 출근이라는 사실은 잠시 잊으세요.']],      // 금요일 (사용자 문장)
   a_gowork: ['593', OK, ['출근하기']],
   u_admin_event: ['512', OK, ['10분 뒤 사건 발생']], u_admin_evset: ['513', OK, ['10분 뒤에 사건이 일어납니다']],
   // ── 사건 결과 한 줄과 할 일 (events.js tracked) ──
@@ -811,7 +842,7 @@ const TEXT = {
   h_shop: ['638', OK, ['전화기를 통해 반품할 수 있어요. 반값만 돌려받지만요. 그냥 쓰셔도 돼요. 언젠가는 쓸 데가 있겠죠.']],
   h_coin: ['639', OK, ['소파를 선택해 더 뒤져 보세요. 운이 좋으면 더 나올지도 몰라요. 여섯 시간 안에요.']],
   h_noise: ['640', OK, ['사과하거나, 무시하거나, 더 시끄럽게 굴 수 있어요. 이웃과의 사이는 고르신 대로 흘러가요.']],
-  h_pudding: ['684', NEW, ['범인을 찾거나, 잊거나, 새로 사 오세요. 범인을 찾으면 속은 후련해도 사이가 틀어질 수 있어요.']],
+  h_pudding: ['684', OK, ['범인을 찾거나, 잊거나, 새로 사 오세요. 범인을 찾으면 속은 후련해도 사이가 틀어질 수 있어요.']],
   h_parcel: ['642', OK, ['열어 보거나 돌려줄 수 있어요. 열면 뭐가 나올지 모르고, 돌려주면 착한 사람이 되죠. 그게 다지만요.']],
   h_dinner: ['643', OK, ['갈지 말지 고르세요. 가면 돈과 시간이 들고, 안 가면 회사가 기억해 둘 거예요.']],
   h_invest: ['644', OK, ['넣을지 말지 고르세요. 원금 보장이라는 말은 보장되지 않는다는 것만 기억하시고요.']],
@@ -854,12 +885,371 @@ const TEXT = {
   u_happen: ['681', OK, ['{b} 발생']],
   ev_bitten: ['682', OK, ['카피바라를 쓰다듬으려 했지만 당신을 물었습니다. 카피바라도 화나면 문다구요!']],
   m_bitten: ['683', OK, ['물림']], md_bitten: ['683', OK, ['카피바라한테 물렸어요. 순한 얼굴에 속았어요.']],
-  ev_pudding_ask: ['685', NEW, ['{a}이(가) 아껴 둔 푸딩이 사라졌습니다. 냉장고 앞에서 한참을 서 있네요.']],
-  c_accuse: ['686', NEW, ['범인을 찾는다']],
-  c_letgo: ['687', NEW, ['잊어버린다']],
-  c_buynew: ['688', NEW, ['새로 사 온다']],
-  ev_pudding_letgo: ['689', NEW, ['{a}은(는) 푸딩을 잊기로 했습니다. 냉장고 문을 닫는 손이 살짝 떨렸지만요.']],
-  ev_pudding_new: ['690', NEW, ['{a}은(는) 편의점에서 푸딩을 새로 사 왔습니다. 3천 원. 이번엔 이름을 크게 써 뒀어요.']],
+  ev_pudding_ask: ['685', OK, ['{a}이(가) 아껴 둔 푸딩이 사라졌습니다. 냉장고 앞에서 한참을 서 있네요.']],
+  c_accuse: ['686', OK, ['범인을 찾는다']],
+  c_letgo: ['687', OK, ['잊어버린다']],
+  c_buynew: ['688', OK, ['새로 사 온다']],
+  ev_pudding_letgo: ['689', OK, ['{a}은(는) 푸딩을 잊기로 했습니다. 냉장고 문을 닫는 손이 살짝 떨렸지만요.']],
+  ev_pudding_new: ['690', OK, ['{a}은(는) 편의점에서 푸딩을 새로 사 왔습니다. 3천 원. 이번엔 이름을 크게 써 뒀어요.']],
+  ev_guest_in: ['691', OK, ['친척이 들어와 짐을 풀었습니다. 내일 아침에 간대요. 아마도요.']],
+  a_guesttalk: ['692', OK, ['친척과 대화하기']],
+  a_guestmoney: ['693', OK, ['용돈 달라고 하기']],
+  a_guestkick: ['694', OK, ['내보내기']],
+  ev_guest_talkbad: ['695', OK, ['{a}은(는) 친척과 이야기를 나눴습니다. 결혼은 언제 하냐, 월급은 얼마냐, 살은 왜 쪘냐. 질문이 끝이 없네요.']],
+  ev_guest_talkgood: ['696', OK, ['{a}은(는) 친척과 이야기를 나눴습니다. 어릴 적 사진 얘기에 의외로 웃음이 터졌어요. 이름은 끝내 못 물어봤지만요.']],
+  ev_guest_gave: ['697', OK, ['{a}이(가) 용돈을 부탁하자 친척이 5만 원을 꺼내 줬습니다. 체면이란 참 비싸죠.']],
+  ev_guest_nomoney: ['698', OK, ['{a}이(가) 용돈을 부탁하자 친척이 못 들은 척 TV 소리를 키웠습니다. 다 큰 어른이 뭘 바라냐는 듯이요.']],
+  ev_guest_kicked: ['699', OK, ['{a}이(가) 친척을 내보냈습니다. 친척은 짐을 챙기며 섭섭하다는 말을 세 번 했어요.']],
+  m_guestnice: ['700', OK, ['반가움']], md_guestnice: ['700', OK, ['이름도 모르는 친척인데, 이야기해 보니 나쁘지 않았어요.']],
+  en_friend: ['701', OK, ['친구 방문']],
+  ev_friend: ['702', OK, ['오랜만에 친구 {r}이(가) 찾아왔습니다! 근처에 왔다가 들렀다는데, 손에 든 건 캐리어네요. 하룻밤만 재워 달래요.']],
+  ev_friend_in: ['703', OK, ['{r}이(가) 들어와 짐을 풀었습니다. "편하게 있어"라는 말은 집주인이 하는 거 아니었나요?']],
+  ev_friend_stay: ['704', OK, ['{r}이(가) 하룻밤이 지났는데 갈 생각이 없어 보입니다. 이틀 더 있겠대요. 우정이 이렇게 무겁네요.']],
+  ev_friend_money: ['705', OK, ['{r}이(가) 떠나면서 신세 졌다며 {b}을(를) 두고 갔습니다. 다음에 또 온다는 뜻이겠죠.']],
+  ev_friend_bye: ['706', OK, ['{r}이(가) 떠났습니다. 쓰레기와 추억을 남기고요. 쓰레기가 조금 더 많네요.']],
+  ev_friend_gone: ['707', OK, ['{r}이(가) 문 앞에서 전화를 몇 번 걸다 돌아갔습니다. 진동 소리가 집 안에 울렸지만요.']],
+  ev_friend_busted: ['708', OK, ['없는 척 해보려고 했지만 {r}와(과) 창문 너머로 눈이 마주쳤습니다. 음, 이제 {a}은(는) 거짓말쟁이로 친구들 사이에 소문이 나겠죠.']],
+  a_friendtalk: ['709', OK, ['친구와 수다 떨기']],
+  a_friendmoney: ['710', OK, ['돈 빌려 달라고 하기']],
+  ev_friend_talkbad: ['711', OK, ['{a}은(는) {r}와(과) 수다를 떨었습니다. 대화의 절반은 {r}의 연애 상담이었어요. 나머지 절반도요.']],
+  ev_friend_talkgood: ['712', OK, ['{a}은(는) {r}와(과) 밤새 옛날 얘기를 했습니다. 그때 그 선생님 별명을 기억하는 건 둘뿐이네요.']],
+  ev_friend_gave: ['713', OK, ['{a}이(가) 돈을 빌려 달라고 하자 {r}이(가) 5만 원을 보내 줬습니다. 갚으라는 말은 없었어요. 아직은요.']],
+  ev_friend_nomoney: ['714', OK, ['{a}이(가) 돈을 빌려 달라고 하자 {r}이(가) 갑자기 화장실에 갔습니다. 30분째 안 나오네요.']],
+  ev_friend_kicked: ['715', OK, ['{a}이(가) {r}을(를) 내보냈습니다. {r}은(는) 단톡방 프로필 사진을 바꿨어요. 의미심장하게요.']],
+  h_friend: ['716', OK, ['대접하거나 없는 척하세요. 대접하면 친구를 눌러 수다를 떨거나 돈을 빌려 달라고 할 수 있어요. 내보낼 수도 있고요.']],
+  m_friendstay: ['717', OK, ['얹혀사는 친구']], md_friendstay: ['717', OK, ['친구가 집에 머무는 중이에요. 반갑긴 한데, 냉장고가 비어 가요.']],
+  sc_head: ['718', OK, ['새로운 한 주가 되었습니다!']],
+  sc_head_mid: ['926', OK, ['벌써 목요일입니다!']],
+  sc_intro_mid: ['927', OK, ['월요일부터 지금까지의 점수를 계산해볼까요? 누가 매기냐고요? 그건 묻지 마세요.']],
+  u_admin_wed19: ['928', OK, ['수요일 저녁 7시 (채점 7시간 전)']],
+  sc_soon: ['929', OK, ['오늘은 종합 순위를 채점하는 날입니다! 02시에 결과가 나와요. 두근두근!']],      // 사용자 문장 (맞춤법만)
+  sc_intro: ['719', OK, ['목요일부터 지금까지의 점수를 계산해볼까요?']],
+  sc_next: ['720', OK, ['다음']],
+  sc_pts: ['721', OK, ['{n}점']],
+  sc_main_head: ['722', OK, ['기본 점수']],
+  sc_money: ['723', OK, ['지난 채점 이후 번 돈 {b}']],
+  sc_miss: ['724', OK, ['욕구를 바닥까지 내버려 둔 횟수 {n}번']],
+  sc_big: ['725', OK, ['화장실 사고·기절·쓰러짐 {n}번']],
+  sc_rel: ['726', OK, ['관계도 지수 {n}']],
+  sc_sub: ['727', OK, ['합계']],
+  sc_odd_head: ['728', OK, ['내맘대로 점수']],
+  sc_odd_none: ['729', OK, ['그동안 너무 평범하게 사셨네요. 채점할 게 없습니다. 이것도 재능이에요.']],
+  sc_rank_head: ['730', OK, ['동네 순위']],
+  sc_rank_me: ['731', OK, ['{n}위 우리 집']],
+  sc_rank_nb: ['732', OK, ['{n}위 {r}']],
+  sc_rank_1: ['733', OK, ['1위입니다! 상품은 없어요. 이웃들의 질투가 상품이죠.']],
+  sc_rank_mid: ['734', OK, ['애매한 순위네요. 반상회에서 아무도 말을 안 거는 딱 그 정도예요.']],
+  sc_rank_last: ['735', OK, ['꼴찌입니다. 이웃들이 우리 집 얘기로 단톡방을 만들었대요.']],
+  sc_title_q: ['819', OK, ['\'{b}\'']],
+  sc_total_head: ['736', OK, ['누적 점수']],
+  sc_up_head: ['737', OK, ['새 칭호!']],
+  sc_week: ['738', OK, ['이번 점수는 {n}.']],
+  sc_total: ['739', OK, ['누적 총점 {n}점. 칭호는 그대로예요. 조금만 더 분발하세요.']],
+  sc_up: ['740', OK, ['누적 총점 {n}점! 이제부터 이렇게 불립니다. 축하해요! 축하할 일이 맞는지는 모르겠지만…']],
+  sc_nb1: ['741', OK, ['302호 김씨네']],
+  sc_nb2: ['742', OK, ['옆집 (시끄러운 그 집)']],
+  sc_nb3: ['743', OK, ['반지하 박씨네']],
+  sc_nb4: ['744', OK, ['옥탑방 청년']],
+  sc_nb5: ['745', OK, ['1층 할머니댁']],
+  sc_nb6: ['746', OK, ['택배 잘못 시켰던 그 집']],
+  sc_t0: ['747', OK, ['이사 온 사람']],
+  sc_t1: ['748', OK, ['동네 신입']],
+  sc_t2: ['749', OK, ['분리수거 담당']],
+  sc_t3: ['750', OK, ['반상회 단골']],
+  sc_t4: ['751', OK, ['아파트 유명인']],
+  sc_t5: ['752', OK, ['동네 전설']],
+  sc_t6: ['753', OK, ['구청장 후보']],
+  sc_t7: ['754', OK, ['살아 있는 민원']],
+  sn_toilet: ['755', OK, ['변기 창의력상']],
+  sl_toilet: ['756', OK, ['변기를 {n}번 막았습니다. 남들은 생각도 못 할 방법이었어요.']],
+  sn_spoil: ['757', OK, ['냉장고 생태계 보존상']],
+  sl_spoil: ['758', OK, ['냉장고에서 음식이 {n}번 썩었습니다. 새 생명이 자랄 터전을 마련하셨네요.']],
+  sn_capy: ['759', OK, ['카피바라 외교상']],
+  sl_capy: ['760', OK, ['카피바라를 {n}번 쓰다듬었습니다. 이 게임 개발자도 만족스럽대요.']],
+  sn_roachname: ['761', OK, ['바퀴벌레 작명가상']],
+  sl_roachname: ['762', OK, ['바퀴벌레 {n}마리에게 이름을 지어 줬습니다. 족보라도 만드실 건가요?']],
+  sn_roachlive: ['763', OK, ['바퀴벌레 공존상']],
+  sl_roachlive: ['764', OK, ['지금 집에 바퀴벌레 {n}마리가 함께 살고 있습니다. 월세 좀 나눠 내자고 하시죠?']],
+  sn_sofa: ['765', OK, ['소파 합체 지수']],
+  sl_sofa: ['766', OK, ['소파에 {n}시간 앉아 있었습니다. 이제 소파가 당신 모양이에요.']],
+  sn_bed: ['767', OK, ['침대 충성도']],
+  sl_bed: ['768', OK, ['{n}시간을 잠으로 보냈습니다. 침대가 당신만 기다려요.']],
+  sn_tv: ['769', OK, ['TV 박사 학위']],
+  sl_tv: ['770', OK, ['TV를 {n}시간 봤습니다. 논문 내도 승인 나겠는데요.']],
+  sn_cry: ['771', OK, ['샤워실 눈물 지수']],
+  sl_cry: ['772', OK, ['샤워하며 {n}번 울었습니다. 물값에 눈물값도 포함이에요.']],
+  sn_cold: ['773', OK, ['찬물 수행상']],
+  sl_cold: ['774', OK, ['찬물로 {n}번 씻었습니다. 득도가 머지않았어요.']],
+  sn_dish: ['775', OK, ['설거지 미루기상']],
+  sl_dish: ['776', OK, ['바닥에 그릇이 {n}개 쌓여 있습니다. 내일의 내가 하겠죠.']],
+  sn_trash: ['777', OK, ['쓰레기 수집가상']],
+  sl_trash: ['778', OK, ['집에 쓰레기가 {n}개 있습니다. 컬렉션이 꽤 훌륭해요.']],
+  sn_shop: ['779', OK, ['홈쇼핑 VIP']],
+  sl_shop: ['780', OK, ['홈쇼핑에 넘어가 {n}번 구매했습니다. 쇼 호스트가 이름 외우겠어요, 아주.']],
+  sn_dig: ['781', OK, ['소파 밑 탐험가']],
+  sl_dig: ['782', OK, ['소파 밑에서 {n}번 돈을 찾았습니다. 은행보다 이자가 좋네요.']],
+  sn_scam: ['783', OK, ['사기 전화 단골상']],
+  sl_scam: ['784', OK, ['사기 전화를 {n}번 상대했습니다. 그쪽 업계에서 유명인이에요.']],
+  sn_nopickup: ['785', OK, ['전화 무시 철학자']],
+  sl_nopickup: ['786', OK, ['전화를 {n}번 안 받았습니다. 받지 않으면 존재하지 않는 거죠.']],
+  sn_host: ['787', OK, ['손님 접대왕']],
+  sl_host: ['788', OK, ['손님을 {n}번 대접했습니다. 냉장고가 기억할 거예요.']],
+  sn_hide: ['789', OK, ['없는 척 연기상']],
+  sl_hide: ['790', OK, ['없는 척을 {n}번 성공했습니다. 연기 학원 안 다니셨죠?']],
+  sn_firewatch: ['791', OK, ['불멍 마스터']],
+  sl_firewatch: ['792', OK, ['불난 걸 {n}번 구경했습니다. 마음이 참 따뜻해지셨겠어요.']],
+  sn_firecall: ['793', OK, ['소방서 VIP']],
+  sl_firecall: ['794', OK, ['소방서에 {n}번 전화했습니다. 소방관님들이 안부를 묻네요.']],
+  sn_thief: ['795', OK, ['도둑 후원자상']],
+  sl_thief: ['796', OK, ['도둑에게 {n}번 털렸습니다. 지역 경제에 이바지하셨어요.']],
+  sn_feed: ['797', OK, ['고양이 집사 지망생']],
+  sl_feed: ['798', OK, ['고양이 밥을 {n}번 줬습니다. 고양이는 당신 이름도 몰라요.']],
+  sn_scratch: ['799', OK, ['할큄 수집상']],
+  sl_scratch: ['800', OK, ['고양이에게 {n}번 할퀴었습니다. 훈장이라고 생각하세요.']],
+  sn_bitten: ['801', OK, ['카피바라 맛집상']],
+  sl_bitten: ['802', OK, ['카피바라에게 {n}번 물렸습니다. 맛있다는 소문이 났나 봐요.']],
+  sn_adult: ['803', OK, ['어른의 대화 성실상']],
+  sl_adult: ['804', OK, ['어른의 대화를 {n}번 나눴습니다. 자세한 내용은 검열됐어요.']],
+  sn_fight: ['805', OK, ['스포츠맨십상']],
+  sl_fight: ['806', OK, ['{n}번 싸웠습니다. 승패는 아무도 모르고요.']],
+  sn_late: ['807', OK, ['지각 예술가상']],
+  sl_late: ['808', OK, ['{n}번 지각했습니다. 시간은 상대적인 거니까요.']],
+  sn_dinner: ['809', OK, ['회식 생존자상']],
+  sl_dinner: ['810', OK, ['회식에 {n}번 끌려갔습니다. 용케도 살아 돌아오셨네요.']],
+  sn_wed: ['811', OK, ['축의금 짠돌이상']],
+  sl_wed: ['812', OK, ['축의금을 5천 원만 {n}번 냈습니다. 신랑 신부가 아직도 이야기한대요.']],
+  sn_pudding: ['813', OK, ['푸딩 탐정상']],
+  sl_pudding: ['814', OK, ['푸딩 범인을 {n}번 찾았습니다. 명탐정은 늘 외로운 법이죠.']],
+  u_admin_time: ['815', OK, ['이 시각으로 건너뛰기']],
+  u_admin_sat1: ['816', OK, ['토요일 새벽 1시']],
+  u_admin_sun19: ['817', OK, ['일요일 저녁 7시 (채점 7시간 전)']],
+  u_admin_timeset: ['818', OK, ['건너뛰었습니다']],
+  u_help: ['820', OK, ['게임 방법']],
+  w_score: ['821', OK, ['그리고 매주 목요일과 월요일 새벽, 누군가 당신의 삶에 점수를 매깁니다. 최고점을 노려보세요!']],
+  hp_ctrl: ['822', OK, ['기본 조작']],
+  hp_needs: ['823', OK, ['해야 할 일']],
+  hp_job: ['824', OK, ['직업 구하기']],
+  hp_bill: ['825', OK, ['고지서']],
+  hp_event: ['826', OK, ['사건 발생과 대처']],
+  hp_buy: ['827', OK, ['가구 사기']],
+  hp_score: ['828', OK, ['점수 채점']],
+  hb_ctrl: ['829', OK, ['패널에 얼굴을 누르면 그 사람을 고릅니다.\n고른 다음 가구, 바닥, 다른 사람을 누르면 할 수 있는 일이 나와요. 고르면 시킨 대로 합니다. 기분이 썩 나쁘지 않다면요.\n아래 패널에서 욕구·기분·직업·관계를 볼 수 있어요.\n위쪽 버튼으로 시간을 멈추거나 빠르게 감을 수 있습니다. 인생도 이렇게 감을 수 있으면 좋을 텐데요.\n☰ 메뉴의 자유의지를 끄면, 시키지 않은 일은 하지 않습니다.']],
+  hb_needs: ['830', OK, ['식욕, 수면욕, 용변. 아래 패널의 막대가 줄어들기 전에 채워 주세요.\n막대가 바닥나면 화장실 사고가 나거나 쓰러집니다. 점수도 깎이고요.\n기분도 챙겨 주세요. 기분이 나쁘면 일도 사랑도 잘 안 됩니다. 기분 탭에서 왜 그런지 볼 수 있어요.\n둘 사이의 친밀도와 설렘도 신경 쓰세요. 같이 사는 사람과 사이가 나쁘면 집이 꽤 좁게 느껴지거든요.\n자유의지가 켜져 있으면 알아서 먹고 자고 씻습니다. 알아서 엉망으로 살기도 하고요.']],
+  hb_job: ['831', OK, ['컴퓨터를 누르고 \'일자리 찾기\'를 고르면 구인 공고 세 개가 뜹니다. 하나를 골라 지원하세요.\n출근 한 시간 전에 알림이 옵니다. 그때부터 캐릭터를 눌러 \'출근하기\'를 고를 수 있어요.\n한 시간 넘게 늦으면 지각, 세 시간이 지나도 안 나가면 결근입니다. 경고가 세 번 쌓이면 잘려요.\n열심히 다니다 보면 승진도 합니다. 월급이 오르죠. 일도 늘고요.']],
+  hb_bill: ['832', OK, ['매주 토요일 아침 8시에 고지서가 옵니다. 월세 23만 원과 공과금 7만 원, 모두 30만 원이에요.\n집 앞 우편함을 누르고 \'고지서 내기\'를 고르세요. 돈이 모자라면 낼 수 없습니다. 당연한 거 아니에요?\n안 내고 버티면 하루 뒤 물, 이틀 뒤 가스, 사흘 뒤 전기가 끊겨요. 더 버티면 빨간 딱지가 붙을 수도 있고요.\n집주인이 찾아와 월세를 올리기도 합니다. 집주인 마음이니까요.']],
+  hb_event: ['833', OK, ['하루에도 몇 번씩 크고 작은 사건이 생깁니다. 바퀴벌레, 막힌 변기, 손님, 도둑, 불…\n사건이 생기면 소리와 함께 알림이 뜹니다. 알림 아래 상자에 대처 방법이 적혀 있어요.\n대부분은 문제가 된 것을 눌러서 해결합니다. 바퀴벌레를 누르면 잡거나 이름을 지어 줄 수 있죠.\n가끔은 선택 창이 떠서 직접 골라야 해요. 고르기 전까지는 시간이 멈춥니다. 천천히 고민하세요. 어차피 다 비슷하게 망하니까요. 어디 알아서 잘 해결해보세요.']],
+  hb_buy: ['834', OK, ['오른쪽 아래 소파 버튼을 누르면 가구 가게가 열립니다.\n가구를 한 번 누르면 설명이 나오고, 한 번 더 누르면 놓을 수 있어요. 돈이 모자라도 설명은 볼 수 있습니다. 구경은 공짜니까요.\nR 키로 돌릴 수 있어요. 가게가 열려 있을 때 이미 놓은 가구를 누르면 옮기거나 팔 수 있습니다.\n비싼 가구일수록 욕구를 빨리 채워 줍니다. 대신 통장이 빨리 비죠.']],
+  hb_score: ['835', OK, ['일주일에 두 번, 목요일과 월요일 새벽 2시에 그동안의 삶에 점수를 매깁니다.\n기본 점수: 번 돈(1만 원당 1점), 욕구를 바닥까지 내버려 둔 횟수(감점), 둘의 관계도.\n내맘대로 점수: 지금까지 있었던 일을 전부 모아서 점수가 제일 높은 다섯 가지. 지난번에 받은 상은 이번엔 쉬어요. 변기를 막아도, 바퀴벌레와 살아도 점수가 됩니다.\n동네 순위: 이웃집들과 이번 주 점수를 겨룹니다. 이웃들이 뭘 했는지는 아무도 몰라요.\n칭호: 점수가 쌓이면 칭호가 올라갑니다. \'이사 온 사람\'에서 시작해서… 끝까지 가 보세요.']],
+  u_tagline: ['836', OK, ['이번 주의 최고 생활점수는 누구일까요?']],      // 사용자 문장
+  sn_squash: ['837', OK, ['바퀴벌레 학살자상']],
+  sl_squash: ['838', OK, ['바퀴벌레를 {n}번 처치했습니다. 그들의 세계에선 전설로 남을 거예요.']],
+  sn_squashmiss: ['839', OK, ['헛스윙 장인상']],
+  sl_squashmiss: ['840', OK, ['바퀴벌레를 {n}번 놓쳤습니다. 바퀴벌레가 당신을 응원하고 있어요.']],
+  sn_plunge: ['841', OK, ['뚫어뻥 기사상']],
+  sl_plunge: ['842', OK, ['변기를 {n}번 뚫었습니다. 이 집의 진정한 영웅이에요.']],
+  sn_atespoiled: ['843', OK, ['강철 위장상']],
+  sl_atespoiled: ['844', OK, ['상한 음식을 {n}번 먹었습니다. 위장은 아직 화해할 생각이 없대요.']],
+  sn_rage: ['845', OK, ['분노 조절 실패상']],
+  sl_rage: ['846', OK, ['화가 나서 물건을 {n}번 부쉈습니다. 스트레스는 풀렸고 돈은 날아갔죠.']],
+  sn_firstlove: ['847', OK, ['첫사랑 답장상']],
+  sl_firstlove: ['848', OK, ['첫사랑에게 {n}번 답장했습니다. 같이 사는 사람은 이 사실을 모릅니다. 아마도요.']],
+  sn_invest: ['849', OK, ['투자의 귀재상']],
+  sl_invest: ['850', OK, ['{n}번 투자했습니다. 결과는 묻지 않을게요. 용기에 드리는 점수예요.']],
+  sn_noise: ['851', OK, ['층간소음 외교상']],
+  sl_noise: ['852', OK, ['옆집과 {n}번 소음으로 얽혔습니다. 벽 너머 우정이 싹트고 있어요.']],
+  sn_parcel: ['853', OK, ['미스터리 택배상']],
+  sl_parcel: ['854', OK, ['정체불명의 택배를 {n}번 받았습니다. 주문한 기억은 없는데 말이죠.']],
+  sn_seize: ['855', OK, ['빨간 딱지 수집상']],
+  sl_seize: ['856', OK, ['빨간 딱지를 {n}번 받았습니다. 가구들이 한껏 빨개졌어요.']],
+  sn_cut: ['857', OK, ['단수 생존자상']],
+  sl_cut: ['858', OK, ['물·가스·전기가 {n}번 끊겼습니다. 문명 없이도 살아남으셨네요.']],
+  sn_overtime: ['859', OK, ['야근 전문가상']],
+  sl_overtime: ['860', OK, ['{n}번 야근했습니다. 회사는 당신을 가족처럼 생각해요. 부려 먹기 좋은 가족이요.']],
+  sn_delivery: ['861', OK, ['배달앱 VIP']],
+  sl_delivery: ['862', OK, ['배달 음식을 {n}번 시켰습니다. 라이더님이 집 앞 계단을 외웠대요.']],
+  sn_mom: ['863', OK, ['엄마 전화 효자상']],
+  sl_mom: ['864', OK, ['엄마에게 {n}번 전화했습니다. 통화의 절반은 잔소리였지만요.']],
+  sn_selfhelp: ['865', OK, ['자기계발 중독상']],
+  sl_selfhelp: ['866', OK, ['자기계발서를 {n}번 읽었습니다. 계발된 건 아직 잘 모르겠어요.']],
+  sn_prank: ['867', OK, ['장난꾸러기상']],
+  sl_prank: ['868', OK, ['{n}번 장난을 쳤습니다. 같이 사는 사람의 인내심도 점수를 받아야 해요.']],
+  sn_skinship: ['869', OK, ['스킨십 과잉상']],
+  sl_skinship: ['870', OK, ['포옹과 키스를 {n}번 했습니다. 바퀴벌레들이 민망해서 고개를 돌렸어요.']],
+  sn_clean: ['871', OK, ['깔끔쟁이상']],
+  sl_clean: ['872', OK, ['{n}번 청소했습니다. 그래도 집은 왜 늘 그대로일까요.']],
+  sn_police: ['873', OK, ['경찰서 단골상']],
+  sl_police: ['874', OK, ['경찰을 {n}번 불렀습니다. 담당 경찰관이 생겼어요.']],
+  sn_repair: ['875', OK, ['수리공 단골상']],
+  sl_repair: ['876', OK, ['수리공을 {n}번 불렀습니다. 명절 선물이라도 보내야겠어요.']],
+  sn_furn: ['877', OK, ['가구 수집가상']],
+  sl_furn: ['878', OK, ['집에 가구가 {n}개 있습니다. 하나에 2점씩 드려요. 별일 없던 주에 드리는 위로 점수예요.']],
+  sn_mood: ['879', OK, ['그냥 기분이다 점수']],
+  sl_mood: ['880', OK, ['이유는 없습니다. 그냥 채점하는 사람 기분이 좋아서요.']],
+  sn_badmood: ['881', OK, ['기분이 나빠서 점수']],
+  sl_badmood: ['882', OK, ['채점하는 사람 기분이 나빠서 깎았습니다. 그런 날도 있잖아요.']],
+  sn_bank: ['883', OK, ['통장 잔고상']],
+  sl_bank: ['884', OK, ['통장에 {n}만 원이 남아 있습니다. 남아 있다는 게 중요하죠.']],
+  sn_breath: ['885', OK, ['숨쉬기 개근상']],
+  sl_breath: ['886', OK, ['{n}일 내내 숨을 쉬셨습니다. 하루도 빠짐없이요. 대단해요.']],
+  sn_avgmood: ['887', OK, ['평균 기분상']],
+  sl_avgmood: ['888', OK, ['두 사람의 평균 기분이 {n}입니다. 숫자로 보니 좀 슬프네요.']],
+  sc_tn1: ['889', OK, ['마이너스 인생 입문']],
+  sc_tn2: ['890', OK, ['동네 걱정거리']],
+  sc_tn3: ['891', OK, ['반상회 안건']],
+  sc_tn4: ['892', OK, ['동네 최고의 민폐']],
+  sc_down: ['893', OK, ['누적 총점 {n}점… 칭호가 바뀌었습니다. 좋은 쪽은 아니고요.']],
+  sc_nick_head: ['894', OK, ['이번 주 별명']],
+  sc_nick_q: ['895', OK, ['\'{b}\'']],
+  nk_beggar: ['896', OK, ['동네 최고의 거지']],
+  nr_beggar: ['897', OK, ['통장에 3만 원도 안 남았어요. 동전 소리가 제일 반가운 나날이었죠.']],
+  nk_leech: ['898', OK, ['동네 최고의 빈대']],
+  nr_leech: ['899', OK, ['손님에게 손을 벌렸습니다. 체면은 냉장고에 넣어 두셨나 봐요.']],
+  nk_neet: ['900', OK, ['놀라울 정도로 니트족']],
+  nr_neet: ['901', OK, ['그동안 번 돈이 거의 없습니다. 직업도 없고요. 놀라울 정도로요.']],
+  nk_mess: ['902', OK, ['엉망으로 살았음 청년']],
+  nr_mess: ['903', OK, ['욕구를 바닥까지 내버려 둔 게 한두 번이 아니에요. 사는 게 아니라 버틴 거죠.']],
+  nk_debtor: ['904', OK, ['월세 체납왕']],
+  nr_debtor: ['905', OK, ['고지서가 아직 우편함에서 울고 있어요.']],
+  nk_sofa: ['906', OK, ['소파와 결혼한 사람']],
+  nr_sofa: ['907', OK, ['소파에 붙어 사셨습니다. 축의금은 리모컨으로 받을게요.']],
+  nk_sleepy: ['908', OK, ['잠으로 시간 순삭']],
+  nr_sleepy: ['909', OK, ['깨어 있던 시간보다 잔 시간이 훨씬 길어요. 깨어 있던 게 더 신기할 정도예요.']],
+  nk_workaholic: ['910', OK, ['통장만 보고 사는 사람']],
+  nr_workaholic: ['911', OK, ['돈을 정말 많이 벌었습니다. 쓸 시간은 없었겠지만요.']],
+  nk_lovebirds: ['912', OK, ['깨 볶는 집']],
+  nr_lovebirds: ['913', OK, ['둘이 너무 붙어 다녔습니다. 이웃들이 창문을 닫았어요.']],
+  nk_war: ['914', OK, ['전쟁 중인 집']],
+  nr_war: ['915', OK, ['세 번 넘게 싸웠습니다. 휴전 협정이 시급해요.']],
+  nk_roachfriend: ['916', OK, ['바퀴벌레의 절친']],
+  nr_roachfriend: ['917', OK, ['바퀴벌레 다섯 마리 넘게 함께 삽니다. 이쯤 되면 가족이죠.']],
+  nk_dump: ['918', OK, ['쓰레기장 관리인']],
+  nr_dump: ['919', OK, ['바닥에 그릇과 쓰레기가 열 개 넘게 굴러다녀요. 발 디딜 곳이 예술이에요.']],
+  nk_shopaholic: ['920', OK, ['택배 기사님의 단골']],
+  nr_shopaholic: ['921', OK, ['홈쇼핑과 택배가 세 번 넘게 왔습니다. 현관이 창고가 됐어요.']],
+  nk_disaster: ['922', OK, ['걸어 다니는 재난']],
+  nr_disaster: ['923', OK, ['불, 도둑, 단수, 압류 중 두 개 넘게 겪었습니다. 이 집에 무슨 일이 있는 걸까요.']],
+  nk_plain: ['924', OK, ['평범함의 끝판왕']],
+  nr_plain: ['925', OK, ['특별한 일이 하나도 없었습니다. 이것도 어려운 일이에요.']],
+  sn_adulttoilet: ['930', OK, ['변기 위의 로맨스상']],
+  sl_adulttoilet: ['931', OK, ['변기에서 어른의 대화를 {n}번 나눴습니다. 위생 점수는 따로 매기지 않을게요.']],
+  sn_adultfloor: ['932', OK, ['방바닥 모험가상']],
+  sl_adultfloor: ['933', OK, ['맨바닥에서 어른의 대화를 {n}번 나눴습니다. 허리는 괜찮으세요?']],
+  sn_adultsofa: ['934', OK, ['소파 위의 비밀상']],
+  sl_adultsofa: ['935', OK, ['소파에서 어른의 대화를 {n}번 나눴습니다. 손님이 앉기 전에 꼭 닦아 두세요.']],
+  sn_adultbed: ['936', OK, ['정석파상']],
+  sl_adultbed: ['937', OK, ['침대에서 어른의 대화를 {n}번 나눴습니다. 가장 평범한 선택이죠. 그래서 점수도 평범해요.']],
+  a_massage: ['938', OK, ['안마해 주기']],
+  a_gossip: ['939', OK, ['이웃 뒷담화']],
+  s_massageno: ['940', OK, ['아파!', '거기 아니야.', '손이 왜 이렇게 매워?']],
+  s_gossipno: ['941', OK, ['그건 좀 심하다.', '그 사람 좋던데?', '남 얘기 그만해.']],
+  a_kick: ['942', OK, ['이불킥 하기']],
+  a_midnight: ['943', OK, ['야식 털기']],
+  a_stalk: ['944', OK, ['첫사랑 SNS 염탐']],
+  ev_stalk_bad: ['945', OK, ['{a}은(는) 첫사랑의 SNS를 30분 동안 염탐했습니다. 결혼했고, 애도 있고, 집도 넓네요. 그만 보세요.']],
+  ev_stalk_good: ['946', OK, ['{a}은(는) 첫사랑의 SNS를 30분 동안 염탐했습니다. 머리가 좀 빠졌더라고요. 묘하게 위로가 되네요.']],
+  m_kicked: ['947', OK, ['이불킥 후련함']], md_kicked: ['947', OK, ['어제 한 말이 떠올라 이불을 찼어요. 이불은 잘못이 없지만 속은 시원하네요.']],
+  m_midnight: ['948', OK, ['야식의 행복']], md_midnight: ['948', OK, ['밤에 먹는 건 왜 이렇게 맛있을까요. 내일 아침 거울은 생각하지 마세요.']],
+  m_snoopbad: ['949', OK, ['염탐 후유증']], md_snoopbad: ['949', OK, ['첫사랑은 잘 살고 있었어요. 너무 잘요.']],
+  m_snoopgood: ['950', OK, ['묘한 위로']], md_snoopgood: ['950', OK, ['첫사랑도 세월은 못 피했네요. 사람이 이러면 안 되는데.']],
+  m_freefood: ['951', OK, ['공짜 밥']], md_freefood: ['951', OK, ['남의 음식이 제일 맛있다더니, 사실이었어요.']],
+  m_returnfood: ['952', OK, ['양심 지킴']], md_returnfood: ['952', OK, ['배고팠지만 음식을 돌려줬어요. 배는 고픈데 마음은 배불러요. 조금요.']],
+  m_lucky: ['953', OK, ['복권 당첨']], md_lucky: ['953', OK, ['50만 원이 생겼어요! 인생 역전까진 아니고 인생 조금 앞으로 정도요.']],
+  m_lottolose: ['954', OK, ['꽝']], md_lottolose: ['954', OK, ['역시 꽝이에요. 혹시나 했던 그 1초가 제일 행복했죠.']],
+  m_mlm: ['955', OK, ['다단계 가입']], md_mlm: ['955', OK, ['10만 원을 내고 \'대표님\'이 됐어요. 아래에 아무도 없는 대표님이요.']],
+  en_wrongfood: ['958', OK, ['잘못 온 배달']],
+  ev_wrongfood: ['959', OK, ['{a}의 앞으로 시킨 적 없는 치킨이 배달됐습니다. 아직 따끈해요. 주인은 연락이 없고요.']],
+  h_wrongfood: ['960', OK, ['먹거나 돌려주세요. 먹으면 배는 부르지만 주인이 찾아올 수도 있어요. 돌려주면 착한 사람이 되고요. 배는 고프지만요.']],
+  c_eatit: ['961', OK, ['먹는다']],
+  c_returnit: ['962', OK, ['돌려준다']],
+  ev_wrongfood_ate: ['963', OK, ['{a}은(는) 치킨을 깨끗이 먹었습니다. 주인은 끝내 나타나지 않았어요. 완전 범죄네요.']],
+  ev_wrongfood_caught: ['964', OK, ['{a}이(가) 마지막 닭다리를 드는 순간 초인종이 울렸습니다. 주인이에요. 뼈만 남은 상자를 건네며 둘 다 아무 말도 못 했어요.']],
+  ev_wrongfood_back: ['965', OK, ['{a}은(는) 치킨을 들고 이웃집을 수소문해 돌려줬습니다. 고맙다는 말과 함께 문이 닫혔어요. 한 조각 정도는 줄 줄 알았는데.']],
+  en_lottery: ['966', OK, ['주운 복권']],
+  ev_lottery: ['967', OK, ['{a}이(가) 길에서 긁지 않은 복권을 주웠습니다. 누가 왜 버렸을까요? 긁어 볼까요?']],
+  h_lottery: ['968', OK, ['긁어 보거나 버리세요. 긁으면 꽝일 확률이 높지만, 혹시 모르잖아요.']],
+  c_scratch: ['969', OK, ['긁는다']],
+  c_toss: ['970', OK, ['버린다']],
+  ev_lotto_big: ['971', OK, ['{a}이(가) 복권을 긁었더니 50만 원 당첨! 버린 사람은 지금쯤 땅을 치고 있겠죠.']],
+  ev_lotto_small: ['972', OK, ['{a}이(가) 복권을 긁었더니 5천 원 당첨. 복권 한 장 값이네요. 정확히 본전이에요.']],
+  ev_lotto_none: ['973', OK, ['{a}이(가) 복권을 긁었습니다. 꽝. 버린 사람은 이미 알고 있었던 거예요.']],
+  ev_lotto_toss: ['974', OK, ['{a}은(는) 복권을 쓰레기통에 버렸습니다. 당첨이었을지도 모르지만, 영원히 모르는 게 정신 건강에 좋아요.']],
+  en_mlm: ['975', OK, ['다단계 권유']],
+  ev_mlm: ['976', OK, ['오랜만에 {r}에게서 전화가 왔습니다. "요즘 잘 지내? 너한테만 알려 주는 좋은 기회가 있는데…" 목소리가 수상하게 밝네요.']],
+  h_mlm: ['977', OK, ['들어 보거나 끊으세요. 들어 보면 시간만 날리거나, 운이 나쁘면 10만 원을 내고 가입하게 돼요.']],
+  c_listen: ['978', OK, ['들어 본다']],
+  c_mlmhang: ['979', OK, ['끊는다']],
+  ev_mlm_join: ['980', OK, ['{a}은(는) 두 시간 동안 설명을 듣고 10만 원을 내고 가입했습니다. {r}은(는) 이제 당신의 \'멘토님\'이에요.']],
+  ev_mlm_bored: ['981', OK, ['{a}은(는) 한 시간 동안 \'경제적 자유\' 이야기를 들었습니다. 경제적 자유는 못 얻었고 한 시간을 잃었어요.']],
+  ev_mlm_hang: ['982', OK, ['{a}은(는) "어, 나 지금 터널이야" 하고 끊었습니다. 집 안에 터널이 있는 줄은 몰랐네요.']],
+  sn_kick: ['990', OK, ['이불킥 장인상']],
+  sl_kick: ['991', OK, ['이불을 {n}번 찼습니다. 이불도 이제 지쳤어요.']],
+  sn_midnight: ['992', OK, ['야식 요정상']],
+  sl_midnight: ['993', OK, ['야식을 {n}번 털었습니다. 냉장고 불빛이 당신의 달빛이에요.']],
+  sn_stalk: ['994', OK, ['SNS 탐정상']],
+  sl_stalk: ['995', OK, ['첫사랑 SNS를 {n}번 염탐했습니다. 좋아요는 실수로라도 누르지 마세요.']],
+  sn_massage: ['996', OK, ['안마사 자격증상']],
+  sl_massage: ['997', OK, ['안마를 {n}번 해 줬습니다. 받은 적은 없지만요.']],
+  sn_gossip: ['998', OK, ['뒷담화 동호회상']],
+  sl_gossip: ['999', OK, ['이웃 뒷담화를 {n}번 했습니다. 이웃들도 당신 얘기를 하고 있을 거예요.']],
+  sn_wrongfood: ['1000', OK, ['남의 치킨 도둑상']],
+  sl_wrongfood: ['1001', OK, ['잘못 온 음식을 {n}번 먹었습니다. 주인에게는 영원한 미스터리죠.']],
+  sn_lotto: ['1002', OK, ['복권 긁기상']],
+  sl_lotto: ['1003', OK, ['주운 복권을 {n}번 긁었습니다. 손톱이 남아나질 않네요.']],
+  sn_mlm: ['1004', OK, ['다단계 VIP']],
+  sl_mlm: ['1005', OK, ['다단계 설명을 {n}번 끝까지 들었습니다. 인내심 하나는 대표님급이에요.']],
+  u_last: ['1010', OK, ['지난 점수']],
+  u_last_none: ['1011', OK, ['아직 채점한 적이 없어요. 목요일이나 월요일 새벽 2시까지 열심히 (아니면 대충) 살아 보세요.']],
+  u_last_when: ['1012', OK, ['{b} 새벽 채점']],
+  u_last_sum: ['1013', OK, ['그때 점수 {n} · 누적 총점 {b}점 · 동네 {c}']],
+  u_last_hist: ['1014', OK, ['지금까지의 별명']],
+  u_last_histrow: ['1015', OK, ['{b} — \'{r}\'']],
+  ev_guest_talkbad_v2: ['1016', OK, ['{a}은(는) 친척과 이야기를 나눴습니다. 공무원 시험은 안 보냐는 질문을 네 번 받았어요.']],
+  ev_guest_talkbad_v3: ['1017', OK, ['{a}은(는) 친척과 이야기를 나눴습니다. 친척의 자식 자랑이 한 시간째예요. 그 집 애는 대기업에 갔대요. 축하할 일이죠, 그 집엔.']],
+  ev_guest_talkbad_v4: ['1018', OK, ['{a}은(는) 친척과 이야기를 나눴습니다. "너 어릴 땐 참 귀여웠는데"로 시작해서 "지금은…"으로 끝났어요.']],
+  ev_guest_talkbad_v5: ['1019', OK, ['{a}은(는) 친척과 이야기를 나눴습니다. 정치 얘기가 나왔어요. 아무도 이기지 못했고, 모두가 졌죠.']],
+  ev_guest_talkbad_v6: ['1020', OK, ['{a}은(는) 친척과 이야기를 나눴습니다. 친척이 다단계 영양제를 권했어요. 건강보다 사이가 먼저 상할 것 같네요.']],
+  ev_guest_talkgood_v2: ['1021', OK, ['{a}은(는) 친척과 이야기를 나눴습니다. 집안의 숨겨진 흑역사를 들었어요. 아빠가 왜 그 얘기를 안 했는지 알겠네요.']],
+  ev_guest_talkgood_v3: ['1022', OK, ['{a}은(는) 친척과 이야기를 나눴습니다. 맛집 얘기로 한참 웃었어요. 계산은 다음에 친척이 하기로 했어요. 아마도요.']],
+  ev_guest_talkgood_v4: ['1023', OK, ['{a}은(는) 친척과 이야기를 나눴습니다. 생각보다 말이 잘 통해요. 촌수는 여전히 계산이 안 되지만요.']],
+  ev_guest_talkgood_v5: ['1024', OK, ['{a}은(는) 친척과 이야기를 나눴습니다. 친척이 몰래 "너는 잘될 거야"라고 했어요. 근거는 없지만 기분은 좋네요.']],
+  ev_guest_talkgood_v6: ['1025', OK, ['{a}은(는) 친척과 이야기를 나눴습니다. 같이 옛날 노래를 흥얼거렸어요. 이웃들은 좀 싫어했겠지만요.']],
+  ev_guest_gave_v2: ['1026', OK, ['{a}이(가) 용돈 얘기를 꺼내자 친척이 지갑을 한참 뒤적이더니 5만 원을 줬습니다. 지갑이 더 가벼워 보였어요.']],
+  ev_guest_gave_v3: ['1027', OK, ['{a}이(가) 용돈을 부탁하자 친척이 "엄마한텐 비밀이다"라며 5만 원을 쥐여 줬습니다. 몇 살이 돼도 통하는 대사네요.']],
+  ev_guest_gave_v4: ['1028', OK, ['{a}이(가) 용돈을 부탁하자 친척이 한숨을 쉬고 5만 원을 줬습니다. 한숨값은 따로 안 받았어요.']],
+  ev_guest_nomoney_v2: ['1029', OK, ['{a}이(가) 용돈을 부탁하자 친척이 "요즘 나도 힘들어"라며 새로 산 시계를 만지작거렸습니다.']],
+  ev_guest_nomoney_v3: ['1030', OK, ['{a}이(가) 용돈을 부탁하자 친척이 갑자기 화장실에 가야 한다고 했습니다. 아직 안 나왔어요.']],
+  ev_guest_nomoney_v4: ['1031', OK, ['{a}이(가) 용돈을 부탁하자 친척이 덕담을 해 줬습니다. "열심히 살아라." 그게 다예요.']],
+  ev_friend_talkbad_v2: ['1032', OK, ['{a}은(는) {r}와(과) 수다를 떨었습니다. {r}의 회사 욕을 세 시간째 듣는 중이에요. 그 회사 사람들 이름을 다 외울 지경이에요.']],
+  ev_friend_talkbad_v3: ['1033', OK, ['{a}은(는) {r}와(과) 수다를 떨었습니다. {r}이(가) 코인 얘기만 해요. 아직 오를 거래요. 언제부터 그 말을 했더라.']],
+  ev_friend_talkbad_v4: ['1034', OK, ['{a}은(는) {r}와(과) 수다를 떨었습니다. "근데 너 살 좀 쪘다?"로 대화가 끝났어요.']],
+  ev_friend_talkgood_v2: ['1035', OK, ['{a}은(는) {r}와(과) 수다를 떨었습니다. 학창 시절 흑역사를 서로 꺼내다 배꼽이 빠질 뻔했어요.']],
+  ev_friend_talkgood_v3: ['1036', OK, ['{a}은(는) {r}와(과) 수다를 떨었습니다. 둘 다 인생이 망했다는 데 합의했어요. 이상하게 위로가 되네요.']],
+  ev_friend_talkgood_v4: ['1037', OK, ['{a}은(는) {r}와(과) 수다를 떨었습니다. 다음에 여행 가자는 약속을 했어요. 지켜질 확률은 낮지만 말만으로 즐거워요.']],
+  sc_intro_v2: ['1038', OK, ['자, 그동안 어떻게 사셨는지 볼까요?']],
+  sc_intro_v3: ['1039', OK, ['두근두근, 채점 시간입니다. 마음의 준비는 되셨나요?']],
+  sc_intro_v4: ['1040', OK, ['지난 며칠, 열심히 사셨나요? 아니면 그냥 사셨나요? 숫자가 말해 줄 거예요.']],
+  a_tickle: ['1041', OK, ['간지럽히기']],
+  a_selfie: ['1042', OK, ['같이 셀카 찍기']],
+  a_armwrestle: ['1043', OK, ['팔씨름']],
+  a_toiletphone: ['1044', OK, ['변기에서 폰 하기']],
+  s_tickleno: ['1045', OK, ['하지 마!', '진짜 화낸다?', '안 웃겨.']],
+  ev_selfie_good: ['1046', OK, ['{a}와(과) {b}이(가) 같이 셀카를 찍었습니다. 보정 없이도 꽤 잘 나왔어요. 프로필 사진 감이네요.']],
+  ev_selfie_bad: ['1047', OK, ['{a}와(과) {b}이(가) 같이 셀카를 찍었습니다. {b}의 눈이 반쯤 감겼어요. {a}은(는) 그걸 프로필 사진으로 했고요.']],
+  ev_arm: ['1048', OK, ['{a}이(가) 팔씨름에서 {b}을(를) 이겼습니다. {b}은(는) 손목이 아프다며 재경기를 요구하고 있어요.']],
+  m_armwin: ['1049', OK, ['팔씨름 승리']], md_armwin: ['1049', OK, ['팔씨름에서 이겼어요. 세상을 다 가진 기분이에요. 팔 하나만큼은요.']],
+  m_armlose: ['1050', OK, ['팔씨름 패배']], md_armlose: ['1050', OK, ['팔씨름에서 졌어요. 손목 탓이에요. 아마도요.']],
+  m_toiletphone: ['1051', OK, ['변기 위의 휴식']], md_toiletphone: ['1051', OK, ['변기에 앉아 폰을 보는 30분. 이 집에서 제일 평화로운 시간이에요.']],
+  sn_tickle: ['1052', OK, ['간지럼 테러상']],
+  sl_tickle: ['1053', OK, ['{n}번 간지럽혔습니다. 같이 사는 사람의 옆구리가 남아나질 않아요.']],
+  sn_selfie: ['1054', OK, ['셀카 중독상']],
+  sl_selfie: ['1055', OK, ['같이 셀카를 {n}번 찍었습니다. 사진첩이 둘의 얼굴로 가득해요.']],
+  sn_arm: ['1056', OK, ['팔씨름 리그상']],
+  sl_arm: ['1057', OK, ['팔씨름을 {n}번 했습니다. 이 집의 서열이 매일 바뀌어요.']],
+  sn_toiletphone: ['1058', OK, ['변기 위 유튜버상']],
+  sl_toiletphone: ['1059', OK, ['변기에서 폰을 {n}번 했습니다. 다리가 저린 건 덤이에요.']],
+  sc_nb7: ['1060', OK, ['청소부 아주머니댁']],      // 사용자 문장
+  sc_nb8: ['1061', OK, ['가출청소년 모임']],      // 사용자 문장
+  sc_nb9: ['1062', OK, ['민폐 신혼부부네']],      // 사용자 문장
   // 관리자 모드 사건 고르기 목록 (사건 이름)
   en_random: ['594', OK, ['랜덤']],
   en_toilet: ['595', OK, ['변기 막힘']],
@@ -951,6 +1341,8 @@ function fill(str, v = {}) {
     return n + (b === null ? j : JOSA[j][b ? 0 : 1]);
   });
 }
+// 보충 대사: id, id_v2, id_v3 … 중 하나를 고름 (각자 검토 번호가 따로 있음)
+function vk(id) { const l = [id]; for (let i = 2; TEXT[id + '_v' + i]; i++) l.push(id + '_v' + i); return l[Math.floor(Math.random() * l.length)]; }
 function t(id, v) {
   const e = TEXT[id];
   if (!e) return '[' + id + ']';
@@ -1201,10 +1593,11 @@ function* goTo(s, f) {
   const [w, d] = size(f); faceTo(s, f.x + w / 2, f.y + d / 2);
   return true;
 }
+const FILL = 1.1;      // 욕구 채우는 속도 10% 빠르게 (사용자 요청: 남는 시간에 다른 것도 하도록)
 function sleeping(s, rate, least = 0) {
   return dt => {
     s.asleep = true;
-    s.needs.sleep = clamp(s.needs.sleep + rate * dt / 60);
+    s.needs.sleep = clamp(s.needs.sleep + rate * FILL * dt / 60);
     return s.needs.sleep >= 100 || (s.needs.sleep >= least && (s.needs.bladder < 8 || s.needs.hunger < 4));
   };
 }
@@ -1213,7 +1606,7 @@ function* eatIt(s, food, good, spoiled) {
   s.carry = 'dish';
   try {
     const seat = [...byKind('table').sort((a, b) => b.tier - a.tier), ...byKind('sofa')].find(f => freeSlot(f) >= 0 && reach(s, useTiles(f)));
-    const tick = dt => { s.eating = true; if (Math.random() < dt * .5) G.sound('munch'); s.needs.hunger = clamp(s.needs.hunger + food * dt / 22); s.needs.bladder = clamp(s.needs.bladder - 14 * dt / 22); };
+    const tick = dt => { s.eating = true; if (Math.random() < dt * .5) G.sound('munch'); s.needs.hunger = clamp(s.needs.hunger + food * FILL * dt / 22); s.needs.bladder = clamp(s.needs.bladder - 14 * dt / 22); };
     let sat = false;
     if (seat && (yield* walk(s, useTiles(seat)))) {
       const i = freeSlot(seat);
@@ -1241,6 +1634,25 @@ const ACT = {
     pay(SHOP_COST, s); f.food += SHOP_FOOD; f.spoilAt = G.T + tier(f).keep * 1440;
   },
   trash: function* (s, a) { if (!(yield* goTo(s, a.f))) return; yield* spend(s, 8); a.f.food = 0; a.f.spoiled = false; G.notify('ev_trashed', { a: s.name }); },
+  // 이불킥: 침대에 누워 부끄러운 기억에 발차기 (속은 시원해짐)
+  kick: function* (s, a) { if (!(yield* goTo(s, a.f))) return; const i = freeSlot(a.f); if (i < 0) return think(s, '❓'); if (yield* occupy(s, a.f, i, 10, dt => { if (Math.random() < dt * .8) think(s, pick(['🦵', '😫', '🙈']), 900); }, 'lie')) { addMood(s, 'kicked'); G.sound('bump'); weekCount('done_kick'); } },
+  // 야식 털기: 밤 10시~새벽 4시, 냉장고. 많이 채워 주고 기분도 좋음
+  // 변기에서 폰 하기: 변기에 30분. 용변은 다 채워지고 재미 기분
+  toiletphone: function* (s, a) {
+    if (!(yield* goTo(s, a.f))) return; if (a.f.clog) return think(s, '🪠', 2000);
+    let w = 0; while (a.f.used[0] !== null && w < 90) { think(s, '🚪', 500); w += yield; }
+    if (yield* occupy(s, a.f, 0, 30, dt => { s.needs.bladder = clamp(s.needs.bladder + 110 / 10 * dt); if (Math.random() < dt * .25) think(s, pick(['📱', '😂', '🤳']), 1200); })) { addMood(s, 'toiletphone'); weekCount('done_toiletphone'); G.sound('flush'); }
+  },
+  midnight: function* (s, a) {
+    if (!(yield* goTo(s, a.f))) return;
+    if (!a.f.food || a.f.spoiled) return think(s, '❓');
+    think(s, '🌙', 1500); yield* spend(s, 3); if (a.f.food < 1) return; a.f.food--; a.owe = [a.f, 'food', 1]; yield* eatIt(s, 55, false); addMood(s, 'midnight'); weekCount('done_midnight');
+  },
+  // 첫사랑 SNS 염탐: 컴퓨터 30분. 반반 확률로 기분이 좋아지거나 나빠짐
+  stalk: function* (s, a) {
+    if (!(yield* atDesk(s, a.f, 30, dt => { if (Math.random() < dt * .3) think(s, pick(['👀', '🔍', '📱']), 1200); }))) return;
+    if (Math.random() < .5) { addMood(s, 'snoopbad'); G.notify('ev_stalk_bad', { a: s.name }); } else { addMood(s, 'snoopgood'); G.notify('ev_stalk_good', { a: s.name }); }
+  },
   eat: function* (s, a) {
     if (!(yield* goTo(s, a.f))) return;
     if (!a.f.food || a.f.spoiled) return think(s, '❓');
@@ -1273,12 +1685,12 @@ const ACT = {
     if (!(yield* goTo(s, a.f))) return;
     if (a.f.clog) return think(s, '🪠', 2000);                                                // 막힌 변기 (events.js)
     let w = 0; while (a.f.used[0] !== null && w < 90) { think(s, '🚪', 500); w += yield; }   // 앞사람이 나올 때까지 발 동동
-    const q = tier(a.f), ok = yield* occupy(s, a.f, 0, q.min, dt => { s.needs.bladder = clamp(s.needs.bladder + 110 / q.min * dt); });
+    const q = tier(a.f), m = q.min / FILL, ok = yield* occupy(s, a.f, 0, m, dt => { s.needs.bladder = clamp(s.needs.bladder + 110 / m * dt); });
     if (ok && q.mood) addMood(s, q.mood);
     G.sound('flush');
   },
-  shower: function* (s, a) { const q = tier(a.f); if ((yield* wash(s, a.f, 25 * q.fast, 'hot')) && q.mood) addMood(s, q.mood); },
-  cold: function* (s, a) { if (yield* wash(s, a.f, 15 * tier(a.f).fast, 'cold')) { s.needs.sleep = clamp(s.needs.sleep + 8); addMood(s, 'cold'); } },
+  shower: function* (s, a) { const q = tier(a.f); if ((yield* wash(s, a.f, 25 * q.fast / FILL, 'hot')) && q.mood) addMood(s, q.mood); },
+  cold: function* (s, a) { if (yield* wash(s, a.f, 15 * tier(a.f).fast / FILL, 'cold')) { s.needs.sleep = clamp(s.needs.sleep + 8); addMood(s, 'cold'); } },
   cry: function* (s, a) { if (yield* wash(s, a.f, 45, 'cry')) { addMood(s, 'cried'); pay(3000, s); G.notify('ev_water', { a: s.name }); } },
   sleep: function* (s, a) {
     if (!(yield* goTo(s, a.f))) return;
@@ -1294,7 +1706,7 @@ const ACT = {
   sit: function* (s, a) {
     if (!(yield* goTo(s, a.f))) return;
     const i = freeSlot(a.f); if (i < 0) return think(s, '❓');
-    yield* occupy(s, a.f, i, 45, dt => { s.needs.sleep = clamp(s.needs.sleep + (s.pers === 'lazy' ? 14 : 8) * dt / 60); });
+    yield* occupy(s, a.f, i, 45, dt => { s.needs.sleep = clamp(s.needs.sleep + (s.pers === 'lazy' ? 14 : 8) * FILL * dt / 60); });
   },
   watch: function* (s, a) {
     const f = a.f, near = byKind('sofa').find(q => freeSlot(q) >= 0 && Math.hypot(q.x - f.x, q.y - f.y) < 7 && reach(s, useTiles(q)));
@@ -1472,7 +1884,7 @@ const DELIVERY = 15000, PRANK_FINE = 10000;
 // ───────── 어른의 대화... ─────────
 // 친밀도 40 이상, 설렘 60 이상. 장소: 바닥(둘 다 서 있을 때 상대를 누름), 침대·소파(가구를 누름), 변기(상대가 변기에 앉아 있을 때 상대를 누름, 숨은 이벤트)
 // 순서: 키스 → 검열(모자이크 50% / 화분 30% / 자연 다큐 20%) 아래에서 안기 + 옷가지가 날아감. 한 시간에 세 번까지
-const adultOk = () => G.rel >= 40 && G.rom >= 60;
+const adultOk = () => G.rel >= 30 && G.rom >= 45;      // 기준 조금 낮춤 (사용자 요청, 전에는 친밀 40·설렘 60)
 const adultTired = () => (G.adultLog || []).filter(t => G.T - t < 60).length >= 3;
 // 침대·소파: 키스 뒤에 둘이 같이 올라감 (침대는 눕고 소파는 나란히 앉음). 자리가 하나뿐이면 겹쳐 있음 (검열 아래라 안 보임)
 function* together(s, o, f, min, tick) {
@@ -1591,7 +2003,7 @@ function atWork(s, j, dt) {
   if (j === 'mascot') s.dirt = clamp(s.dirt + 12 * dt / 60);
 }
 // 퇴근 알림: 사람마다 따로 뜸 (유튜버는 수익 알림이 따로 있음)
-const offWork = (s, id, n) => { if (id !== 'tuber') G.notify('ev_offwork', { a: s.name, b: wonOf(n) }); };
+const offWork = (s, id, n) => { if (id !== 'tuber') G.notify(s.job && Math.floor(s.job.last / 1440) % 7 === 4 ? 'ev_offwork_fri' : 'ev_offwork', { a: s.name, b: wonOf(n) }); };      /* 금요일 근무면 다른 문장 (사용자 요청) */
 function payday(s, id, part) {
   let n = s.job ? dayPay(s.job) : JOBS[id].pay;
   if (id === 'tuber') { const r = Math.random();      // 0원 74%(자기계발서 1권마다 -1%p, 그만큼 3만 원 쪽으로) / 3만 20% / 30만 5% / 300만 1%
@@ -1700,6 +2112,15 @@ const SOCIAL = {
     bad(s, o, 5); addMood(o, 'nagged');
     if (o.pers !== 'lazy' || Math.random() < .5) { cancelAll(o); o.queue.push({ id: 'clean', all: true, auto: true }); } } },
   fight: { icons: ['💢', '⚡', '🌋', '🗯️'], min: 20, end: quarrel },
+  // 새 상호작용 (사용자 요청): 안마해 주기, 이웃 뒷담화
+  massage: { icons: ['💆', '👐'], min: 10, end(s, o) { if (chance(s, o, .6)) { good(s, o, 6); o.needs.sleep = clamp(o.needs.sleep + 5); think(o, '😌', 2200); } else { bad(s, o, 2); think(o, '😖', 2200); say(o, 's_massageno'); } } },
+  // 간지럽히기, 같이 셀카, 팔씨름 (사용자 요청: 상호작용 조금 더)
+  tickle: { show: () => G.rel > 0, icons: ['🤭', '✋', '😆'], min: 6, end(s, o) { if (chance(s, o, .55)) { good(s, o, 7); think(o, '🤣', 2200); } else { bad(s, o, 4); think(o, '😤', 2200); say(o, 's_tickleno'); } } },
+  selfie: { icons: ['🤳', '📸', '✌️'], min: 8, end(s, o) { if (Math.random() < .5) { good(s, o, 6); think(s, '🥰', 2200); G.notify('ev_selfie_good', { a: s.name, b: o.name }); } else { addMood(o, 'awkward'); think(o, '🙈', 2200); G.notify('ev_selfie_bad', { a: s.name, b: o.name }); } } },
+  armwrestle: { icons: ['💪', '🔥', '😤'], min: 8, end(s, o) {
+    const sp = .5 + (s.pers === 'hot' ? .15 : 0) - (s.pers === 'lazy' ? .1 : 0) - (o.pers === 'hot' ? .15 : 0), win = Math.random() < sp ? s : o, lose = win === s ? o : s;
+    addMood(win, 'armwin'); addMood(lose, 'armlose'); think(win, '🏆', 2500); think(lose, '😭', 2500); G.notify('ev_arm', { a: win.name, b: lose.name }); } },
+  gossip: { icons: ['🤫', '🏠', '👀', '📢'], min: 15, end(s, o) { if (chance(s, o, .55)) { good(s, o, 8); think(o, '🤭', 2200); } else if (!flop(s, o, 3)) { think(o, '😑', 2200); say(o, 's_gossipno'); } } },
   flirt: { love: 1, show: loveOk, icons: ['🌹', '✨', '🌙'], end(s, o) { if (chance(s, o, .5)) { romChange(9); G.float(o, '♥'); addMood(o, 'kiss', 2); } else { romChange(-2); addMood(s, 'awkward'); think(o, '😶', 2200); } } },
   hug: { love: 1, show: () => loveOk() && G.rom >= 25, icons: ['🤗'], min: 8, base: .6, end(s, o, ok) { if (ok) { romChange(6); good(s, o, 5, 'kiss'); G.float(o, '♥'); } else { bad(s, o, 3); addMood(s, 'awkward'); } } },
   kiss: { love: 1, show: () => loveOk() && G.rom >= 50, icons: ['😚', '💗'], min: 8, base: .6, end(s, o, ok) { if (ok) { romChange(9); good(s, o, 4, 'kiss'); G.float(o, '♥'); } else { romChange(-6); addMood(s, 'awkward'); think(o, '😳', 2200); } } },
@@ -1718,6 +2139,7 @@ const cookable = s => !cut('gas') && byKind('fridge').some(f => f.food > 0 && !f
 function menuFor(s, target) {
   const out = [], add = (label, act) => out.push({ label, act });
   if (target.critter) critterMenu(s, target.critter, add);
+  if (target.visitor) visitorMenu(s, target.visitor, out);      // 친척·도둑 (events.js)
   if (target.mess) { add('a_clean', { id: 'clean', m: target.mess }); if (G.mess.length > 1) add('a_cleanAll', { id: 'clean', all: true }); }
   if (target.tile) add('a_goto', { id: 'goto', x: target.tile[0], y: target.tile[1] });
   if (target.mail && G.debt) add('a_bills', { id: 'bills' });
@@ -1737,17 +2159,17 @@ function menuFor(s, target) {
   if (itemMenu(s, f, out)) return out;      // 불, 다 탄 가구, 압류 (events.js)
   if (f.kind === 'fridge') {
     if (f.spoiled) { add('a_trash', { id: 'trash', f }); add('a_eatSpoiled', { id: 'eatSpoiled', f }); }
-    else { if (f.food) add('a_eat', { id: 'eat', f }); if (f.food <= 2 && G.money >= SHOP_COST) add('a_shop', { id: 'shop', f }); }
+    else { if (f.food) add('a_eat', { id: 'eat', f }); if (f.food && (hourOf() >= 22 || hourOf() < 4)) add('a_midnight', { id: 'midnight', f }); if (f.food <= 2 && G.money >= SHOP_COST) add('a_shop', { id: 'shop', f }); }
   }
   if (f.kind === 'stove') { if (f.meals) add('a_eatMeal', { id: 'eatMeal', f }); if (cookable(s)) add('a_cook', { id: 'cook', f }); }
   if (f.kind === 'table') { const fr = byKind('fridge').find(q => q.food && !q.spoiled); if (fr) add('a_eat', { id: 'eat', f: fr }); }
   if (f.kind === 'shower') { const hot = !cut('water') && !f.broken; if (hot) add('a_shower', { id: 'shower', f }); else add('a_cold', { id: 'cold', f }); /* 찬물로 씻기는 온수가 안 나올 때만 */ if (moodOf(s) < 45 && hot) add('a_cry', { id: 'cry', f }); if (f.broken && !f.fixAt) add('a_repair', { id: 'repair', f }); }
-  if (f.kind === 'toilet') { if (!f.clog) add('a_toilet', { id: 'toilet', f }); else { add('a_plunge', { id: 'plunge', f }); if (!f.fixAt) add('a_repair', { id: 'repair', f }); } }
-  if (f.kind === 'bed') add('a_sleep', { id: 'sleep', f });
+  if (f.kind === 'toilet') { if (!f.clog) { add('a_toilet', { id: 'toilet', f }); add('a_toiletphone', { id: 'toiletphone', f }); } else { add('a_plunge', { id: 'plunge', f }); if (!f.fixAt) add('a_repair', { id: 'repair', f }); } }
+  if (f.kind === 'bed') { add('a_sleep', { id: 'sleep', f }); add('a_kick', { id: 'kick', f }); }
   if (f.kind === 'sofa') { add('a_sit', { id: 'sit', f }); add('a_nap', { id: 'nap', f }); if (G.digUntil > G.T) add('a_dig', { id: 'dig', f }); }
   if ((f.kind === 'bed' || f.kind === 'sofa') && adultOk() && !other(s).away) out.push({ label: 'a_adult', act: { id: 'adult', where: f.kind, f }, love: 1 });
   if (f.kind === 'tv' && !cut('power')) for (let c = 0; c < 4; c++) add('a_watch' + c, { id: 'watch', f, ch: c });
-  if (f.kind === 'desk' && !cut('power')) { add(s.job ? 'a_quit' : 'a_jobhunt', { id: s.job ? 'quit' : 'jobhunt', f }); for (const id of ['surf', 'game', 'video', 'side']) add('a_' + id, { id, f }); if (moodOf(s) < 45) add('a_ragepc', { id: 'ragepc', f }); }
+  if (f.kind === 'desk' && !cut('power')) { add(s.job ? 'a_quit' : 'a_jobhunt', { id: s.job ? 'quit' : 'jobhunt', f }); for (const id of ['surf', 'game', 'video', 'side', 'stalk']) add('a_' + id, { id, f }); if (moodOf(s) < 45) add('a_ragepc', { id: 'ragepc', f }); }
   if (f.kind === 'shelf') { for (const id of ['read', 'selfhelp', 'comic']) add('a_' + id, { id, f }); if (moodOf(s) < 45) add('a_ragebook', { id: 'ragebook', f }); }
   if (f.kind === 'phone') { if (G.money >= DELIVERY) add('a_delivery', { id: 'delivery', f }); for (const id of ['friend', 'mom', 'prank']) add('a_' + id, { id, f }); if (G.ret && G.T < G.ret.until) add('a_refund', { id: 'refund', f }); }
   return out;
@@ -1792,7 +2214,7 @@ function autonomy(s) {
   const add = (score, a) => { if (s.snub && G.T < s.snub.until && s.snub.key === actKey(a)) return; if (score > 0) c.push([score * rnd(.6, 1.4) * (s.recent.includes(labelOf(a)) ? .45 : 1), a]); };
   const near = k => byKind(k).filter(f => !f.fire && !f.burnt && reach(s, useTiles(f)));
   const night = hourOf() >= 22 || hourOf() < 6, mood = moodOf(s), strike = mood < 15;
-  if (n.bladder < 34) for (const f of near('toilet')) if (!f.clog) add(urge(n.bladder) * 1.6 + f.tier * 6, { id: 'toilet', f });
+  if (n.bladder < 34) for (const f of near('toilet')) if (!f.clog) { add(urge(n.bladder) * 1.6 + f.tier * 6, { id: 'toilet', f }); if (s.pers === 'lazy') add(urge(n.bladder) * .5, { id: 'toiletphone', f }); }
   if (n.sleep < 28 || (night && n.sleep < 75)) {
     const banned = G.T < G.angryUntil && G.sofaSim === s.i && G.status !== 'mate';
     for (const f of near('bed')) if (freeSlot(f) >= 0) add(urge(n.sleep) * 1.3 + (night ? 25 : 0) - (banned ? 200 : 0) + f.tier * 4, { id: 'sleep', f });
@@ -1819,8 +2241,12 @@ function autonomy(s) {
       if (isBad(o) && moodOf(o) < 35 && G.rel > 10) add(12, { id: 'social', kind: 'comfort' });
       if (s.pers === 'neat' && messScore() >= 1 && o.pers !== 'neat') add(13, { id: 'social', kind: 'nag' });
       if (G.rel < -20 || s.pers === 'hot') add(mood < 42 ? 12 : G.rel < -20 ? 7 : 6, { id: 'social', kind: 'fight' });
+      if (G.rel > 0) add(5, { id: 'social', kind: 'massage' }); if (G.rel > 10) add(s.pers === 'sunny' ? 6 : 4, { id: 'social', kind: 'tickle' }); add(3, { id: 'social', kind: 'selfie' }); if (s.pers === 'hot') add(5, { id: 'social', kind: 'armwrestle' }); add(s.pers === 'sunny' ? 8 : 5, { id: 'social', kind: 'gossip' });
     }
   }
+  if (night && mood < 45) for (const f of near('bed')) if (freeSlot(f) >= 0) add(6, { id: 'kick', f });
+  if ((hourOf() >= 22 || hourOf() < 4) && n.hunger < 75) for (const f of near('fridge')) if (f.food && !f.spoiled) add(7, { id: 'midnight', f });
+  if (!strike && !cut('power') && mood < 55) for (const f of near('desk')) if (freeSlot(f) >= 0) add(4, { id: 'stalk', f });
   if (mood < 25 && !cut('water')) for (const f of near('shower')) if (!f.broken && !s.moods.some(m => m.id === 'cried')) add(14, { id: 'cry', f });
   for (const f of G.items) if (f.kind === 'tv' && !f.fire && !f.burnt && !cut('power')) add((strike ? 20 : 11) * funMul(s, 'tv'), { id: 'watch', f, ch: f.viewers ? undefined : pick([0, 1, 1, 2, 2, 3]) });
   if (!strike && !cut('power')) {
@@ -1892,7 +2318,7 @@ function stepWorld(dt) {
 function advance(min) { while (min > 0) { const d = Math.min(.25, min); stepWorld(d); min -= d; } }
 
 function newGame(cfg) {
-  Object.assign(G, { will: true, T: 8 * 60, money: START_MONEY, sims: [], items: [], mess: [], censor: null, slowScene: false, adultLog: [], critters: [], visitor: null, fireTruck: 0, police: 0, rentUp: 0, seize: null, wedSnub: null, evForce: false, evNext: 0, rareNext: 0, evLast: {}, ret: null, digUntil: 0, invest: null, catFed: false, angryUntil: 0, debt: 0, debtSince: 0, billDay: 0, cut: {}, status: cfg.status, rel: cfg.status === 'mate' ? 15 : 45, rom: cfg.status === 'mate' ? 0 : 55 });
+  Object.assign(G, { score: null, week: null, will: true, T: 8 * 60, money: START_MONEY, sims: [], items: [], mess: [], censor: null, slowScene: false, adultLog: [], critters: [], visitor: null, fireTruck: 0, police: 0, rentUp: 0, seize: null, wedSnub: null, evForce: false, evNext: 0, rareNext: 0, evLast: {}, ret: null, digUntil: 0, invest: null, catFed: false, angryUntil: 0, debt: 0, debtSince: 0, billDay: 0, cut: {}, status: cfg.status, rel: cfg.status === 'mate' ? 15 : 45, rom: cfg.status === 'mate' ? 0 : 55 });
   G.sims = cfg.people.map((c, i) => makeSim(i, c));
   if (cfg.empty) { G.started = true; return; }                          // 빈집으로 시작
   G.money -= FURNISH_FEE;                                              // 자동 가구 배치 서비스
@@ -1911,7 +2337,7 @@ function newGame(cfg) {
 // 출현률: 자주 4 / 보통 2 / 드물게 1. 조건이 맞으면 배수(mul)만큼 더 잘 나옴.
 // 작은 일은 흘러가는 알림, 고를 게 있는 사건은 제목 달린 선택 창(게임이 멈춤).
 const OFTEN = 4, NORMAL = 2, RARE = 1, RARE_GAP = 2.5 * 1440;
-const EV_GAP = 480, EV_NOREPEAT = 2 * 1440, REPAIR = 50000, SPRAY = 20000, SHOP_PRICE = 39000;
+const EV_GAP = 330,      /* 평균 약 5.5시간 = 기본 하루 4번 + 드문 사건 = 하루 4~5번 (사용자 요청) */ EV_NOREPEAT = 2 * 1440, REPAIR = 50000, SPRAY = 20000, SHOP_PRICE = 39000;
 
 Object.assign(MOOD, {
   gross: [-15, 3], roach: [-10, 0], pet: [12, 6], smell: [-10, 2], fooled: [-25, 12], wrongbye: [-15, 4], survey: [-12, 3], creepy: [-15, 4],
@@ -1926,11 +2352,14 @@ const awake = () => home().filter(s => !s.asleep && !(s.cur && s.cur.forced));
 const watching = () => G.sims.filter(s => s.cur && s.cur.id === 'watch' && !s.away);
 const anyOf = list => list.length ? pick(list) : null;
 // 선택 창: 지금 사건의 대처 방법 상자도 같이 보여 줌. 고른 결과는 tracked로 결과 줄이 붙음
+// 선택 창에 나오는 사람의 표정: glad 기쁨, sad 슬픔, mad 화남, think 고민 (사용자 요청). 없으면 고민
+const ASK_FACE = { et_noise: 'mad', et_pudding: 'mad', et_dinner: 'sad', et_seize: 'sad', et_landlord: 'sad', et_wrongfood: 'glad', et_lottery: 'glad', et_firstlove: 'glad', et_shop: 'glad' };
 const ask = (head, ids, v, opts, own) => {
+  const face = head === 'et_guest' ? (G.visitor && G.visitor.friend ? 'glad' : 'mad')      /* 친척은 화남 (사용자 요청) */ : ASK_FACE[head] || 'think', man = (v && G.sims.find(q => q.name === v.a)) || who();
   const id = EV_NOW || (head === 'et_seize' ? 'seize' : null), tip = own || (id && TEXT['h_' + id] ? 'h_' + id : null);
   if (id) opts = opts.map(([l, f]) => [l, () => tracked(id, f, true)]);
   if (id && !own) head = ['u_happen', { b: evName(id) }];      // 선택 창 제목: '(사건) 발생' (전화는 누구 전화인지 모르게 '전화' 그대로)
-  return G.ask ? G.ask(head, ids, v, opts, tip) : opts[0][1]();
+  return G.ask ? G.ask(head, ids, v, opts, tip, { face, who: man.i }) : opts[0][1]();
 };
 // ── 사건 결과 한 줄 + 대처 방법 상자 (사용자 요청) ──
 let EV_NOW = null;
@@ -1959,10 +2388,10 @@ const critters = k => (G.critters || []).filter(c => !k || c.kind === k);
 // 받기 / 안 받기는 플레이어가 고름 (사용자 요청). 누구 전화인지는 받기 전엔 모름
 function ring(call, night) {
   const f = byKind('phone')[0];      // 관리자 모드로 불렀는데 전화기가 없으면 전화기 없이 받음
-  const s = anyOf(night ? home() : awake()); if (!s) return;
+  const s = anyOf(night ? home() : awake()) || anyOf(home()) || G.sims[0];      // 다 자면 한 명이 깨서 받고, 다 출근했으면 휴대폰으로 받음 (관리자 모드)
   G.sound('ring');
   ask('et_phone', night ? 'ev_ring_night' : 'ev_ring', { a: s.name }, [
-    ['c_pickup', () => { if (s.cur && !s.cur.forced && (s.cur.auto || s.asleep)) cancelCur(s); if (f) s.queue.unshift({ id: 'answer', f, call }); else tracked(call, () => CALLS[call](s)); }],
+    ['c_pickup', () => { if (s.cur && !s.cur.forced && (s.cur.auto || s.asleep)) cancelCur(s); if (f && !s.away) s.queue.unshift({ id: 'answer', f, call }); else tracked(call, () => CALLS[call](s)); }],
     ['c_nopickup', () => G.notify('ev_ring_ignored')]], 'h_phone');
 }
 const hotNow = () => byKind('shower').filter(f => !f.broken && (f.water === 'hot' || f.water === 'cry'));      // 따뜻한 물이 나오는 중인 샤워기
@@ -2031,6 +2460,31 @@ const EVENTS = {
     } },
   // ── 전화 ──
   scam: { w: NORMAL, when: () => byKind('phone').length > 0 && awake().length > 0, run() { ring('scam'); } },
+  // ── 3차 사건 (사용자 요청) ──
+  // 잘못 온 배달 음식: 먹는다 / 돌려준다
+  wrongfood: { w: NORMAL, when: () => awake().length > 0 && hourOf() >= 11 && hourOf() < 22, run() {
+    const s = who();
+    ask('et_wrongfood', 'ev_wrongfood', { a: s.name }, [
+      ['c_eatit', () => { s.needs.hunger = clamp(s.needs.hunger + 45); if (Math.random() < .35) { addMood(s, 'awkward'); G.notify('ev_wrongfood_caught', { a: s.name }); } else { addMood(s, 'freefood'); G.notify('ev_wrongfood_ate', { a: s.name }); } }],
+      ['c_returnit', () => { addMood(s, 'returnfood'); G.notify('ev_wrongfood_back', { a: s.name }); }]]);
+  } },
+  // 길에서 주운 복권: 긁는다 / 버린다
+  lottery: { w: NORMAL, when: () => awake().length > 0, run() {
+    const s = who();
+    ask('et_lottery', 'ev_lottery', { a: s.name }, [
+      ['c_scratch', () => { const r = Math.random();
+        if (r < .03) { G.money += 500000; G.float(s, '+500,000원'); addMood(s, 'lucky'); G.notify('ev_lotto_big', { a: s.name }); }
+        else if (r < .28) { G.money += 5000; G.float(s, '+5,000원'); G.notify('ev_lotto_small', { a: s.name }); }
+        else { addMood(s, 'lottolose'); G.notify('ev_lotto_none', { a: s.name }); } }],
+      ['c_toss', () => { G.notify('ev_lotto_toss', { a: s.name }); }]]);
+  } },
+  // 다단계 권유 전화: 들어 본다 / 끊는다
+  mlm: { w: NORMAL, when: () => byKind('phone').length > 0 && awake().length > 0, run() {
+    const s = who(), friend = someName(Math.random() < .5 ? 'm' : 'f');
+    ask('et_mlm', 'ev_mlm', { a: s.name, r: friend }, [
+      ['c_listen', () => { if (Math.random() < .3 && G.money >= 100000) { pay(100000, s); addMood(s, 'mlm'); G.notify('ev_mlm_join', { a: s.name, r: friend }); } else { addMood(s, 'awkward'); G.notify('ev_mlm_bored', { a: s.name, r: friend }); } }],
+      ['c_mlmhang', () => { G.notify('ev_mlm_hang', { a: s.name, r: friend }); }]]);
+  } },
   wrongbye: { w: NORMAL, when: () => byKind('phone').length > 0 && awake().length > 0, run() { ring('wrongbye'); } },
   survey: { w: NORMAL, when: () => byKind('phone').length > 0 && awake().length > 0, run() { ring('survey'); } },
   breath: { w: RARE, when: () => byKind('phone').length > 0 && hourOf() < 5 && home().length > 0, run() { ring('breath', true); } },
@@ -2193,14 +2647,16 @@ function critterTick(dt) {
   if (roaches.length && roaches.length < 6 && Math.random() < roaches.length * dt / (16 * 60)) spawn('roach');
 }
 function worldTick(dt) {
+  weekTick(dt);
+  // 관리자 모드로 부른 사건: 자기 시계(G.evAt)로, 조건·2일 규칙 다 무시하고 무조건 일어남. 랜덤도 아무 사건이나
+  if (G.evAt && G.T >= G.evAt) {
+    const ids = Object.keys(EVENTS), id = EVENTS[G.evPick] ? G.evPick : pick(ids); G.evAt = 0; G.evPick = null; G.evForce = false;
+    (G.evLast = G.evLast || {})[id] = G.T;
+    try { tracked(id, () => EVENTS[id].run()); } catch (e) { console.error('사건 실패', id, e); }
+  }
   if (!G.evNext) G.evNext = G.T + 120 + rnd(0, EV_GAP);
   if (G.T >= G.evNext) {
-    if (G.evPick) {                                         // 관리자 모드로 고른 사건: 지금 조건이 안 맞으면 10분 뒤 다시
-      const e = EVENTS[G.evPick];
-      if (!e) G.evPick = null;
-      else { (G.evLast = G.evLast || {})[G.evPick] = G.T; G.evPick = null; G.evForce = false; G.evNext = G.T + 40 - Math.log(1 - Math.random()) * (EV_GAP - 40); const pid = Object.keys(EVENTS).find(k => EVENTS[k] === e); tracked(pid, () => e.run()); return worldRest(dt); }
-    }
-    G.evNext = G.T + 40 - Math.log(1 - Math.random()) * (EV_GAP - 40);      // 평균 8시간 = 하루 3번
+    G.evNext = G.T + 40 - Math.log(1 - Math.random()) * (EV_GAP - 40);      // 평균 EV_GAP분마다
     const last = G.evLast = G.evLast || {}, pool = Object.entries(EVENTS).filter(([id, e]) => (G.evForce || !(last[id] > G.T - EV_NOREPEAT)) && e.when()).map(([id, e]) => [id, e, e.w * (e.mul ? e.mul() : 1)]);
     let r = Math.random() * pool.reduce((a, p) => a + p[2], 0);
     G.evForce = false;      // 관리자 모드로 부른 사건은 2일 규칙을 무시함 (한 번만)
@@ -2231,7 +2687,7 @@ function worldRest(dt) {
 
 // ═════════ 2차 묶음: 불, 도둑, 친척, 가구 압류, 집주인, 청첩장, 첫사랑 ═════════
 const SOMEWHAT_RARE = 1.5, FIRE_SPREAD = 20, FIRE_BURN = 40, BURNT_SELL = .1;
-Object.assign(MOOD, { bitten: [-15, 4], firewatch: [15, 4], fire: [-20, 0], hero: [20, 6], robbed: [-25, 12], guest: [-10, 0], cutoff: [-15, 12], nostalgia: [15, 4], jealous: [-25, 8], free: [8, 3] });
+Object.assign(MOOD, { armwin: [12, 3], armlose: [-8, 2], toiletphone: [8, 2], kicked: [6, 2], midnight: [8, 3], snoopbad: [-10, 3], snoopgood: [8, 3], freefood: [8, 3], returnfood: [10, 4], lucky: [25, 12], lottolose: [-5, 2], mlm: [-15, 8], friendstay: [-5, 0], guestnice: [10, 4], bitten: [-15, 4], firewatch: [15, 4], fire: [-20, 0], hero: [20, 6], robbed: [-25, 12], guest: [-10, 0], cutoff: [-15, 12], nostalgia: [15, 4], jealous: [-25, 8], free: [8, 3] });
 // 집에 없는 랜덤 이름 (sex를 주면 그 성별 이름에서)
 const someName = sex => { const all = typeof NAMES === 'object' ? (sex ? NAMES[sex] : [...NAMES.m, ...NAMES.f]) : ['김민수']; return pick(all.filter(n => !G.sims.some(q => q.name === n))); };
 const itemName = f => t('i_' + f.kind + f.tier);
@@ -2302,19 +2758,37 @@ function wakeOne() {
 function thiefCome() {
   G.visitor = null;
   const v = G.visitor = makeVisitor('thief', THIEF_LOOK), poor = poorHouse(); v.stealAt = G.T + 30; v.gen = thiefScript(v);
-  const ph = byKind('phone').find(usable), opts = [
-    ['c_chase', () => { const s = wakeOne(); if (s) s.queue.unshift({ id: 'chase' }); }],
-    ['c_fakesleep', () => { v.stealAt = G.T + 20; }]];
-  if (ph) opts.push(['c_police', () => { const s = wakeOne(); if (s) s.queue.unshift({ id: 'police', f: ph }); }]);
-  ask('et_thief', poor ? 'ev_thief_poor' : 'ev_thief', {}, opts);
+  G.notify(poor ? 'ev_thief_poor' : 'ev_thief');      // 팝업 대신 알림. 도둑을 눌러서 쫓아내기/경찰 (사용자 요청). 가만두면 30분 뒤 훔쳐 감
 }
+// 세 번째 사람을 눌렀을 때 메뉴. 고른 사람이 자고 있으면 깨워서 시킴
+function visitorMenu(s, v, out) {
+  const go = act => () => { let d = s && !s.away ? s : wakeOne(); if (!d) return; if (d.cur && !d.cur.forced) cancelCur(d); d.asleep = false; d.queue = d.queue.filter(q => !q.auto); d.queue.unshift(act); };
+  if (v.kind === 'thief' && !v.flee && !v.caught) {
+    out.push({ label: 'a_chase', act: { id: 'chase' }, now: go({ id: 'chase' }) });
+    const ph = byKind('phone').find(usable); if (ph && !G.police) out.push({ label: 'a_police', act: { id: 'police' }, now: go({ id: 'police', f: ph }) });
+  }
+  if (v.kind === 'guest' && v.go) {
+    out.push({ label: gk(v, 'a_guesttalk'), act: { id: 'guesttalk' }, now: go({ id: 'guesttalk' }) });
+    if (!v.asked) out.push({ label: gk(v, 'a_guestmoney'), act: { id: 'guestmoney' }, now: go({ id: 'guestmoney' }) });
+    out.push({ label: 'a_guestkick', act: { id: 'guestkick' }, now: go({ id: 'guestkick' }) });
+  }
+}
+// 친척 옆으로 가서 마주 봄
+function* toGuest(s) {
+  const v = G.visitor; if (!v || v.kind !== 'guest') return null;
+  const [x, y] = [Math.floor(v.x), Math.floor(v.y)], near = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([i, j]) => canStep(x, y, x + i, y + j)).map(([i, j]) => [x + i, y + j]);
+  if (!(yield* walk(s, near.length ? near : [[x, y]])) || G.visitor !== v) return null;
+  faceTo(s, v.x, v.y); if (!v.at) faceTo(v, s.x, s.y); return v;
+}
+// 친구 방문은 친척 방문과 흐름이 같고 문구만 다름: ev_guest_… → ev_friend_… ({r} = 친구 이름)
+const gk = (v, k) => v && v.friend ? k.replace('guest', 'friend') : k;
 function* guestScript(v, enter) {
   if (enter) yield* inTheDoor(v);
   let lastMeal = G.T;
   while (G.T < v.until) {
     if (v.kick) { v.kick = false; yield* spend(v, 2); }
     const h = hourOf();
-    if (v.long && !v.told && G.T >= v.firstNight) { v.told = true; G.notify('ev_guest_stay'); }
+    if (v.long && !v.told && G.T >= v.firstNight) { v.told = true; G.notify(gk(v, 'ev_guest_stay'), { r: v.name }); }
     if (h >= 23 || h < 8) {                                     // 밤에는 소파(없으면 바닥)에서 잠
       const end = Math.min(v.until, (h >= 23 ? dayIdx() + 1 : dayIdx()) * 1440 + 8 * 60), sofa = byKind('sofa').find(f => usable(f) && f.used.every(u => u === null));
       v.asleep = true;
@@ -2331,19 +2805,20 @@ function* guestScript(v, enter) {
     if (sofa && (yield* walk(v, useTiles(sofa)))) { const i = freeSlot(sofa); if (i >= 0 && (yield* occupy(v, sofa, i, 60, () => v.kick))) continue; }
     yield* spend(v, 20);
   }
-  if (Math.random() < .5) { const n = pick([30000, 50000, 100000]); G.money += n; G.notify('ev_guest_money', { b: wonOf(n) }); } else { for (let i = 0; i < 4; i++) { const free = []; for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) if (!itemAt(x, y) && !G.mess.some(m => m.x === x && m.y === y)) free.push([x, y]); if (free.length) { const [x, y] = pick(free); G.mess.push({ id: G.nextId++, kind: 'trash', x, y, r: Math.random() }); } } G.notify('ev_guest_bye'); } /* 쓰레기 4개 (사용자 요청) */
+  if (v.kicked) {} else if (Math.random() < .5) { const n = pick([30000, 50000, 100000]); G.money += n; G.notify(gk(v, 'ev_guest_money'), { b: wonOf(n), r: v.name }); } else { for (let i = 0; i < 4; i++) { const free = []; for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) if (!itemAt(x, y) && !G.mess.some(m => m.x === x && m.y === y)) free.push([x, y]); if (free.length) { const [x, y] = pick(free); G.mess.push({ id: G.nextId++, kind: 'trash', x, y, r: Math.random() }); } } G.notify(gk(v, 'ev_guest_bye'), { r: v.name }); } /* 쓰레기 4개 (사용자 요청) */
   yield* leaveHouse(v);
 }
-function guestCome() {
+function guestCome(friend) {
   G.visitor = null;
   const v = G.visitor = makeVisitor('guest', typeof randLook === 'function' ? randLook() : { ...DUDE }); v.gen = (function* () { while (!v.go) yield; })();
-  ask('et_guest', 'ev_guest', {}, [
+  v.friend = !!friend; v.name = someName(v.look.sex);
+  ask('et_guest', gk(v, 'ev_guest'), { r: v.name }, [
     ['c_host', () => {
       const d = hourOf() >= 8 ? dayIdx() + 1 : dayIdx(); v.long = Math.random() < .2; v.firstNight = d * 1440 + 8 * 60; v.until = v.firstNight + (v.long ? 2 * 1440 : 0);
-      v.go = true; v.gen = guestScript(v, true); v.first = true;
+      v.go = true; v.gen = guestScript(v, true); v.first = true; G.notify(gk(v, 'ev_guest_in'), { r: v.name });      // 대접한다를 고른 뒤 알림
     }],
     ['c_hide', () => {
-      if (Math.random() < .7) G.notify('ev_guest_gone'); else { home().forEach(s => addMood(s, 'awkward')); G.notify('ev_guest_busted'); }
+      if (Math.random() < .7) G.notify(gk(v, 'ev_guest_gone'), { r: v.name }); else { home().forEach(s => addMood(s, 'awkward')); G.notify(gk(v, 'ev_guest_busted'), { r: v.name, a: who().name }); }
       v.gen = leaveHouse(v); v.first = true;
     }]]);
 }
@@ -2373,7 +2848,8 @@ Object.assign(EVENTS, {
     mul: () => 3 * (byKind('stove').some(f => f.on && f.tier === 0) ? 1.5 : 1),
     run() { const f = byKind('stove').find(q => usable(q) && q.on) || byKind('stove').find(usable) || anyOf(G.items.filter(usable)); if (!f) return; ignite(f); G.notify('ev_fire', {}, true); } },
   thief: { w: RARE, when: () => hourOf() < 5 && !G.visitor && home().length > 0, mul: () => 1 + .3 * G.items.filter(f => tier(f).price >= 800000).length, run: thiefCome },
-  guest: { w: NORMAL, when: () => hourOf() >= 10 && hourOf() < 20 && !G.visitor && awake().length > 0, run: guestCome },
+  guest: { w: NORMAL, when: () => hourOf() >= 10 && hourOf() < 20 && !G.visitor && awake().length > 0, run: () => guestCome(false) },
+  friend: { w: NORMAL, when: () => hourOf() >= 10 && hourOf() < 20 && !G.visitor && awake().length > 0, run: () => guestCome(true) },      // 친구 방문: 친척과 같은 확률 (사용자 요청)
   landlord: { w: SOMEWHAT_RARE, when: () => hourOf() >= 9 && hourOf() < 20 && awake().length > 0,
     run() {
       ask('et_landlord', 'ev_landlord', {}, [
@@ -2403,6 +2879,23 @@ Object.assign(EVENTS, {
 });
 
 Object.assign(ACT, {
+  guesttalk: function* (s) {
+    const v = yield* toGuest(s); if (!v) return;
+    think(s, '💬', 1500); think(v, '💬', 1500); G.sound('talk'); yield* spend(s, 15);
+    const b = snap();
+    if (Math.random() < .6) { addMood(s, 'awkward'); actNote(b, vk(gk(v, 'ev_guest_talkbad')), { a: s.name, r: v.name }); } else { addMood(s, 'guestnice'); actNote(b, vk(gk(v, 'ev_guest_talkgood')), { a: s.name, r: v.name }); }
+  },
+  guestmoney: function* (s) {
+    const v = yield* toGuest(s); if (!v || v.asked) return; v.asked = true;
+    think(s, '🥺', 1500); yield* spend(s, 5);
+    const b = snap();
+    if (Math.random() < .3) { G.money += 50000; G.float(s, '+50,000원'); actNote(b, vk(gk(v, 'ev_guest_gave')), { a: s.name, r: v.name }); } else { addMood(s, 'awkward'); actNote(b, vk(gk(v, 'ev_guest_nomoney')), { a: s.name, r: v.name }); }
+  },
+  guestkick: function* (s) {
+    const v = yield* toGuest(s); if (!v) return;
+    think(s, '👉', 1500); yield* spend(s, 3);
+    v.kicked = true; v.until = G.T; v.kick = true; G.notify(gk(v, 'ev_guest_kicked'), { a: s.name, r: v.name });
+  },
   douse: function* (s, a) {
     const f = a.f; if (!f.fire || !(yield* walk(s, useTiles(f)))) return;
     const [w, d] = size(f); faceTo(s, f.x + w / 2, f.y + d / 2); s.pose = 'work';
@@ -2465,7 +2958,104 @@ function worldTick2(dt) {
   }
   if (G.wedSnub && G.T >= G.wedSnub.at) { const s = G.sims[G.wedSnub.i]; if (s) { addMood(s, 'cutoff'); G.notify('ev_wedding_cut', { a: s.name, r: G.wedSnub.b }); } G.wedSnub = null; }
   const burning = fires().length > 0, guest = G.visitor && G.visitor.kind === 'guest' && G.visitor.go && !G.visitor.out;
-  for (const s of G.sims) { setMood(s, 'fire', burning && !s.away && !(s.cur && s.cur.id === 'firewatch')); setMood(s, 'guest', !!guest && !s.away); }
+  for (const s of G.sims) { setMood(s, 'fire', burning && !s.away && !(s.cur && s.cur.id === 'firewatch')); setMood(s, 'guest', !!guest && !G.visitor.friend && !s.away); setMood(s, 'friendstay', !!guest && G.visitor.friend && !s.away); }
+}
+
+// ───────── 한 주 점수: 월요일 새벽 2시에 지난 주를 계산 (사용자 요청) ─────────
+// 메인 = 번 돈 + 욕구를 못 채운 횟수(감점) + 관계도. 뜬금없는 점수 = 지난 주에 있었던 일 중 점수가 높은 5개 (같으면 랜덤)
+const newWeek = () => ({ start: G.T, earn: 0, lm: G.money, miss: 0, n: {}, a: {}, t: {}, low: {} });
+const wDays = w => Math.max(1, Math.round((G.T - (w.start || G.T - 7 * 1440)) / 1440));      // 이번 채점이 며칠치인지 (월→목 3일, 목→월 4일)
+const ODD_MAX = 100;      // 내맘대로 점수 한 항목은 최대 100점 (모은 횟수가 계속 늘어서)
+const TITLE_AT = [0, 100, 300, 700, 1500, 3000, 6000, 10000], TITLE_BAD = [0, -200, -500, -1000];      // 누적이 마이너스면 나쁜 칭호 (sc_tn1~4)
+const titleKey = i => i < 0 ? 'sc_tn' + -i : 'sc_t' + i;
+// 이번 주 별명: 지난 주에 산 모습으로 붙는 엉뚱한 칭호. 맞는 것 중 랜덤, 하나도 없으면 'plain' (사용자 요청)
+const NICK = [
+  ['beggar', w => G.money < 30000], ['leech', w => (w.a.guestmoney || 0) + (w.a.friendmoney || 0) > 0 || wN(w, 'ev_guest_gave', 'ev_friend_gave') > 0],
+  ['neet', w => w.earn < 10000 && G.sims.every(s => !s.job)], ['mess', w => w.miss >= 5 || wN(w, 'accident', 'faint', 'collapse') >= 2],
+  ['debtor', w => G.debt > 0], ['sofa', w => (w.t.sofa || 0) >= 30 * 60 * wDays(w) / 7], ['sleepy', w => (w.t.sleep || 0) >= 75 * 60 * wDays(w) / 7],      /* 기준은 일주일치를 날수에 맞춰 줄임 */
+  ['workaholic', w => w.earn >= 500000 * wDays(w) / 7], ['lovebirds', w => (w.a['social:hug'] || 0) + (w.a['social:kiss'] || 0) + (w.a.adult || 0) * 2 >= 10],
+  ['war', w => (w.a['social:fight'] || 0) >= 3], ['roachfriend', w => G.critters.filter(c => c.kind === 'roach' && !c.leave).length >= 5],
+  ['dump', w => G.mess.length >= 10], ['shopaholic', w => wN(w, 'ev_shop', 'ev_parcel_*') >= 3], ['disaster', w => wN(w, 'ev_fire', 'ev_thief_took', 'ev_thief_lost', 'ev_thief_cash', 'ev_cut_*', 'c_pickfurn', 'c_paydebt') >= 2]];
+const wN = (w, ...ids) => ids.reduce((a, id) => a + (id.endsWith('*') ? Object.keys(w.n).filter(k => k.startsWith(id.slice(0, -1))).reduce((b, k) => b + w.n[k], 0) : w.n[id] || 0), 0);
+// [이름, 횟수 세기, 1번당 점수]
+const ODD = [
+  ['toilet', w => wN(w, 'ev_toilet'), 10], ['spoil', w => wN(w, 'ev_spoil'), 10], ['capy', w => wN(w, 'ev_pet_capy'), 8],
+  ['roachname', w => wN(w, 'ev_roach_name'), 15], ['roachlive', () => G.critters.filter(c => c.kind === 'roach' && !c.leave).length, 5],
+  ['sofa', w => Math.floor((w.t.sofa || 0) / 60), .5], ['bed', w => Math.floor((w.t.sleep || 0) / 60), .25], ['tv', w => Math.floor((w.t.watch || 0) / 60), .5],      /* 시간 항목은 절반 (사용자 요청) */
+  ['cry', w => w.a.cry || 0, 10], ['cold', w => w.a.cold || 0, 8],
+  ['dish', () => G.mess.filter(m => m.kind === 'dish').length, 5], ['trash', () => G.mess.filter(m => m.kind === 'trash').length, 3],
+  ['shop', w => wN(w, 'ev_shop'), 15], ['dig', w => wN(w, 'ev_dig', 'ev_coin'), 10], ['scam', w => wN(w, 'ev_scam_*'), 10],
+  ['nopickup', w => wN(w, 'c_nopickup'), 8], ['host', w => wN(w, 'c_host'), 15], ['hide', w => wN(w, 'ev_guest_gone', 'ev_friend_gone'), 10],
+  ['firewatch', w => wN(w, 'ev_firewatch'), 20], ['firecall', w => wN(w, 'ev_firecall'), 15], ['thief', w => wN(w, 'ev_thief_took', 'ev_thief_lost', 'ev_thief_cash'), 20],
+  ['feed', w => wN(w, 'ev_feed'), 10], ['scratch', w => wN(w, 'ev_scratched'), 10], ['bitten', w => wN(w, 'ev_bitten'), 15],
+  ['adult', w => w.a.adult || 0, 10], ['fight', w => w.a['social:fight'] || 0, 10], ['late', w => wN(w, 'late', 'late2'), 10],
+  ['dinner', w => wN(w, 'ev_dinner_go'), 10], ['wed', w => wN(w, 'ev_wedding_5'), 15], ['pudding', w => wN(w, 'c_accuse'), 10],
+  ['squash', w => wN(w, 'ev_squash', 'ev_roach_dead'), 8], ['squashmiss', w => wN(w, 'ev_squash_miss'), 3], ['plunge', w => wN(w, 'ev_plunged'), 8],
+  ['atespoiled', w => wN(w, 'ev_atespoiled'), 15], ['rage', w => wN(w, 'ev_rage_book', 'ev_rage_pc'), 15], ['firstlove', w => wN(w, 'ev_firstlove_reply'), 20],
+  ['invest', w => wN(w, 'c_invest'), 15], ['noise', w => wN(w, 'ev_noise_*'), 10], ['parcel', w => wN(w, 'ev_parcel_weird'), 10],
+  ['seize', w => wN(w, 'c_pickfurn', 'c_paydebt'), 20], ['cut', w => wN(w, 'ev_cut_*'), 15], ['overtime', w => wN(w, 'ev_overtime'), 10],
+  ['delivery', w => w.a.delivery || 0, 5], ['mom', w => w.a.mom || 0, 8], ['selfhelp', w => w.a.selfhelp || 0, 5], ['prank', w => w.a.prank || 0, 8],
+  ['skinship', w => (w.a['social:hug'] || 0) + (w.a['social:kiss'] || 0), 3], ['clean', w => w.a.clean || 0, 3], ['police', w => w.a.police || 0, 15],
+  ['repair', w => wN(w, 'ev_repaircall'), 10],
+  ['adulttoilet', w => w.a['adult@toilet'] || 0, 20], ['adultfloor', w => w.a['adult@floor'] || 0, 15], ['adultsofa', w => w.a['adult@sofa'] || 0, 12], ['adultbed', w => w.a['adult@bed'] || 0, 5],
+  ['kick', w => wN(w, 'done_kick'), 8], ['midnight', w => wN(w, 'done_midnight'), 8], ['stalk', w => wN(w, 'ev_stalk_bad', 'ev_stalk_good'), 10],      /* 끝까지 한 것만 셈 */
+  ['massage', w => w.a['social:massage'] || 0, 6], ['gossip', w => w.a['social:gossip'] || 0, 6],
+  ['tickle', w => w.a['social:tickle'] || 0, 5], ['selfie', w => wN(w, 'ev_selfie_good', 'ev_selfie_bad'), 6], ['arm', w => wN(w, 'ev_arm'), 8], ['toiletphone', w => wN(w, 'done_toiletphone'), 8],
+  ['wrongfood', w => wN(w, 'c_eatit'), 15], ['lotto', w => wN(w, 'c_scratch'), 10], ['mlm', w => wN(w, 'c_listen'), 15]];      // 3차 사건·상호작용 점수      // 어른의 대화 장소별 (사용자 요청)
+// 있었던 일이 5개가 안 되면 여기서 채움: [이름, 횟수, 점수]. 늘 받을 수 있는 것들 (사용자 요청)
+const ODD_FILL = [
+  ['furn', () => G.items.length, () => G.items.length * 2], ['mood', () => 0, () => Math.round(rnd(5, 30))], ['badmood', () => 0, () => -Math.round(rnd(5, 20))],
+  ['bank', () => Math.max(0, Math.floor(G.money / 10000)), () => Math.max(0, Math.floor(G.money / 10000))], ['breath', () => wDays(G.week), () => wDays(G.week)],
+  ['avgmood', () => Math.round(G.sims.reduce((a, s) => a + moodOf(s), 0) / G.sims.length), () => Math.round(G.sims.reduce((a, s) => a + moodOf(s), 0) / G.sims.length / 5)]];
+// 알림·고른 버튼을 셈 (ui.js G.notify, G.ask에서 부름)
+function weekCount(id) { if (G.week && id) G.week.n[id] = (G.week.n[id] || 0) + 1; }
+function weekTrack(dt) {
+  const w = G.week;
+  if (G.money > w.lm) w.earn += G.money - w.lm; w.lm = G.money;
+  for (const s of G.sims) {
+    if (s.cur !== s.wkCur) { s.wkCur = s.cur; if (s.cur) { const k = s.cur.id + (s.cur.kind ? ':' + s.cur.kind : ''); w.a[k] = (w.a[k] || 0) + 1; if (s.cur.id === 'adult' && s.cur.where) { const q = 'adult@' + s.cur.where; w.a[q] = (w.a[q] || 0) + 1; } } }      /* 어른의 대화는 장소별로도 셈 */
+    if (s.away) continue;
+    if (s.asleep) w.t.sleep = (w.t.sleep || 0) + dt;
+    if (s.at && s.at.f && s.at.f.kind === 'sofa') w.t.sofa = (w.t.sofa || 0) + dt;
+    if (s.cur && s.cur.id === 'watch') w.t.watch = (w.t.watch || 0) + dt;
+    for (const k in s.needs) { const id = s.i + k; if (s.needs[k] < 10 && !w.low[id]) { w.low[id] = 1; w.miss++; } else if (s.needs[k] > 30) w.low[id] = 0; }      // 욕구가 바닥나면 1번
+  }
+}
+function weekScore() {
+  const w = G.week, big = wN(w, 'accident', 'faint', 'collapse'), main = [
+    ['sc_money', { b: wonOf(Math.round(w.earn)) }, Math.floor(w.earn / 10000)],
+    ['sc_miss', { n: w.miss }, -5 * w.miss], ['sc_big', { n: big }, -15 * big],
+    ['sc_rel', { n: Math.round((G.rel + G.rom) / 2) }, Math.round((G.rel + G.rom) / 2)]];
+  // 내맘대로 점수는 지금까지 모은 횟수 전부로 매김. 단, 지난번에 나온 항목은 이번엔 빠짐 (사용자 요청)
+  const sc0 = G.score, acc = sc0.acc = sc0.acc || { n: {}, a: {}, t: {} }, prev = new Set(sc0.prevOdd || []);
+  for (const k of ['n', 'a', 't']) for (const id in w[k]) acc[k][id] = (acc[k][id] || 0) + w[k][id];
+  const all = { ...w, n: acc.n, a: acc.a, t: acc.t };
+  const odd = ODD.filter(o => !prev.has(o[0])).map(([id, f, per]) => { const c = f(all); return { id, c, p: Math.min(ODD_MAX, Math.floor(c * per)), r: Math.random() }; }).filter(o => o.p > 0).sort((a, b) => b.p - a.p || a.r - b.r).slice(0, 5);
+  const fills = [...ODD_FILL].sort(() => Math.random() - .5);
+  for (const pass of [0, 1]) for (const [id, c, p] of fills) { if (odd.length >= 5) break; if (odd.some(o => o.id === id) || (!pass && prev.has(id))) continue; const v = p(); if (v) odd.push({ id, c: c(), p: v }); }      /* 모자라면 가구 개수·그냥 기분이다 등으로 채움 (지난번 것은 되도록 빼고) */
+  sc0.prevOdd = odd.map(o => o.id);
+  const oddNone = odd.length ? 0 : 10;      /* 채점할 게 없으면 '평범하게 산 재능' 10점 */
+  const ms = main.reduce((a, m) => a + m[2], 0), os = odd.reduce((a, o) => a + o.p, 0) + oddNone, week = ms + os;
+  const nbs = [1, 2, 3, 4, 5, 6, 7, 8, 9].sort(() => Math.random() - .5).slice(0, 4).map(i => ({ id: 'sc_nb' + i, p: Math.round(week * rnd(.4, 1.6) + rnd(-60, 60)) }));
+  const rank = [...nbs, { me: true, p: week }].sort((a, b) => b.p - a.p || (a.me ? -1 : 1) * (Math.random() - .5));
+  const sc = G.score, before = sc.title; sc.total += week;
+  sc.title = sc.total >= 0 ? TITLE_AT.reduce((a, at, i) => sc.total >= at ? i : a, 0) : -TITLE_BAD.reduce((a, at, i) => i && sc.total <= at ? i + 1 : a, 1);      /* -1 ~ -4 */
+  const nicks = NICK.filter(([, f]) => f(w)).map(n => n[0]), nick = nicks.length ? pick(nicks) : 'plain';
+  // ☰ 지난 점수에서 다시 보기
+  sc.last = { at: G.T, week, ms, os, total: sc.total, title: sc.title, nick, main: main.map(m => [m[0], { ...m[1] }, m[2]]), odd: odd.map(o => ({ id: o.id, c: o.c, p: o.p })), place: rank.findIndex(q => q.me) + 1, of: rank.length };
+  sc.hist = [...(sc.hist || []), { at: G.T, nick, week }].slice(-8);
+  return { main, ms, odd, os, week, rank, total: sc.total, title: sc.title, up: sc.title !== before, bad: sc.title < before, nick };
+}
+// 채점은 일주일에 두 번: 목요일 새벽 2시, 월요일 새벽 2시 (사용자 요청). 몇 번째 채점 구간인지
+const scoreId = (T = G.T) => { const x = T - 120, w = Math.floor(x / 10080); return 2 * w + (x - w * 10080 >= 3 * 1440 ? 1 : 0); };
+function weekTick(dt) {
+  if (!G.score) G.score = { p: scoreId(), total: 0, title: 0 };
+  if (G.score.p == null) G.score.p = scoreId();      // 예전 저장 (일주일 한 번 시절)
+  if (!G.week) G.week = newWeek();
+  weekTrack(dt);
+  const p = scoreId(), next = scoreId(G.T + 360);
+  if (next > p && G.score.warn !== next) { G.score.warn = next; G.notify('sc_soon'); }      // 6시간 전 알림
+  if (p > G.score.p) { const r = weekScore(); r.mid = weekday() === 3; G.score.last.mid = r.mid; G.score.p = p; G.week = newWeek(); if (G.weekShow) G.weekShow(r); }
 }
 
 </script>
@@ -2474,7 +3064,7 @@ function worldTick2(dt) {
 const Save = (() => {
   const KEY = /[?&]test\b/.test(location.search) ? 'house-save-test' : window.SHARE ? 'minji-house-save' : 'house-save', V = 1;
   const SIM = ['x', 'y', 'dir', 'needs', 'dirt', 'health', 'moods', 'idle', 'warned', 'recent', 'snub', 'job', 'skill', 'jobBan', 'offers'];
-  const WORLD = ['will', 'T', 'money', 'status', 'rel', 'rom', 'angryUntil', 'sofaSim', 'nextId', 'debt', 'debtSince', 'billDay', 'cut', 'evNext', 'rareNext', 'evLast', 'ret', 'digUntil', 'invest', 'catFed', 'rentUp', 'seize', 'wedSnub', 'fireTruck'];
+  const WORLD = ['will', 'T', 'money', 'status', 'rel', 'rom', 'angryUntil', 'sofaSim', 'nextId', 'debt', 'debtSince', 'billDay', 'cut', 'evNext', 'rareNext', 'evAt', 'evPick', 'evLast', 'ret', 'digUntil', 'invest', 'catFed', 'rentUp', 'seize', 'wedSnub', 'fireTruck', 'score', 'week'];
   const ITEM = ['id', 'kind', 'tier', 'x', 'y', 'k', 'food', 'spoilAt', 'spoiled', 'meals', 'mealAt', 'ch', 'clog', 'broken', 'fixAt', 'burnt', 'fire'];
   const some = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
   // 하던 일은 처음부터 다시 함. 대화와 상한 음식 먹기는 이어서 하지 않음
@@ -2496,7 +3086,7 @@ const Save = (() => {
       return o;
     });
     const critters = (G.critters || []).map(c => some(c, ['id', 'kind', 'x', 'y', 'face', 'named', 'leave', 'leaveAt', 'fed']));
-    const v = G.visitor, visitor = v && v.kind === 'guest' && v.go && !v.out ? { kind: 'guest', until: v.until, long: !!v.long, told: !!v.told, firstNight: v.firstNight } : null;      // 도둑은 저장하지 않음 (불러오면 사라짐)
+    const v = G.visitor, visitor = v && v.kind === 'guest' && v.go && !v.out ? { kind: 'guest', until: v.until, long: !!v.long, told: !!v.told, firstNight: v.firstNight, friend: !!v.friend, name: v.name, asked: !!v.asked } : null;      // 도둑은 저장하지 않음 (불러오면 사라짐)
     return { v: V, ...some(G, WORLD), mess: G.mess, critters, visitor, items, sims };
   }
   function write() { try { localStorage.setItem(KEY, JSON.stringify(pack())); return true; } catch (e) { return false; } }
@@ -2551,10 +3141,12 @@ const Save = (() => {
     });
     return { v: V, will: d.will !== false, T, money: num(d.money, -1e12, 1e12), status: one(d.status, ['mate', 'lover', 'spouse', 'ex']), rel: num(d.rel, -100, 100), rom: num(d.rom, 0, 100), angryUntil: num(d.angryUntil, 0, 1e9), sofaSim: d.sofaSim === 1 ? 1 : 0, nextId: Math.max(0, ...ids) + 1,
       debt: num(d.debt || 0, 0, 1e10), debtSince: num(d.debtSince || 0, 0, 1e9), billDay: Math.floor(num(d.billDay || 0, 0, 1e6)), cut: { water: !!(d.cut && d.cut.water), gas: !!(d.cut && d.cut.gas), power: !!(d.cut && d.cut.power) }, mess, items, sims, critters,
-      evNext: num(d.evNext || 0, 0, 1e9), rareNext: num(d.rareNext || 0, 0, 1e9), evLast, digUntil: num(d.digUntil || 0, 0, 1e9), catFed: !!d.catFed,
+      evNext: num(d.evNext || 0, 0, 1e9), rareNext: num(d.rareNext || 0, 0, 1e9), evAt: num(d.evAt || 0, 0, 1e9), evPick: typeof d.evPick === 'string' && EVENTS[d.evPick] ? d.evPick : null, evLast,
+      score: d.score && typeof d.score === 'object' ? { p: typeof d.score.p === 'number' ? num(d.score.p, -1, 1e6) : null, warn: typeof d.score.warn === 'number' ? num(d.score.warn, -1, 1e6) : null, total: num(d.score.total || 0, -1e7, 1e7), title: num(d.score.title || 0, -4, 7), ...scoreExtra(d.score) } : null,
+      week: weekClean(d.week), digUntil: num(d.digUntil || 0, 0, 1e9), catFed: !!d.catFed,
       rentUp: num(d.rentUp || 0, 0, 1e8), fireTruck: num(d.fireTruck || 0, 0, 1e9), seize: d.seize ? { at: num(d.seize.at, 0, 1e9), pick: !!d.seize.pick, done: !!d.seize.done } : null,
       wedSnub: d.wedSnub ? { at: num(d.wedSnub.at, 0, 1e9), i: d.wedSnub.i === 1 ? 1 : 0, b: typeof d.wedSnub.b === 'string' ? d.wedSnub.b.slice(0, 8) : '' } : null,
-      visitor: d.visitor && d.visitor.kind === 'guest' ? { kind: 'guest', until: num(d.visitor.until, 0, 1e9), long: !!d.visitor.long, told: !!d.visitor.told, firstNight: num(d.visitor.firstNight || 0, 0, 1e9) } : null,
+      visitor: d.visitor && d.visitor.kind === 'guest' ? { kind: 'guest', until: num(d.visitor.until, 0, 1e9), long: !!d.visitor.long, told: !!d.visitor.told, firstNight: num(d.visitor.firstNight || 0, 0, 1e9), friend: !!d.visitor.friend, name: typeof d.visitor.name === 'string' ? d.visitor.name.slice(0, 8) : '', asked: !!d.visitor.asked } : null,
       ret: d.ret ? { n: num(d.ret.n, 0, 1e7), until: num(d.ret.until, 0, 1e9) } : null, invest: d.invest ? { n: num(d.invest.n, 0, 1e12), at: num(d.invest.at, 0, 1e9) } : null };
   }
   // 지금 저장된 집을 파일로 내려받음
@@ -2569,6 +3161,27 @@ const Save = (() => {
   function keep(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch (e) { return false; } }
   return { write, read, load, download, parse, keep, key: KEY };
 })();
+
+// 한 주 기록: 숫자만 남김
+function weekClean(w) {
+  if (!w || typeof w !== 'object') return null;
+  const map = o => { const r = {}; if (o && typeof o === 'object') for (const k of Object.keys(o).slice(0, 300)) if (typeof o[k] === 'number' && isFinite(o[k])) r[String(k).slice(0, 40)] = o[k]; return r; };
+  const n = v => typeof v === 'number' && isFinite(v) ? v : 0;
+  return { start: n(w.start), earn: n(w.earn), lm: n(w.lm), miss: n(w.miss), n: map(w.n), a: map(w.a), t: map(w.t), low: map(w.low) };
+}
+
+// 점수의 나머지: 모은 횟수, 지난번 항목, 지난 결과, 별명 기록. 모양이 이상하면 버림
+function scoreExtra(d) {
+  const r = {}, n = v => typeof v === 'number' && isFinite(v) ? v : 0, id = v => typeof v === 'string' ? v.replace(/[^a-z0-9_@]/gi, '').slice(0, 30) : '';
+  const acc = weekClean(d.acc); if (acc) r.acc = { n: acc.n, a: acc.a, t: acc.t };
+  if (Array.isArray(d.prevOdd)) r.prevOdd = d.prevOdd.slice(0, 5).map(id);
+  const L = d.last;
+  if (L && typeof L === 'object') r.last = { at: n(L.at), week: n(L.week), ms: n(L.ms), os: n(L.os), total: n(L.total), title: Math.max(-4, Math.min(7, Math.round(n(L.title)))), nick: id(L.nick) || 'plain', mid: !!L.mid,
+    main: Array.isArray(L.main) ? L.main.slice(0, 6).map(m => [id(m && m[0]), { n: n(m && m[1] && m[1].n), b: typeof (m && m[1] && m[1].b) === 'string' ? m[1].b.slice(0, 20) : '' }, n(m && m[2])]) : [],
+    odd: Array.isArray(L.odd) ? L.odd.slice(0, 5).map(o => ({ id: id(o && o.id), c: n(o && o.c), p: n(o && o.p) })) : [], place: n(L.place), of: n(L.of) };
+  if (Array.isArray(d.hist)) r.hist = d.hist.slice(-8).map(h => ({ at: n(h && h.at), nick: id(h && h.nick) || 'plain', week: n(h && h.week) }));
+  return r;
+}
 
 </script>
 <script>
@@ -2641,7 +3254,7 @@ function material(p, x, y, z, n) {
     if (q > 0) {
       const s = U - .4, face = p.face || 'calm', ew = { dot: .08, long: .072, big: .135 }[p.eyes], eh = { dot: .085, long: .165, big: .145 }[p.eyes], y0 = w + .02;
       const eye = face === 'shut' ? Math.abs(y0) < .03 && Math.abs(s) < .12 : face === 'glad' ? Math.abs(Math.hypot(s, y0 + .06) - .115) < .036 && y0 > -.05 : Math.hypot(s / ew, y0 / eh) < 1;
-      const lift = p.eyes === 'dot' ? .17 : .23, brow = face === 'mad' ? Math.abs(y0 - lift - .06 - s * .5) < .038 && Math.abs(s) < .15 : face === 'sad' ? Math.abs(y0 - lift - .06 + s * .5) < .038 && Math.abs(s) < .15 : Math.abs(Math.hypot(s, y0 - lift + .03) - .15) < .036 && y0 - lift + .03 > .045;
+      const lift = p.eyes === 'dot' ? .17 : .23, brow = face === 'think' ? Math.abs(y0 - lift - .04 - (s > 0 ? .07 : 0)) < .036 && Math.abs(s) < .14 : face === 'mad' ? Math.abs(y0 - lift - .06 - s * .5) < .038 && Math.abs(s) < .15 : face === 'sad' ? Math.abs(y0 - lift - .06 + s * .5) < .038 && Math.abs(s) < .15 : Math.abs(Math.hypot(s, y0 - lift + .03) - .15) < .036 && y0 - lift + .03 > .045;
       const m = w + .46, T = .042; let mouth;
       if (face === 'glad') {                                                                          // 활짝 웃는 입
         const d = Math.hypot(u, m - .1); mouth = d < .235 && m < .1; if (mouth && d < .185 && m < .052) return [212, 88, 82, 0];
@@ -2651,6 +3264,10 @@ function material(p, x, y, z, n) {
         const ty = w + .2, tr = Math.hypot((u + .43) / (ty > 0 ? .06 * (1 - ty / .15) + .012 : .06), ty / (ty > 0 ? .13 : .062)); if (tr < 1) return tr < .62 ? [132, 200, 240, 0] : [58, 42, 44, 0];
       }
       else if (face === 'mad') mouth = Math.abs(Math.hypot(u, m + .12) - .13) < T && m + .12 > .03;
+      else if (face === 'think') {                                                                    // 고민: 삐죽한 입 + 땀 한 방울
+        mouth = Math.abs(m + .015 - .03 * Math.sin((u - .04) * 30)) < .03 && u > -.04 && u < .16;
+        const ty = w - .06, tr = Math.hypot((u - .5) / (ty > 0 ? .05 * (1 - ty / .13) + .01 : .05), ty / (ty > 0 ? .11 : .052)); if (tr < 1) return tr < .62 ? [150, 210, 245, 0] : [58, 42, 44, 0];
+      }
       else if (p.mouth === 'u') mouth = Math.abs(Math.hypot(u, m - .06) - .14) < T && m - .06 < -.02;
       else if (p.mouth === '-') mouth = Math.abs(m) < .034 && U < .14;
       else if (p.mouth === 'v') mouth = Math.abs(m + .07 - U * 1.15) < .056 && U < .13;
@@ -3387,8 +4004,9 @@ function render(c, view, ui, now) {
       if (ui.buy && ui.picked === u.item) c.globalAlpha = .8;
       const d = drawItem(c, u.item, now); c.globalAlpha = 1; if (d) ui.hits.push({ item: u.item, ...d });
       for (const s of G.sims) if (s.at && s.at.f === u.item) ui.hits.push({ sim: s });
+      for (const v of visitors()) if (v.at && v.at.f === u.item && v.hit) ui.hits.push({ visitor: v });      // 소파에 앉은 친척
     } else if (u.sim) { drawSim(c, u.sim, now, ui.sel === u.sim); ui.hits.push({ sim: u.sim }); }
-    else if (u.visitor) drawSim(c, u.visitor, now, false);
+    else if (u.visitor) { drawSim(c, u.visitor, now, false); ui.hits.push({ visitor: u.visitor }); }
     else if (u.critter) { drawCritter(c, u.critter, now); ui.hits.push({ critter: u.critter }); }
     else { const r = Art.get(u.art); if (r) stamp(c, r, ...P(u.ax, u.ay)); }
   }
@@ -3426,6 +4044,7 @@ function pickAt(ui, x, y) {
   for (let i = ui.hits.length - 1; i >= 0; i--) {
     const h = ui.hits[i];
     if (h.critter && !ui.buy && h.critter.hit && Math.abs(x - h.critter.hit.x) < (h.critter.kind === 'roach' ? 12 : 20) && Math.abs(y - h.critter.hit.y) < 14) return { critter: h.critter };
+    if (h.visitor && !ui.buy && h.visitor.hit && Math.abs(x - h.visitor.hit.x) < 14 && Math.abs(y - h.visitor.hit.y) < 30) return { visitor: h.visitor };
     if (h.sim && !ui.buy && Math.abs(x - h.sim.hit.x) < 14 && Math.abs(y - h.sim.hit.y) < (h.sim.pose === 'lie' || h.sim.pose === 'floor' ? 16 : 30)) return { sim: h.sim };
     if (h.item) { const m = h.m, a = Math.round((x - h.ox) * RES) - m.x0, b = Math.round((y - h.oy) * RES) - m.y0; if (a >= 0 && b >= 0 && a < m.w && b < m.h && m.px[(b * m.w + a) * 4 + 3] > 40) return { item: h.item }; }
   }
@@ -3455,12 +4074,18 @@ function drawStroll(cv, look, now) {
 // 크게 보여 줄 그림은 따로 주문해서 더 촘촘하게 찍음
 const big = new Map(), sharp = q => { let b = big.get(q); if (!b) { big.set(q, b = { t: q.t, o: q.o, k: q.k, hi: 6 }); Object.defineProperty(b, 'low', { value: q }); } return b; };
 // 큰 창 왼쪽 위의 캐릭터: 기쁨(만세), 슬픔, 화남
-const actor = (s, face) => sharp(qDoll(s.look, 1, face === 'glad' ? 'fight' : 'stand', 0, face));
+const actor = (s, face) => sharp(qDoll(s.look, 1, face === 'glad' ? 'fight' : 'stand', 0, face === 'think' ? 'think' : face));
 function drawActor(cv, s, face, now) {
   const c = cv.getContext('2d'), q = actor(s, face), r = Art.get(q, 0) || Art.get(q.low, 0) || Art.get(qDoll(s.look, 1), 0), k = 5.8;      // 큰 그림이 아직이면 작은 그림으로 채움
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); if (!r) return;
   c.imageSmoothingQuality = 'high'; const x = face === 'mad' ? Math.sin(now / 45) * 1.6 : 0, y = face === 'glad' ? -Math.abs(Math.sin(now / 170)) * 14 : 0, sag = face === 'sad' ? 1 - .018 * (1 + Math.sin(now / 520)) : 1;
-  c.setTransform(k, 0, 0, k * sag, cv.width / 2 + x, cv.height - 26 + y); stamp(c, r, 0, 0);
+  c.setTransform(k, 0, 0, k * sag, cv.width / 2 + x, cv.height - 26 + y);
+  if (face === 'think') c.rotate(Math.sin(now / 700) * .05);      // 고민: 고개를 갸웃갸웃
+  stamp(c, r, 0, 0);
+  if (face === 'think') {                                          // 머리 위 물음표가 둥실
+    c.setTransform(1, 0, 0, 1, 0, 0); const b = Math.sin(now / 400) * 6; c.font = '900 64px system-ui, sans-serif'; c.lineWidth = 10; c.strokeStyle = INKC; c.fillStyle = '#FFF7E8'; c.textAlign = 'center';
+    c.strokeText('?', cv.width * .78, cv.height * .2 + b); c.fillText('?', cv.width * .78, cv.height * .2 + b);
+  }
 }
 function drawHello(cv, now) {
   const c = cv.getContext('2d'), n = Math.floor(now / 280) % 2, l = helloDolls(); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.imageSmoothingQuality = 'high';
@@ -3692,7 +4317,7 @@ const Sound = (() => {
     step: () => noise(.035, { f: 420, vol: .22 }),
     // 어른의 대화: 검열 '삐-', 침대·소파 스프링 끼익, 바닥·변기 쿵
     // 사건 알림: 띠-리-링 (일반 알림 딩동과 다르게, 사용자 요청)
-    event: () => { [587, 880, 740].forEach((f, i) => tone(f, i === 2 ? .32 : .12, { at: i * .1, type: 'square', vol: .05 })); tone(294, .3, { at: .2, type: 'triangle', vol: .12 }); },
+    event: () => { tone(110, .28, { to: 55, vol: .55 }); noise(.12, { f: 260, vol: .3 }); [988, 1319, 988, 1319].forEach((f, k) => tone(f, .09, { at: .14 + k * .1, type: 'sawtooth', vol: .07 })); tone(1568, .35, { at: .55, type: 'triangle', vol: .16 }); },      // 두둥! 삐용삐용 띵 (일반 알림 딩동과 확 다르게)
     bleep: () => tone(1000, .55, { type: 'sine', vol: .12 }),
     creak: () => { const f = rnd(780, 980); tone(f, .16, { to: f * 1.45, type: 'triangle', vol: .07 }); tone(f * 1.4, .14, { to: f * .9, type: 'triangle', vol: .06, at: .17 }); },
     bump: () => { tone(110, .16, { to: 60, vol: .32 }); noise(.06, { f: 380, vol: .14 }); },
@@ -3702,7 +4327,7 @@ const Sound = (() => {
     // 알아들을 수 없는 웅얼거림. 사람마다 목소리 높이가 다름
     talk: (who = 0, angry) => { const p = who ? 290 : 185, n = 3 + Math.floor(Math.random() * 4); for (let i = 0; i < n; i++) tone(p * rnd(.85, 1.3), .1, { to: p * rnd(.8, 1.35), type: angry ? 'sawtooth' : 'triangle', vol: angry ? .09 : .16, at: i * .105 }); },
   };
-  const GAP = { ring: 1500, sob: 2400, slap: 260, fight: 520, talk: 420, munch: 380, sweep: 520, step: 150, event: 600, creak: 330, bump: 380, bleep: 2000, snore: 2600, coin: 150, heart: 300, ding: 250 };
+  const GAP = { ring: 1500, sob: 2400, slap: 260, fight: 520, talk: 420, munch: 380, sweep: 520, step: 150, event: 900, creak: 330, bump: 380, bleep: 2000, snore: 2600, coin: 150, heart: 300, ding: 250 };
   function play(name, ...a) {
     if (!ac || muted || !FX[name]) return;
     const now = performance.now(); if (now - (lastAt[name] || -1e9) < (GAP[name] || 40)) return;
@@ -3755,7 +4380,7 @@ function redraw(id, key, make) { if (ui.keep[id] === key) return; ui.keep[id] = 
 
 // 배경음악: 타이틀·캐릭터 만들기는 title, 집 안은 home. ☰ 메뉴(게임 중)나 타이틀 화면 오른쪽 위 버튼으로 끄고 켬
 const Music = (() => {
-  const SONG = { title: ['music/title.mp3', .45], home: ['music/home.mp3', .3] }, a = new Audio(); a.loop = true; a.preload = 'auto';
+  const SONG = { title: ['music/title.mp3', .45], home: ['music/home.mp3', .3], week: ['music/week.mp3', .4] },      /* week = 채점 화면 (사용자 파일 '타이틀/새로운한주') */ a = new Audio(); a.loop = true; a.preload = 'auto';
   let want = null, on = true, held = false; try { on = localStorage.getItem('music') !== '0'; } catch (e) {}
   const go = () => { if (!on || !want || held) { a.pause(); return; } const [src, vol] = SONG[want]; if (!a.src.endsWith(src)) { a.src = src; a.currentTime = 0; } a.volume = vol; a.play().catch(() => {}); };
   addEventListener('pointerdown', () => { if (on && want && !held && a.paused) go(); }, true);      // 브라우저는 첫 클릭 뒤에만 소리를 허락함
@@ -3777,7 +4402,7 @@ G.sound = Sound.play;
 const NOTE_SOUND = { fired: 'sad', ev_cut_water: 'sad', ev_cut_gas: 'sad', ev_cut_power: 'sad', ev_hired: 'heart', ev_paid_back: 'coin', accident: 'splat', collapse: 'thud', faint: 'thud', love_yes: 'heart', love_no: 'sad', marry: 'wedding', divorce: 'sad', ev_water: 'sad' };
 // textId에 여러 개를 주면 한 알림에 이어 붙임 (예: 엄마 통화 + 용돈)
 G.notify = (textId, v, big, tail) => {      /* tail = 사건 결과 한 줄과 할 일 (events.js tracked) */
-  const ids = [].concat(textId); textId = ids[0];
+  const ids = [].concat(textId); textId = ids[0]; weekCount(textId);      /* 한 주 점수용 횟수 */
   if (big) { Sound.play(tail && tail.title ? 'event' : NOTE_SOUND[textId] || 'ding'); ui.modals.push([textId, v, null, tail && tail.title ? ['u_happen', tail.title] : null, tail && tail.tip]); showModal(); return; }
   noteQ.push([ids, v, tail]); if (!noteBusy) nextNote();
 };
@@ -3806,17 +4431,23 @@ G.float = (s, text) => { ui.floats.push({ s, text, at: G.clock }); if (text === 
 const POPUP = { love_yes: ['pt_love_yes', 'glad'], love_no: ['pt_love_no', 'sad'], marry: ['pt_marry', 'glad'], divorce: ['pt_divorce', 'mad'], breakup: ['pt_breakup', 'sad'] };
 Object.keys(TEXT).filter(k => /^die/.test(k)).forEach(k => POPUP[k] = ['pt_die', 'sad']);      // 2단계
 // 사건 선택 창: 제목 + 글 + 고르는 버튼. 고르기 전까지 게임이 멈춤
-G.ask = (head, ids, v, opts, tip) => { Sound.play([].concat(head)[0] === 'u_happen' ? 'event' : 'ding'); ui.modals.push([ids, v, opts, head, tip]); showModal(); };
+G.ask = (head, ids, v, opts, tip, actor) => { const h0 = [].concat(head)[0]; if (h0 !== 'et_phone') Sound.play(h0 === 'u_happen' ? 'event' : 'ding');      /* 전화는 벨소리만 */ ui.modals.push([ids, v, opts.map(([l, f]) => [l, () => { weekCount(l); f(); }]), head, tip, actor]); showModal(); };
 function showModal() {
   if (!$('modal').hidden || !ui.modals.length) return;
-  const [ids, v, opts, head, tip] = ui.modals.shift(), id = [].concat(ids)[0];
+  const [ids, v, opts, head, tip, actor] = ui.modals.shift(), id = [].concat(ids)[0];
+  if (ids && ids.week) return weekPage(ids.week);
+  $('modal').classList.remove('week'); $('modalOk').replaceChildren(el('span', '', 'u_ok'));
   $('modalText').replaceChildren(...[].concat(ids).flatMap((k, i) => [...(i ? [' '] : []), el('span', '', k, v)]));
   let tb = $('modalTip'); if (!tb) { tb = el('div', 'tipbox'); tb.id = 'modalTip'; $('modalText').after(tb); }      /* 사건 대처 방법 상자 */
   tb.hidden = !tip; tb.replaceChildren(...(tip ? [el('span', '', tip)] : []));
   let box = $('modalOpts'); if (!box) { box = el('div', 'opts'); box.id = 'modalOpts'; $('modalOk').after(box); }
   box.replaceChildren(...(opts || []).map(([label, fn], i) => button(i ? '' : 'big', label, () => { $('modal').hidden = true; fn(); showModal(); })));
   $('modalOk').hidden = !!opts; $('modal').classList.toggle('ask', !!opts);
-  if (opts) { $('hello').hidden = true; $('modalHead').hidden = false; $('modalHead').replaceChildren(el('span', '', ...[].concat(head))); $('modal').classList.remove('welcome', 'scene');      /* head = 글 id 또는 [글 id, 값] */ $('modal').hidden = false; box.firstChild.focus(); return; }
+  if (opts) { $('hello').hidden = true; $('modalHead').hidden = false; $('modalHead').replaceChildren(el('span', '', ...[].concat(head))); $('modal').classList.remove('welcome', 'scene');
+    if (actor && G.sims[actor.who]) {      /* 사건 선택 창에도 사람이 나옴: 표정 4가지 (결혼·이혼 창처럼) */
+      const cv = $('hello'), who = G.sims[actor.who], turn = ui.scene = (ui.scene || 0) + 1; cv.hidden = false; [cv.width, cv.height] = [400, 400]; $('modal').classList.add('scene');
+      const tick = () => { if ($('modal').hidden || ui.scene !== turn) return; drawActor(cv, who, actor.face, performance.now()); setTimeout(tick, 33); }; setTimeout(tick);
+    }      /* head = 글 id 또는 [글 id, 값] */ $('modal').hidden = false; box.firstChild.focus(); return; }
   const hi = id === 'w_body', pop = POPUP[id], cv = $('hello'), turn = ui.scene = (ui.scene || 0) + 1; cv.hidden = $('modalHead').hidden = !hi && !pop;
   $('modal').classList.toggle('welcome', hi); $('modal').classList.toggle('scene', !!pop);
   if (head && !hi && !pop) { $('modalHead').hidden = false; $('modalHead').replaceChildren(el('span', '', ...[].concat(head))); }      /* 큰 사건 알림(불)의 '(사건) 발생' 제목 */
@@ -3826,15 +4457,41 @@ function showModal() {
   }
   $('modal').hidden = false; $('modalOk').focus();
 }
-$('modalOk').onclick = () => { $('modal').hidden = true; showModal(); };
+$('modalOk').onclick = () => { if (ui.weekLast) { ui.weekLast = false; Music.play('home'); } $('modal').hidden = true; showModal(); };
+
+// ───────── 한 주 점수 화면 (events.js weekScore). 시작과 칭호는 환영 창처럼 두 사람이 크게 ─────────
+const pts = p => t('sc_pts', { n: (p > 0 ? '+' : p < 0 ? '-' : '') + Math.abs(p).toLocaleString() });
+const scRow = (cls, label, v, p) => { const r = el('div', 'scrow ' + cls); r.append(label instanceof Node ? label : el('span', '', label, v), el('b', '', null)); r.lastChild.textContent = p == null ? '' : pts(p); return r; };
+G.weekShow = r => {
+  Sound.play('heart'); Music.play('week');      /* 채점 화면 동안 전용 음악, 끝나면 집 음악으로 */
+  const page = week => ui.modals.push([{ week }]);
+  page({ big: true, head: r.mid ? 'sc_head_mid' : 'sc_head', body: [el('span', '', r.mid ? 'sc_intro_mid' : vk('sc_intro'))] });      /* 목요일 채점 / 월요일 채점 */
+  page({ head: 'sc_main_head', body: [...r.main.map(([k, v, p]) => scRow('', k, v, p)), scRow('sum', 'sc_sub', null, r.ms)] });
+  const odd = r.odd.map(o => { const l = el('span'); l.append(el('em', '', 'sn_' + o.id), el('span', '', 'sl_' + o.id, { n: o.c })); return scRow('odd', l, null, o.p); });
+  page({ head: 'sc_odd_head', body: [...(odd.length ? odd : [scRow('', 'sc_odd_none', null, 10)]), scRow('sum', 'sc_sub', null, r.os)] });
+  const me = r.rank.findIndex(q => q.me);
+  page({ head: 'sc_rank_head', body: [...r.rank.map((q, i) => scRow(q.me ? 'me' : '', q.me ? 'sc_rank_me' : 'sc_rank_nb', { n: i + 1, r: q.me ? '' : t(q.id) }, q.p)), el('div', 'scnote', me === 0 ? 'sc_rank_1' : me === r.rank.length - 1 ? 'sc_rank_last' : 'sc_rank_mid')] });
+  page({ big: true, last: true, head: r.up ? 'sc_up_head' : 'sc_total_head', body: [el('div', 'sctitle' + (r.title < 0 ? ' bad' : ''), 'sc_title_q', { b: t(titleKey(r.title)) }), el('span', '', 'sc_week', { n: pts(r.week) }), ' ', el('span', '', r.bad ? 'sc_down' : r.up ? 'sc_up' : 'sc_total', { n: r.total.toLocaleString() }), scNick(r.nick)] });      /* 새 칭호! 아래에 '칭호명' 크게 (사용자 요청) */
+  showModal();
+};
+const scNick = id => { const b = el('div', 'scnick'); b.append(el('em', '', 'sc_nick_head'), el('b', '', 'sc_nick_q', { b: t('nk_' + id) }), el('span', '', 'nr_' + id)); return b; };      /* 이번 주 별명 상자 */
+function weekPage(p) {
+  const m = $('modal'), cv = $('hello'), turn = ui.scene = (ui.scene || 0) + 1;
+  m.classList.remove('ask', 'scene'); m.classList.toggle('welcome', !!p.big); m.classList.add('week');
+  if ($('modalTip')) $('modalTip').hidden = true; if ($('modalOpts')) $('modalOpts').replaceChildren();
+  $('modalOk').hidden = false; $('modalOk').replaceChildren(el('span', '', p.last ? 'u_ok' : 'sc_next')); ui.weekLast = !!p.last;
+  cv.hidden = !p.big; $('modalHead').hidden = false; $('modalHead').replaceChildren(el('span', '', p.head)); $('modalText').replaceChildren(...p.body);
+  if (p.big) { [cv.width, cv.height] = [840, 600]; const tick = () => { if (m.hidden || ui.scene !== turn) return; drawHello(cv, performance.now()); setTimeout(tick, 140); }; setTimeout(tick); }
+  m.hidden = false; $('modalOk').focus();
+}
 
 // ───────── 입주 화면 ─────────
 const PERS = ['neat', 'lazy', 'hot', 'sunny'];
 // [항목, 제목 문구, 고를 것들, 이름 문구 앞글자(없으면 색)]
 const OPTIONS = [['sex', 'u_sex', () => ['m', 'f'], 'x_'], ['style', 'u_hair', o => HAIRS[o.sex], 'h_'], ['hair', 'u_hairc', () => HAIRC], ['hat', 'u_hat', () => HATS, 't_'], ['hatc', 'u_hatc', o => o.hat === 'none' ? null : HATC], ['eyes', 'u_eyes', () => EYES, 'e_'], ['mouth', 'u_mouth', () => MOUTHS, 'o_'], ['skin', 'u_skin', () => SKIN], ['shirt', 'u_shirt', () => SHIRT], ['wear', 'u_wear', o => o.sex === 'f' ? WEARS : WEARS.filter(w => w !== 'skirt'), 'w_'], ['bottom', 'u_bottom', () => BOTTOM]];
 // 랜덤 이름 (사용자가 정한 목록). 기본 두 사람도 이름·성별·외모·성격 모두 랜덤
-const NAMES = { m: ['유민', '온유', '민후', '성웅', '재원', '규원', '지우', '도윤', '승준', '경찬', '예성', '은석', '유찬', '준식', '민우', '민수', '규한', '형관', '승규'],
-  f: ['진설', '한별', '주하', '한빈', '은서', '윤서', '가은', '민지', '유정', '혜민', '수연', '재현', '정현', '은유', '윤하', '지은', '령은'] };
+const NAMES = { m: ['유민', '온유', '민후', '성웅', '재원', '규원', '지우', '도윤', '승준', '경찬', '예성', '은석', '유찬', '준식', '민우', '민수', '규한', '형관', '승규', '병건', '현규', '성현', '인택', '원웅', '효민', '동현'],
+  f: ['진설', '한별', '주하', '한빈', '은서', '윤서', '가은', '민지', '유정', '혜민', '수연', '재현', '정현', '은유', '윤하', '지은', '령은', '진아', '민주', '태희', '연서', '사랑', '지현', '세현', '수진', '지영', '지연'] };
 const SHOES = ['#8a5a3c', '#e2705a', '#3a2a2c', '#5d7fc0'];
 function randLook(sex) {
   const o = { ...DUDE, sex: sex || pick(['m', 'f']) };
@@ -3915,7 +4572,7 @@ function enter(isNew) {
   const step = now => { if (!walk.isConnected) return; drawStroll(walk, mover, now); requestAnimationFrame(step); }; requestAnimationFrame(step);
   // 기다리는 동안 문구를 겹치지 않게 돌아가며 보여 줌
   let left = []; const next = () => { if (!left.length) left = TEXT.u_loading[2].filter(q => q !== line.textContent).sort(() => Math.random() - .5); line.textContent = left.pop(); }, timer = setInterval(next, 2000);
-  Art.ready([...essentials(), ...(isNew ? helloDolls() : [])]).then(() => { clearInterval(timer); warmUp(); G.started = true; Music.play('home'); root.hidden = true; root.replaceChildren(); ['top', 'panel', 'corner'].forEach(q => $(q).hidden = false); selectSim(G.sims[0]); willLabel(); setSpeed(1); updatePanel(); fit(); Save.write(); if (isNew) { ui.modals.push(['w_body']); showModal(); } });
+  Art.ready([...essentials(), ...(isNew ? helloDolls() : [])]).then(() => { clearInterval(timer); warmUp(); G.started = true; Music.play('home'); root.hidden = true; root.replaceChildren(); ['top', 'panel', 'corner'].forEach(q => $(q).hidden = false); selectSim(G.sims[0]); willLabel(); setSpeed(1); updatePanel(); fit(); Save.write(); if (isNew) { ui.modals.push([['w_body', 'w_score']]); showModal(); }      /* 환영 창 끝에 점수 한 줄 */ });
 }
 // 타이틀 화면. d = 저장된 집 (없으면 null)
 function homeScreen(d) {
@@ -3943,7 +4600,7 @@ function homeScreen(d) {
     say('u_fileask', { a: q.sims[0].name, b: q.sims[1].name }); files.replaceChildren();
     foot.replaceChildren(button('big', 'u_fileyes', go), button('', 'u_back', main));
   };
-  main(); card.append(cv, ...(d ? [el('h2', '', 'u_home', { a: a.name, b: b.name })] : []), info, foot, files, input); root.replaceChildren(el('h1', 'logo', 'title'), card);
+  main(); card.append(cv, ...(d ? [el('h2', '', 'u_home', { a: a.name, b: b.name })] : []), info, foot, files, input); root.replaceChildren(el('h1', 'logo', 'title'), el('p', 'tagline', 'u_tagline'), card);      /* 타이틀 아래 한 줄 (사용자 문장) */
   const wave = () => { if (!cv.isConnected) return; drawHello(cv, performance.now()); setTimeout(wave, 140); }; wave();
 }
 
@@ -4114,7 +4771,7 @@ cv.onpointermove = e => {
   if (drag && (drag.far || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > (e.pointerType === 'touch' ? 10 : 6))) { drag.far = true; view.moved = true; view.x = drag.vx + e.clientX - drag.x; view.y = drag.vy + e.clientY - drag.y; return; }
   if (!G.started) return;
   if (ui.ghost) moveGhost(e);
-  else if (ui.hits.length) { const q = pickAt(ui, ...world(e)); cv.style.cursor = q.item || q.mess || (q.critter && !ui.buy) || (q.mail && G.debt) || (q.sim && !ui.buy) ? 'pointer' : 'default'; }
+  else if (ui.hits.length) { const q = pickAt(ui, ...world(e)); cv.style.cursor = q.item || q.mess || (q.critter && !ui.buy) || (q.visitor && !ui.buy) || (q.mail && G.debt) || (q.sim && !ui.buy) ? 'pointer' : 'default'; }
 };
 function moveGhost(e) {
   const [x, y] = world(e), gx = (x / (TW / 2) + y / (TH / 2)) / 2, gy = (y / (TH / 2) - x / (TW / 2)) / 2, [w, d] = size(ui.ghost);
@@ -4128,7 +4785,7 @@ cv.onpointerup = e => {
   if (!$('menu').hidden) return closeMenu();
   const q = pickAt(ui, ...world(e));
   if (ui.buy) { ui.picked = q.item || null; info(q.item ? 'd_' + q.item.kind : null); return shopTools(); }
-  if (q.sim || q.critter || q.item || q.mess || q.tile || q.mail) openMenu(q, e.clientX, e.clientY);
+  if (q.sim || q.visitor || q.critter || q.item || q.mess || q.tile || q.mail) openMenu(q, e.clientX, e.clientY);
 };
 cv.addEventListener('wheel', e => { e.preventDefault(); const z = clamp(view.zoom * Math.exp(-e.deltaY * .0015), .4, 3), k = z / view.zoom; view.x = e.clientX - (e.clientX - view.x) * k; view.y = e.clientY - (e.clientY - view.y) * k; view.zoom = z; view.moved = true; }, { passive: false });
 addEventListener('keydown', e => {
@@ -4200,7 +4857,7 @@ requestAnimationFrame(frame);
   b.onclick = e => { e.stopPropagation(); set(m.hidden); };
   addEventListener('pointerdown', e => { if (!m.hidden && !$('corner').contains(e.target)) set(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
-  for (const id of ['btnReview', 'btnExit', 'btnAdmin']) if ($(id)) $(id).addEventListener('click', () => set(false));      // 공유용에는 검토 버튼이 없음
+  for (const id of ['btnReview', 'btnExit', 'btnAdmin', 'btnHelp', 'btnLast']) if ($(id)) $(id).addEventListener('click', () => set(false));      // 공유용에는 검토 버튼이 없음
 }
 
 // 구인 공고 창: 컴퓨터로 일자리를 찾으면 세 개 중 하나를 고름 (열려 있는 동안 시간 멈춤)
@@ -4229,6 +4886,34 @@ G.offer = (s, ids) => {
 // 관리자 모드: 비밀번호를 맞히면 욕구·기분·돈을 숫자로 맞출 수 있음 (열려 있는 동안 시간 멈춤)
 const ADMIN_PW = '1234';
 put('btnAdmin', 'u_admin');
+// ☰ 게임 방법: 항목을 골라 읽음. 열려 있는 동안 시간 멈춤 (사용자 요청)
+const HELP = ['ctrl', 'needs', 'job', 'bill', 'event', 'buy', 'score'];
+// ☰ 지난 점수: 마지막 채점 결과와 지금까지의 별명 (사용자 요청)
+put('btnLast', 'u_last');
+$('btnLast').onclick = () => {
+  const box = $('help'), before = G.speed || ui.last || 1, L = G.score && G.score.last, card = box.querySelector('.card');
+  const close = () => { box.hidden = true; card.classList.remove('week'); setSpeed(before); };
+  setSpeed(0); put('helpHead', 'u_last'); $('helpTabs').replaceChildren(); card.classList.add('week');
+  const when = T => (Math.floor(T / 1440) + 1) + t('u_day') + ' ' + t('u_wd' + weekday(T));
+  if (!L) $('helpBody').replaceChildren(el('p', '', 'u_last_none'));
+  else $('helpBody').replaceChildren(
+    el('p', 'scnote', 'u_last_when', { b: when(L.at) }),
+    el('div', 'sctitle' + (L.title < 0 ? ' bad' : ''), 'sc_title_q', { b: t(titleKey(L.title)) }),
+    el('p', '', 'u_last_sum', { n: pts(L.week), b: L.total.toLocaleString(), c: t('sc_rank_me', { n: L.place }) + ' / ' + L.of }),
+    scNick(L.nick),
+    el('h3', '', 'sc_main_head'), ...L.main.map(([k, v, p]) => scRow('', k, v, p)),
+    el('h3', '', 'sc_odd_head'), ...L.odd.map(o => { const l = el('span'); l.append(el('em', '', 'sn_' + o.id), el('span', '', 'sl_' + o.id, { n: o.c })); return scRow('odd', l, null, o.p); }),
+    ...((G.score.hist || []).length > 1 ? [el('h3', '', 'u_last_hist'), ...G.score.hist.slice().reverse().map(h => scRow('', el('span', '', 'u_last_histrow', { b: when(h.at), r: t('nk_' + h.nick) }), null, h.week))] : []));
+  $('helpBtns').replaceChildren(button('big', 'u_close', close)); box.hidden = false;
+};
+put('btnHelp', 'u_help');
+$('btnHelp').onclick = () => {
+  const box = $('help'), before = G.speed || ui.last || 1; let cur = 0;
+  const show = () => { $('helpTabs').replaceChildren(...HELP.map((k, i) => { const b = button(i === cur ? 'on' : '', 'hp_' + k, () => { cur = i; show(); }); return b; }));
+    $('helpBody').replaceChildren(...t('hb_' + HELP[cur]).split('\n').map(line => { const p = el('p'); p.textContent = line; return p; })); if (!reviewed('hb_' + HELP[cur])) $('helpBody').classList.add('unrev'); else $('helpBody').classList.remove('unrev'); };
+  box.querySelector('.card').classList.remove('week'); setSpeed(0); put('helpHead', 'u_help'); $('helpBtns').replaceChildren(button('big', 'u_close', () => { box.hidden = true; setSpeed(before); }));
+  show(); box.hidden = false;
+};
 $('btnAdmin').onclick = () => {
   const box = $('admin'), before = G.speed || ui.last || 1, close = () => { box.hidden = true; setSpeed(before); updatePanel(); };
   const pw = el('input'); pw.type = 'password'; pw.inputMode = 'numeric'; pw.autocomplete = 'off'; pw.setAttribute('aria-label', t('u_pw'));
@@ -4250,8 +4935,16 @@ $('btnAdmin').onclick = () => {
     // 사건 고르기 + 게임 시간 10분 뒤에 그 사건 (사용자 요청)
     const evs = document.createElement('select'); evs.className = 'evpick';
     for (const id of ['random', ...Object.keys(EVENTS)]) { const o = document.createElement('option'); o.value = id; o.textContent = t('en_' + id); evs.append(o); }
-    const evb = button('evsoon', 'u_admin_event', () => { G.evNext = G.T + 10; G.evForce = true; G.evPick = evs.value === 'random' ? null : evs.value; evb.disabled = evs.disabled = true; evb.replaceChildren(el('span', '', 'u_admin_evset')); });
-    $('adminBody').replaceChildren(...rows, m, evs, evb);
+    const evb = button('evsoon', 'u_admin_event', () => { G.evAt = G.T + 10; G.evPick = evs.value === 'random' ? null : evs.value; evb.disabled = evs.disabled = true; evb.replaceChildren(el('span', '', 'u_admin_evset')); });
+    // 시간 바꾸기: 다음 토요일 새벽 1시 / 일요일 밤 10시로 건너뜀 (사용자 요청, 점수 화면 확인용)
+    const tms = document.createElement('select'); tms.className = 'evpick';
+    for (const [k, wd, h] of [['u_admin_sat1', 5, 1], ['u_admin_wed19', 2, 19], ['u_admin_sun19', 6, 19]]      /* 수·일 저녁 7시 = 채점 7시간 전 */) { const o = document.createElement('option'); o.value = wd + ',' + h; o.textContent = t(k); tms.append(o); }
+    const tmb = button('evsoon', 'u_admin_time', () => {
+      const [wd, h] = tms.value.split(',').map(Number); let d = dayIdx(), T;
+      for (let k = 0; k <= 7; k++) { T = (d + k) * 1440 + h * 60; if ((d + k) % 7 === wd && T > G.T) break; }
+      G.T = T; tmb.disabled = tms.disabled = true; tmb.replaceChildren(el('span', '', 'u_admin_timeset')); updatePanel();
+    });
+    $('adminBody').replaceChildren(...rows, m, evs, evb, tms, tmb);
     $('adminBtns').replaceChildren(button('big', 'u_admin_apply', () => {
       for (const s of G.sims) {
         for (const k of ['hunger', 'sleep', 'bladder']) s.needs[k] = +val[s.i + k].value;
