@@ -6283,11 +6283,13 @@ function redraw(id, key, make) { if (ui.keep[id] === key) return; ui.keep[id] = 
 // 배경음악: 타이틀·캐릭터 만들기는 title, 집 안은 home. ☰ 메뉴(게임 중)나 타이틀 화면 오른쪽 위 버튼으로 끄고 켬
 const Music = (() => {
   const SONG = { title: ['music/title.mp3', .45], home: [['music/home.mp3', 'music/home2.mp3'], .3],      /* 일상 음악 두 곡: 한 곡이 끝나면 둘 중 아무거나 (사용자 요청) */ week: ['music/week.mp3', .4], reaper: ['music/reaper.mp3', .45] },      /* week = 채점 화면 (사용자 파일 '타이틀/새로운한주') */ a = new Audio(); a.loop = true; a.preload = 'auto';
-  let want = null, on = true, held = false; try { on = localStorage.getItem('music') !== '0'; } catch (e) {}
+  let want = null, on = true, held = false, away = false; try { on = localStorage.getItem('music') !== '0'; } catch (e) {}
   const pickOf = list => list[Math.floor(Math.random() * list.length)];
   const go = () => { const k = G.reaper && G.started ? 'reaper' : want;      /* 저승사자가 온 동안엔 '죽음' 노래가 대신 나옴 (사용자 요청) */
-    if (!on || !k || held) { a.pause(); return; } const [src, vol] = SONG[k], list = [].concat(src); a.loop = list.length === 1; if (!list.some(x => a.src.endsWith(x))) { a.src = pickOf(list); a.currentTime = 0; } a.volume = vol; a.play().catch(() => {}); };
+    if (!on || !k || held || away) { a.pause(); return; } const [src, vol] = SONG[k], list = [].concat(src); a.loop = list.length === 1; if (!list.some(x => a.src.endsWith(x))) { a.src = pickOf(list); a.currentTime = 0; } a.volume = vol; a.play().catch(() => {}); };
   a.addEventListener('ended', () => { const list = want && !G.reaper && [].concat(SONG[want][0]); if (list && list.length > 1) { a.src = pickOf(list); a.currentTime = 0; go(); } });
+  const awayNow = () => { const w = document.hidden || !document.hasFocus(); if (w !== away) { away = w; go(); } };      /* 창에서 포커스가 빠지거나 다른 탭이면 노래 멈춤 (사용자 요청) */
+  addEventListener('blur', awayNow); addEventListener('focus', awayNow); document.addEventListener('visibilitychange', awayNow);
   addEventListener('pointerdown', () => { if (on && want && !held && a.paused) go(); }, true);      // 브라우저는 첫 클릭 뒤에만 소리를 허락함
   addEventListener('keydown', () => { if (on && want && !held && a.paused) go(); }, true);
   return { sync: () => go(), hold(h) { if (held !== h) { held = h; go(); } }, play(k) { want = k; go(); musicLabel(); }, toggle() { on = !on; try { localStorage.setItem('music', on ? '1' : '0'); } catch (e) {} go(); musicLabel(); }, get on() { return on; } };
@@ -6526,7 +6528,7 @@ function enter(isNew) {
   const step = now => { if (!walk.isConnected) return; drawStroll(walk, mover, now); requestAnimationFrame(step); }; requestAnimationFrame(step);
   // 기다리는 동안 문구를 겹치지 않게 돌아가며 보여 줌
   let left = []; const next = () => { if (!left.length) left = TEXT.u_loading[2].filter(q => q !== line.textContent).sort(() => Math.random() - .5); line.textContent = left.pop(); }, timer = setInterval(next, 2000);
-  Art.ready([...essentials(), ...(isNew ? helloDolls() : [])]).then(() => { clearInterval(timer); warmUp(); G.started = true; Music.play('home'); root.hidden = true; root.replaceChildren(); ['top', 'panel', 'corner'].forEach(q => $(q).hidden = false); selectSim(G.sims.find(q => !q.dead) || G.sims[0]); if (G.over) afterDeath(G.sims[0]); willLabel(); setSpeed(1); updatePanel(); fit(); Save.write(); if (isNew) { ui.modals.push([['w_body', 'w_score']], ['w_howto']); showModal(); }      /* 환영 창 다음에 게임 방법 안내 (사용자 요청) */      /* 환영 창 끝에 점수 한 줄 */ });
+  Art.ready([...essentials(), ...(isNew ? helloDolls() : [])]).then(() => { clearInterval(timer); warmUp(); G.started = true; Music.play('home'); root.hidden = true; root.replaceChildren(); ['top', 'panel', 'corner'].forEach(q => $(q).hidden = false); selectSim(G.sims.find(q => !q.dead) || G.sims[0]); if (G.over) afterDeath(G.sims[0]); willLabel(); setSpeed(1); updatePanel(); fit(); Save.write(); if (isNew) { ui.modals.push([['w_body', 'w_score']]); showModal(); G.notify('w_howto'); }      /* 게임 방법 안내는 위쪽 가벼운 알림으로 (사용자 요청) */      /* 환영 창 끝에 점수 한 줄 */ });
 }
 // 타이틀 화면. d = 저장된 집 (없으면 null)
 function homeScreen(d) {
