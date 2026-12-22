@@ -78,6 +78,7 @@ button:disabled { opacity:.45; cursor:default; }
 #catalog { display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; }
 .it { flex:0 0 112px; background:#FBEBC8; border-radius:14px; padding:6px; font-size:12.5px; line-height:1.35; }
 .it.on { background:var(--yellow); } .it canvas { width:84px; height:72px; display:block; margin:0 auto 3px; }
+.it.sel { box-shadow:inset 0 0 0 3px var(--coral); }      /* 한 번 누른 가구 (한 번 더 누르면 배치) */
 .it span { display:block; } .it em { font-style:normal; color:var(--soft); font-weight:600; } .it.on em { color:var(--ink); }
 #shopInfo { min-height:24px; margin-top:6px; font-weight:600; }
 
@@ -234,6 +235,9 @@ html { touch-action:pan-x pan-y; } #mini { display:none; }
 #admin .card { max-height:90vh; overflow:auto; }
 #btnSound.icon { gap:6px; }
 .namebox { display:flex; gap:6px; align-items:center; } .namebox input { flex:1; } .namedice { width:38px; height:36px; padding:0; border:2px solid var(--ink); background:#FBEBC8; border-radius:10px; font-size:18px; flex-shrink:0; }
+/* 사건 선택 창 */
+#modal.ask #modalHead { font-size:24px; margin-bottom:10px; } #modalOpts { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:14px; } #modalOpts:empty { display:none; } #modalOpts button { min-width:120px; }
+#adminBody .evsoon { display:block; width:100%; margin-top:10px; }
 
 </style>
 </head>
@@ -667,15 +671,181 @@ const TEXT = {
   ev_adult: ['426', OK, ['{a}와(과) {b}은(는) 어른의 대화를 나눴습니다. 꽤 깊은 (몸의) 대화였대요.', '{a}와(과) {b}은(는) 어른의 대화를 나눴습니다. 둘은 왜 옷을 벗었을까요? 글쎄요…', '{a}와(과) {b}은(는) 어른의 대화를 나눴습니다. 이웃집에서 발소리가 시끄럽다고 항의가 들어왔어요.']],
   ev_adult_toilet: ['427', OK, ['{a}와(과) {b}은(는) 화장실에서 어른의 대화를 나눴습니다. 하필 거기서요? 위생 관념은 어디다 두고 왔나요?']],
   cs_doc: ['428', OK, ['동물의 세계']], u_musicon: ['418', OK, ['음악 켜짐']], u_musicoff: ['419', OK, ['음악 꺼짐']],
+
+  // ── 사건 1차 묶음 (events.js) ──
+  et_noise: ['430', OK, ['옆집 항의']],
+  et_parcel: ['431', OK, ['잘못 온 택배']],
+  et_dinner: ['432', OK, ['회식']],
+  et_invest: ['433', OK, ['수상한 투자 권유']],
+  et_scam: ['434', OK, ['수상한 전화']],
+  c_sorry: ['435', OK, ['사과한다']],
+  c_ignore: ['436', OK, ['못 들은 척한다']],
+  c_louder: ['437', OK, ['더 크게 튼다']],
+  c_open: ['438', OK, ['열어 본다']],
+  c_giveback: ['439', OK, ['돌려준다']],
+  c_go: ['440', OK, ['간다']],
+  c_skip: ['441', OK, ['안 간다']],
+  c_invest: ['442', OK, ['투자한다']],
+  c_noinvest: ['443', OK, ['거절한다']],
+  c_hangup: ['444', OK, ['끊는다']],
+  c_obey: ['445', OK, ['시키는 대로 한다']],
+  c_troll: ['446', OK, ['역으로 장난친다']],
+  a_plunge: ['447', OK, ['직접 뚫기']],
+  a_repair: ['448', OK, ['수리공 부르기 (5만 원)']],
+  a_dig: ['449', OK, ['소파 더 뒤지기']],
+  a_refund: ['450', OK, ['홈쇼핑 반품하기']],
+  a_squash: ['451', OK, ['잡기']],
+  a_spray: ['452', OK, ['약 치기 (2만 원)']],
+  a_name: ['453', OK, ['이름 지어 주기']],
+  a_pet: ['454', OK, ['쓰다듬기']],
+  a_shoo: ['455', OK, ['쫓아내기']],
+  a_feed: ['456', OK, ['밥 주기']],
+  a_answer: ['457', OK, ['전화 받기']],
+  ev_fixed: ['458', OK, ['수리공이 다녀갔습니다. 5만 원짜리 한숨을 쉬고 가셨어요.']],
+  ev_dig: ['459', OK, ['{a}은(는) 소파를 두 시간 동안 뒤져서 {b}을(를) 찾았습니다. 시급으로 따지면… 따지지 마세요.']],
+  ev_refund: ['460', OK, ['{a}은(는) 홈쇼핑에 반품 전화를 걸었습니다. 돌아온 건 {b}, 그리고 상담원의 한숨이에요.']],
+  ev_roach_name: ['461', OK, ['{a}은(는) 바퀴벌레에게 이름을 지어 줬습니다. 오늘부터 \'{b}\'입니다. 가족은 원래 늘어나기 마련이죠.']],
+  // ── 사건 2차 묶음 (events.js) ──
+  et_thief: ['514', OK, ['도둑']],
+  et_guest: ['515', OK, ['친척 방문']],
+  et_seize: ['516', OK, ['가구 압류']],
+  et_landlord: ['517', OK, ['집주인 방문']],
+  et_wedding: ['518', OK, ['청첩장']],
+  et_firstlove: ['519', OK, ['첫사랑']],
+  c_chase: ['520', OK, ['쫓아낸다']],
+  c_fakesleep: ['521', OK, ['자는 척한다']],
+  c_police: ['522', OK, ['경찰을 부른다']],
+  c_host: ['523', OK, ['대접한다']],
+  c_hide: ['524', OK, ['없는 척한다']],
+  c_paydebt: ['525', OK, ['밀린 돈을 낸다']],
+  c_pickfurn: ['526', OK, ['가져갈 가구를 고른다']],
+  c_accept: ['527', OK, ['받아들인다']],
+  c_argue: ['528', OK, ['따진다']],
+  c_gift5: ['529', OK, ['5천 원 낸다']],
+  c_gift10: ['530', OK, ['10만 원 낸다']],
+  c_pretend: ['531', OK, ['모른 척한다']],
+  c_reply: ['532', OK, ['답장한다']],
+  c_noreply: ['533', OK, ['무시한다']],
+  c_block: ['534', OK, ['차단한다']],
+  a_douse: ['535', OK, ['직접 끄기']],
+  a_firecall: ['536', OK, ['소방서 부르기']],
+  a_firewatch: ['537', OK, ['구경하기']],
+  a_seizeit: ['538', OK, ['이걸 가져가세요']],
+  a_sellburnt: ['539', OK, ['탄 가구 팔기']],
+  a_chase: ['540', OK, ['도둑 쫓아내기']],
+  a_police: ['541', OK, ['경찰 부르기']],
+  ev_worksoon: ['542', OK, ['{a}의 출근 한 시간 전입니다. 오늘도 {b}의 하루가 시작되네요. 시작은 늘 지금부터죠.']],
+  ev_burnt: ['543', OK, ['{b}이(가) 다 탔습니다. 이제 쓸 수는 없고 팔 수만 있어요. 숯 값으로요.']],
+  ev_fire_out: ['544', OK, ['{a}이(가) 불을 껐습니다! 소방관 체질이었네요. 월급은 안 나오지만요.']],
+  ev_fire_fail: ['545', OK, ['{a}은(는) 불을 끄려다 그을음만 뒤집어썼습니다. 불은 아직 신나 있어요.']],
+  ev_firecall: ['546', OK, ['{a}이(가) 119에 신고했습니다. 15분이면 온대요. 그동안 불은 기다려 줄까요?']],
+  ev_firemen: ['547', OK, ['소방관들이 불을 껐습니다. 집은 물바다가 됐지만 출동비는 무료랍니다. 걸레값은 별도고요.']],
+  ev_firemen_late: ['548', OK, ['소방차가 도착했지만 이미 불은 꺼져 있었습니다. 소방관들이 허탈하게 돌아가네요.']],
+  ev_thief_took: ['549', OK, ['도둑이 {b}을(를) 들고 나갔습니다. 집이 한결 넓어졌네요.']],
+  ev_thief_cash: ['550', OK, ['도둑이 {b}을(를) 훔쳐 갔습니다. 다음엔 통장 비밀번호를 더 어렵게 하세요. 아, 현금이었죠.']],
+  ev_thief_pity: ['551', OK, ['도둑이 집을 둘러보더니 만 원을 두고 갔습니다. 동정받는 기분, 어떠세요?']],
+  ev_thief_out: ['552', OK, ['{a}이(가) 도둑을 쫓아냈습니다! 잠옷 바람의 영웅이 탄생했네요.']],
+  ev_thief_lost: ['553', OK, ['{a}은(는) 도둑과 싸우다 한 대 맞았습니다. 도둑은 볼일을 마저 보러 갔고요.']],
+  ev_police: ['554', OK, ['{a}이(가) 경찰에 신고했습니다. 도둑은 아직 모르는 눈치예요. 쉿.']],
+  ev_thief_caught: ['555', OK, ['경찰이 도둑을 잡아갔습니다! 오늘 밤 이 집에서 제일 일 잘한 사람은 경찰이네요.']],
+  ev_police_late: ['556', OK, ['경찰이 도착했지만 도둑은 이미 떠났습니다. 서류만 한 장 쓰고 가셨어요.']],
+  ev_guest_stay: ['557', OK, ['친척이 "하룻밤만"을 잊어버린 것 같습니다. 짐을 풀기 시작했어요. 이틀 더 계신대요.']],
+  ev_guest_money: ['558', OK, ['친척이 떠나면서 용돈 {b}을(를) 쥐여 줬습니다. 그동안 먹은 밥값은 빼고요.']],
+  ev_guest_bye: ['559', OK, ['친척이 떠났습니다. 냉장고와 소파에 흔적을 남기고요.']],
+  ev_guest_gone: ['560', OK, ['친척이 초인종을 몇 번 누르다 돌아갔습니다. 숨죽인 연기가 아주 훌륭했어요.']],
+  ev_guest_busted: ['561', OK, ['창문 너머로 눈이 딱 마주쳤습니다. 친척은 말없이 돌아갔고, 집안은 한동안 조용했어요.']],
+  ev_seize_debt: ['562', OK, ['밀린 돈은 {c}입니다.']],
+  ev_seize_paid: ['563', OK, ['밀린 돈을 한 번에 냈습니다. 빨간 딱지가 떨어졌어요. 통장도 같이 떨어졌지만요.']],
+  ev_seize_poor: ['564', OK, ['낼 돈이 모자랍니다. 아쉽지만 가구 하나를 골라 주세요. 아끼는 걸로요.']],
+  ev_seize_pick: ['565', OK, ['가져갈 가구를 눌러 주세요. 하루 안에 안 고르면 제일 비싼 걸로 알아서 가져갑니다.']],
+  ev_seize_took: ['566', OK, ['{b}을(를) 압류해 갔습니다. 밀린 돈에서 {c}을(를) 빼 준대요. 정말 친절하죠?']],
+  ev_seize_auto: ['567', OK, ['아무것도 안 고르셔서 제일 비싼 {b}을(를) 가져갔습니다. 밀린 돈에서 {c}을(를) 빼 준대요.']],
+  ev_sold_burnt: ['568', OK, ['다 탄 {b}을(를) {c}에 팔았습니다. 고물상 아저씨가 웃으면서 가져가셨어요.']],
+  ev_landlord: ['569', OK, ['집주인이 찾아왔습니다. "요즘 물가가 올라서요…" 손에 든 커피가 아주 비싸 보입니다.']],
+  ev_landlord_ok: ['570', OK, ['월세가 {b}(으)로 올랐습니다. 집은 그대로인데 말이죠.']],
+  ev_landlord_back: ['571', OK, ['따졌더니 집주인이 "농담이었어요" 하고 돌아갔습니다. 농담치고는 표정이 진지했는데요.']],
+  ev_landlord_mad: ['572', OK, ['따졌더니 집주인 기분이 상했습니다. 월세가 {b}(으)로 올랐어요. 말은 공짜가 아니네요.']],
+  ev_wedding: ['573', OK, ['{a}에게 청첩장이 왔습니다. 보낸 사람은 {r}, 마지막 연락은 7년 전인데... 축의금은 얼마가 적당할까요?']],
+  ev_wedding_5: ['574', OK, ['{a}은(는) 축의금 5천 원을 보냈습니다. 밥값은 될까요? 안 가니까 상관없겠네요. 이거나 먹고 떨어지라죠.']],
+  ev_wedding_10: ['575', OK, ['{a}은(는) 축의금 10만 원을 보냈습니다. {r}은(는) 고맙다는 답장을 보냈어요. 7년 만의 대화였습니다.']],
+  ev_wedding_no: ['576', OK, ['{a}은(는) 청첩장을 못 본 척했습니다. 읽음 표시는 이미 떴지만요.']],
+  ev_wedding_cut: ['577', OK, ['{r}이(가) 동창 단톡방에서 {a}을(를) 내보냈습니다. 축의금 대신 이별 통보네요.']],
+  ev_firstlove: ['578', OK, ['{a}의 휴대폰에 문자가 왔습니다. 옛날 첫사랑 {r}이에요. "자니?" 지금은 오후인데요.']],
+  ev_firstlove_reply: ['579', OK, ['{a}은(는) 첫사랑에게 답장을 보냈습니다. 대화는 "잘 지내?"에서 더 나아가지 못했지만, 마음은 잠깐 그때로 돌아갔어요.']],
+  ev_firstlove_caught: ['580', OK, ['{a}이(가) 첫사랑과 문자하는 걸 {b}이(가) 봤습니다. 화면 밝기가 문제였네요.']],
+  ev_firstlove_ignore: ['581', OK, ['{a}은(는) 문자를 무시했습니다. 첫사랑은 아마 다른 사람에게도 보냈을 거예요.']],
+  ev_firstlove_block: ['582', OK, ['{a}은(는) 첫사랑을 차단했습니다. 추억도 같이 차단되면 좋을 텐데요.']],
+  m_firewatch: ['583', OK, ['불멍']], md_firewatch: ['583', OK, ['불은 무섭지만, 보고 있으면 묘하게 편안해요. 내 집만 아니면요. …내 집이라고요? 알 바인가요.']],
+  m_fire: ['584', OK, ['불났다!']], md_fire: ['584', OK, ['집에 불이 났어요. 침착하기 어렵죠.']],
+  m_hero: ['585', OK, ['영웅']], md_hero: ['585', OK, ['도둑을 물리쳤습니다. 모범시민상 안 주나요?']],
+  m_robbed: ['586', OK, ['털렸다']], md_robbed: ['586', OK, ['집에 도둑이 들었어요. 열쇠 따기 9단이래요.']],
+  m_guest: ['587', OK, ['불청객']], md_guest: ['587', OK, ['집에 이름 모를 친척이 있어요. 내 집인데 눈치가 보여요.']],
+  m_cutoff: ['588', OK, ['손절당함']], md_cutoff: ['588', OK, ['동창 단톡방에서 쫓겨났어요. 뭐, 원래 말 한마디도 안 했는데 괜찮지 않을까요?']],
+  m_nostalgia: ['589', OK, ['추억']], md_nostalgia: ['589', OK, ['첫사랑과 문자를 나눴어요. 그때 참 좋았었죠… 뭐가 좋았냐고요? 에헤이, 그런 거 묻지 마세요.']],
+  m_jealous: ['590', OK, ['질투']], md_jealous: ['590', OK, ['상대가 첫사랑과 문자하는 걸 봤어요. 아무 일 아니라는데요.']],
+  m_free: ['591', OK, ['홀가분']], md_free: ['591', OK, ['첫사랑을 차단했어요. 이제야 진짜 끝났어요.']],
+  ev_offwork: ['592', OK, ['{a}이(가) 퇴근했습니다. 오늘 일당은 {b}. 내일도 출근이라는 건 잠시 잊으세요.']],
+  a_gowork: ['593', OK, ['출근하기']],
+  u_admin_event: ['512', OK, ['1시간 뒤 사건 발생']], u_admin_evset: ['513', OK, ['1시간 뒤에 사건이 일어납니다']],
+  roach_name: ['462', OK, ['철수', '김바퀴', '까망이', '바 선생', '바 노인', '금덩이']],
+  ev_roach_dead: ['463', OK, ['{a}은(는) {b}을(를) 잡았습니다. 이름까지 지어 준 바퀴벌레였는데요.']],
+  ev_spray: ['464', OK, ['{a}은(는) 바퀴벌레 약을 쳤습니다. 바퀴벌레는 사라졌고, 냄새는 남았습니다.']],
+  ev_spray_named: ['465', OK, ['{a}은(는) 바퀴벌레 약을 쳤습니다. 이름 있는 아이들도 같이 떠났어요. 묵념.']],
+  ev_noise_sorry: ['466', OK, ['고개를 숙였더니 옆집이 돌아갔습니다. 우리 집 비밀은 안 돌아왔지만요.']],
+  ev_noise_ignore: ['467', OK, ['못 들은 척했더니 옆집이 포기하고 돌아갔습니다. 대신 동네에 소문이 하나 늘었대요.']],
+  ev_noise_fine: ['468', OK, ['더 크게 틀었더니 경찰이 왔습니다. 벌금 5만 원. 음향 장비 대여료라고 생각하세요.']],
+  ev_noise_win: ['469', OK, ['더 크게 틀었더니 옆집이 조용해졌습니다. 이겼어요. 뭘 이긴 건지는 모르겠지만요.']],
+  ev_pudding: ['470', OK, ['{a}이(가) 아껴 둔 푸딩이 사라졌습니다. 범인은 {b}입니다. 입가에 증거가 남아 있네요.']],
+  ev_pudding_self: ['471', OK, ['{a}은(는) 사라진 푸딩의 범인을 찾아 집을 뒤졌습니다. 범인은 바로 {a} 자신. 어젯밤 새벽 두 시의 일이었죠.']],
+  ev_pudding_ghost: ['472', OK, ['{a}이(가) 아껴 둔 푸딩이 사라졌습니다. 둘 다 아니라네요. 그럼 이 집엔 대체 누가 사는 걸까요?']],
+  ev_parcel: ['473', OK, ['문 앞에 택배가 왔습니다. 받는 사람은 \'{b}\'. 이 집에 그런 사람은 없는데요… 상자가 꽤 묵직합니다.']],
+  ev_parcel_good: ['474', OK, ['{a}은(는) 남의 택배를 열었습니다. 쓸 만한 물건이라 중고로 팔았대요. 3만 원. 양심도 같이 팔렸고요.']],
+  ev_parcel_weird: ['475', OK, ['{a}은(는) 남의 택배를 열었습니다. 안에 든 걸 보고 조용히 다시 닫았어요. 무엇이었는지는 묻지 마세요.']],
+  ev_parcel_empty: ['476', OK, ['{a}은(는) 남의 택배를 열었습니다. 빈 상자였어요. 남은 건 상자 하나와 찜찜함이네요.']],
+  ev_parcel_back: ['477', OK, ['{a}은(는) 택배를 돌려보냈습니다. 착한 일을 했으니 언젠가 복이 오겠죠. 택배로 오진 않겠지만요.']],
+  ev_dinner_who: ['478', OK, ['{a}의 회사에서 연락이 왔습니다.']],
+  ev_dinner_go: ['479', OK, ['{a}은(는) 회식에 갔습니다. 회비 3만 원, 성취도 조금, 그리고 내일의 숙취를 얻었습니다.']],
+  ev_dinner_no: ['480', OK, ['{a}은(는) 회식에 안 갔습니다. 다음 날 아무도 {a}에게 말을 걸지 않았대요. 자유의 대가네요.']],
+  ev_dinner_ok: ['481', OK, ['{a}은(는) 회식에 안 갔습니다. 다행히 아무도 눈치채지 못했대요. 원래 있는 듯 없는 듯한 사람이라서요.']],
+  ev_invest_in: ['482', OK, ['{b}을(를) 투자했습니다. 이틀 뒤면 결과가 나온대요. 두근두근하시죠? 저도요.']],
+  ev_invest_no: ['483', OK, ['투자를 거절했습니다. 부자가 될 기회를 놓치셨네요. 물론 그런 기회는 원래 없었지만요.']],
+  ev_invest_lost: ['484', OK, ['투자 회사 번호가 없는 번호랍니다. {b}은(는) 좋은 곳에 쓰였을 거예요. 남의 좋은 곳에요.']],
+  ev_invest_even: ['485', OK, ['투자금 {b}이(가) 그대로 돌아왔습니다. 이틀 동안 마음고생한 값은 안 쳐 준대요.']],
+  ev_invest_win: ['486', OK, ['투자가 대박 났습니다! {b}이(가) 들어왔어요. 이런 일도 다 있네요. 다음엔 없을 거예요.']],
+  ev_scam: ['487', OK, ['{a}이(가) 전화를 받았습니다. "서울중앙지검입니다. 고객님 계좌가 범죄에 연루되었습니다." 목소리가 아주 진지합니다.']],
+  ev_scam_hang: ['488', OK, ['{a}은(는) 전화를 끊었습니다. 검사님은 다른 집에 전화하러 가셨어요. 바쁘신 분이니까요.']],
+  ev_scam_paid: ['489', OK, ['{a}은(는) 시키는 대로 {b}을(를) 보냈습니다. 나라에 협조하셨네요. 어느 나라인지는 모르지만요.']],
+  ev_scam_troll: ['490', OK, ['{a}은(는) 검사님께 자수하라고 설교했습니다. 상대가 먼저 끊었어요. 오늘의 승리입니다.']],
+  ev_scam_trollno: ['491', OK, ['{a}은(는) 장난치려다 상대에게 욕을 한 바가지 먹었습니다. 프로는 역시 다르네요.']],
+  ev_wrongbye: ['492', OK, ['{a}이(가) 전화를 받자마자 모르는 사람이 이별을 통보했습니다. 잘못 건 전화였지만, 이상하게 마음이 아프네요.']],
+  ev_survey: ['493', OK, ['{a}은(는) 삶의 만족도 설문 전화를 끝까지 받았습니다. 1번부터 5번 중에 고르다 보니 인생을 돌아보게 됐대요.']],
+  ev_breath: ['494', OK, ['새벽에 전화가 울렸습니다. {a}이(가) 받았더니 숨소리만 들렸대요. 이 집 사람들은 다시 잠들 수 있을까요?']],
+  ev_capy: ['495', OK, ['동네 카피바라가 집에 들어왔습니다. 문은 잠겨 있었는데요. 원래 카피바라는 그런 거 신경 안 써요.']],
+  ev_cat: ['496', OK, ['옆집 고양이가 들어왔습니다. 자기 집인 줄 아나 봐요. 솔직히 이 집 사람들보다 더 당당하네요.']],
+  m_gross: ['497', OK, ['변기와의 사투']], md_gross: ['497', OK, ['직접 뚫었어요. 손은 씻었지만 기억은 안 씻겨요.']],
+  m_roach: ['498', OK, ['바퀴벌레와 동거']], md_roach: ['498', OK, ['집 어딘가에 바퀴벌레가 있어요. 어딘가에요.']],
+  m_pet: ['499', OK, ['새 가족']], md_pet: ['499', OK, ['바퀴벌레에게 이름을 지어 줬어요. 정이 들어 버렸네요.']],
+  m_smell: ['500', OK, ['약 냄새']], md_smell: ['500', OK, ['바퀴벌레는 갔지만 냄새는 남았어요.']],
+  m_fooled: ['501', OK, ['털렸음']], md_fooled: ['501', OK, ['나라에 협조한 줄 알았는데요.']],
+  m_wrongbye: ['502', OK, ['남의 이별']], md_wrongbye: ['502', OK, ['모르는 사람에게 차였어요. 기분은 진짜로 차인 것 같아요.']],
+  m_survey: ['503', OK, ['인생 설문']], md_survey: ['503', OK, ['"만족하십니까?"라는 질문이 머리를 떠나지 않아요.']],
+  m_creepy: ['504', OK, ['찜찜함']], md_creepy: ['504', OK, ['뭔가 이상한 일이 있었어요. 생각 안 하려고 할수록 생각나요.']],
+  m_pudding: ['505', OK, ['잃어버린 푸딩']], md_pudding: ['505', OK, ['아껴 둔 푸딩이 사라졌어요. 용서는 해도 잊지는 않을 거예요.']],
+  m_gooddeed: ['506', OK, ['착한 일']], md_gooddeed: ['506', OK, ['남의 택배를 돌려줬어요. 아무도 몰라주지만요.']],
+  m_capy: ['507', OK, ['카피바라 힐링']], md_capy: ['507', OK, ['카피바라를 쓰다듬었어요. 세상 걱정이 조금 줄었어요.']],
+  m_cat: ['508', OK, ['고양이 힐링']], md_cat: ['508', OK, ['고양이가 허락해 줬어요. 영광이에요.']],
+  m_scratched: ['509', OK, ['할퀴임']], md_scratched: ['509', OK, ['쓰다듬으려다 할퀴었어요. 허락은 고양이가 하는 거예요.']],
+  m_dinner: ['510', OK, ['회식 후유증']], md_dinner: ['510', OK, ['건배사를 세 번 했어요. 몸이 기억해요.']],
+  m_shunned: ['511', OK, ['눈치 보임']], md_shunned: ['511', OK, ['회식에 안 간 다음 날, 사무실 공기가 차가워요.']],
 };
 
 function hasBatchim(name) {
   const c = name.charCodeAt(name.length - 1);
   return c >= 0xAC00 && c <= 0xD7A3 ? (c - 0xAC00) % 28 > 0 : null;
 }
-const JOSA = { '은(는)': ['은', '는'], '와(과)': ['과', '와'], '이(가)': ['이', '가'], '을(를)': ['을', '를'] };
+const JOSA = { '이에요': ['이에요', '예요'], '은(는)': ['은', '는'], '와(과)': ['과', '와'], '이(가)': ['이', '가'], '을(를)': ['을', '를'] };
 function fill(str, v = {}) {
-  return str.replace(/\{(a|b|c|n)\}(은\(는\)|와\(과\)|이\(가\)|을\(를\)|\(으\)로)?/g, (_, k, j) => {
+  return str.replace(/\{(a|b|c|n|r)\}(이에요|은\(는\)|와\(과\)|이\(가\)|을\(를\)|\(으\)로)?/g, (_, k, j) => {
     const n = String(v[k] ?? '');
     if (!j) return n;
     if (j === '(으)로') { const c = n.charCodeAt(n.length - 1), r = c >= 0xAC00 && c <= 0xD7A3 ? (c - 0xAC00) % 28 : -1; return n + (r < 0 ? j : r > 0 && r !== 8 ? '으로' : '로'); }      // ㄹ 받침은 '로'
@@ -912,6 +1082,7 @@ function* spend(s, min, tick, clock) {
 }
 // 가구에 앉거나 눕기. all이면 자리를 전부 차지함
 function* occupy(s, f, i, min, tick, pose, clock) {
+  if (f.fire || f.burnt) return false;
   const all = pose === 'lie' && f.kind === 'sofa', idx = all ? f.used.map((_, j) => j) : [i];
   if (idx.some(j => f.used[j] !== null)) return false;
   const back = s.back = [s.x, s.y], slot = tier(f).slots[i];
@@ -927,6 +1098,7 @@ const progOf = s => s.asleep ? 0 : s.talker ? s.talker.prog : s.prog;
 const freeSlot = f => f.used.findIndex(u => u === null);
 function* goTo(s, f) {
   if (!f || !G.items.includes(f)) return false;
+  if (f.fire || f.burnt) { think(s, f.fire ? '🔥' : '🖤', 1500); return false; }      // 불붙거나 다 탄 가구 (events.js)
   if (!(yield* walk(s, useTiles(f)))) { say(s, 's_noway'); return false; }
   const [w, d] = size(f); faceTo(s, f.x + w / 2, f.y + d / 2);
   return true;
@@ -1001,6 +1173,7 @@ const ACT = {
   },
   toilet: function* (s, a) {
     if (!(yield* goTo(s, a.f))) return;
+    if (a.f.clog) return think(s, '🪠', 2000);                                                // 막힌 변기 (events.js)
     let w = 0; while (a.f.used[0] !== null && w < 90) { think(s, '🚪', 500); w += yield; }   // 앞사람이 나올 때까지 발 동동
     const q = tier(a.f), ok = yield* occupy(s, a.f, 0, q.min, dt => { s.needs.bladder = clamp(s.needs.bladder + 110 / q.min * dt); });
     if (ok && q.mood) addMood(s, q.mood);
@@ -1034,9 +1207,6 @@ const ACT = {
       part = Math.floor(n / 30);
       const m = CHANNEL_MOOD[f.ch];
       if (m) { ['news', 'drama', 'comedy'].forEach(q => q !== m && dropMood(s, q)); addMood(s, m, MOOD[m][1] * tier(f).fun, Math.round(MOOD[m][0] * (mul - 1))); }
-      else if (moodOf(s) < 45 && G.money >= 39000 && Math.random() < .3) {
-        pay(39000, s); dropMess(s, 'box'); G.notify('ev_shop', { a: s.name });
-      }
     };
     const seat = near && (yield* walk(s, useTiles(near)));
     if (!seat && !(yield* goTo(s, f))) return;
@@ -1065,9 +1235,9 @@ const ACT = {
   work: function* (s, a) {
     const id = s.job && s.job.id, j = JOBS[id];
     if (a.resume) {                                         // 출근한 채로 저장했다가 불러옴
-      s.away = true; a.forced = true;
-      try { while (G.T < a.back) atWork(s, id, yield); } finally { s.away = false; }
-      a.forced = false; if (s.job) { s.job.back = 0; payday(s, id, a.part); }
+      s.away = true; a.forced = true; s.job.back = a.back;
+      try { while (s.job && G.T < s.job.back) atWork(s, id, yield); } finally { s.away = false; }
+      a.forced = false; if (s.job) { s.job.back = 0; offWork(s, id, payday(s, id, a.part)); }
       yield* inTheDoor(s); return;
     }
     const sh = shiftOf(s); if (!sh) return;
@@ -1088,10 +1258,10 @@ const ACT = {
     if (!s.job) { yield* inTheDoor(s); return; }             // 지각하다 잘림
     const end = sh.en + (id === 'office' && Math.random() < .25 ? 120 : 0), part = Math.min(1, (sh.en - left) / (sh.en - sh.st));
     s.job.back = end; s.job.part = part; s.away = true; a.forced = true;
-    try { while (G.T < end) atWork(s, id, yield); }
+    try { while (s.job && G.T < s.job.back) atWork(s, id, yield); }      // 회식에 가면 back이 늘어남
     finally { s.away = false; }
     a.forced = false;
-    if (s.job) { s.job.back = 0; payday(s, id, part); }
+    if (s.job) { s.job.back = 0; offWork(s, id, payday(s, id, part)); }
     if (end > sh.en) G.notify('ev_overtime', { a: s.name });
     yield* inTheDoor(s);
   },
@@ -1245,14 +1415,15 @@ function* adultTalk(s, a) {
     G.slowScene = true;                                             // 빨리감기여도 이 장면은 천천히 (ui.js frame)
     yield* act(s, o, 'kiss', 8, true);
     const r = Math.random(), cx = f && where !== 'toilet' ? f.x + size(f)[0] / 2 : (s.x + spot.x) / 2, cy = f && where !== 'toilet' ? f.y + size(f)[1] / 2 : (s.y + spot.y) / 2;
-    G.censor = { kind: r < .3 ? 'plant' : r < .5 ? 'doc' : 'mosaic', x: cx, y: cy, z: where === 'bed' ? .5 : .6, t0: performance.now(), toss: [], cols: [s, o].flatMap(q => [q.look.skin, q.look.shirt, q.look.bottom, q.look.hair]) };
+    G.censor = { kind: r < .3 ? 'plant' : r < .5 ? 'doc' : 'mosaic', x: cx, y: cy, z: where === 'bed' ? .5 : .6, t0: G.clock, toss: [], cols: [s, o].flatMap(q => [q.look.skin, q.look.shirt, q.look.bottom, q.look.hair]) };
+    G.sound('bleep');                                               // 검열 화면이 뜰 때 '삐-'
     const onIt = where === 'bed' || where === 'sofa';
     yield* (onIt ? together(s, o, f, 8, (dt, n) => {
-      if (Math.random() < dt * 1.3) G.sound('step');               // 검열 화면 뒤에서 들리는 발소리
-      if (G.censor && G.censor.toss.length < 6 && Math.random() < dt * .7) { const q = Math.random() < .5 ? s : o; G.censor.toss.push({ at: performance.now(), dir: Math.random() < .5 ? -1 : 1, v: .6 + Math.random() * .6, kind: pick(['shirt', 'pants', 'sock']), col: pick([q.look.shirt, q.look.bottom, '#ffffff']) }); }
+      if (Math.random() < dt * 2.4) G.sound('creak');              // 검열 화면 뒤에서 들리는 스프링 소리
+      if (G.censor && G.censor.toss.length < 6 && Math.random() < dt * .7) { const q = Math.random() < .5 ? s : o; G.censor.toss.push({ at: G.clock, dir: Math.random() < .5 ? -1 : 1, v: .6 + Math.random() * .6, kind: pick(['shirt', 'pants', 'sock']), col: pick([q.look.shirt, q.look.bottom, '#ffffff']) }); }
     }) : act(s, o, 'hug', 8, true, (dt, n) => {
-      if (Math.random() < dt * 1.3) G.sound('step');
-      if (G.censor && G.censor.toss.length < 6 && Math.random() < dt * .7) { const q = Math.random() < .5 ? s : o; G.censor.toss.push({ at: performance.now(), dir: Math.random() < .5 ? -1 : 1, v: .6 + Math.random() * .6, kind: pick(['shirt', 'pants', 'sock']), col: pick([q.look.shirt, q.look.bottom, '#ffffff']) }); }
+      if (Math.random() < dt * 2) G.sound('bump');                 // 바닥·변기: 쿵쿵
+      if (G.censor && G.censor.toss.length < 6 && Math.random() < dt * .7) { const q = Math.random() < .5 ? s : o; G.censor.toss.push({ at: G.clock, dir: Math.random() < .5 ? -1 : 1, v: .6 + Math.random() * .6, kind: pick(['shirt', 'pants', 'sock']), col: pick([q.look.shirt, q.look.bottom, '#ffffff']) }); }
     }));
     romChange(10); good(s, o, 6, 'adult'); for (const q of [s, o]) q.dirt = clamp(q.dirt + 20);
     G.float(o, '♥');
@@ -1299,6 +1470,7 @@ function jobWarn(s, key) {
 function jobTick(s) {
   if (!s.job || s.away || (s.cur && s.cur.id === 'work')) return;
   const sh = shiftOf(s); if (!sh || s.job.last === sh.st) return;
+  if (G.T >= sh.st - 60 && G.T < sh.st && s.job.told !== sh.st) { s.job.told = sh.st; G.notify('ev_worksoon', { a: s.name, b: rankName(s.job) }); }      // 출근 1시간 전 알림
   if (G.T >= sh.st + 180) { s.job.last = sh.st; return jobWarn(s, 'absent'); }        // 세 시간이 지나도 안 나가면 결근
   if (s.asleep && G.T >= sh.st - 60 && !(s.cur && s.cur.forced)) { cancelCur(s); think(s, '⏰', 2000); G.sound('ding'); }      // 알람
   if (G.T < sh.st - (JOBS[s.job.id].home ? 5 : 15) || moodOf(s) < 15 || s.hold) return;
@@ -1320,6 +1492,8 @@ function atWork(s, j, dt) {
   if (n.hunger < 30) n.hunger = 75; if (n.bladder < 30) n.bladder = 85; if (n.sleep < 8) n.sleep = 8;
   if (j === 'mascot') s.dirt = clamp(s.dirt + 12 * dt / 60);
 }
+// 퇴근 알림: 사람마다 따로 뜸 (유튜버는 수익 알림이 따로 있음)
+const offWork = (s, id, n) => { if (id !== 'tuber') G.notify('ev_offwork', { a: s.name, b: wonOf(n) }); };
 function payday(s, id, part) {
   let n = s.job ? dayPay(s.job) : JOBS[id].pay;
   if (id === 'tuber') { const r = Math.random();      // 0원 74%(자기계발서 1권마다 -1%p, 그만큼 3만 원 쪽으로) / 3만 20% / 30만 5% / 300만 1%
@@ -1337,8 +1511,8 @@ const cut = k => !!(G.cut && G.cut[k]);        // water 단수, gas 가스 끊�
 function billTick() {
   const d = dayIdx();
   if (d > 0 && d % 7 === 0 && hourOf() >= 8 && G.billDay !== d) {
-    G.billDay = d; const old = G.debt || 0; G.debt = old + RENT + UTIL; if (!G.debtSince) G.debtSince = G.T;
-    G.notify(old ? 'ev_bill_more' : 'ev_bill', { a: wonOf(RENT), b: wonOf(UTIL), c: wonOf(G.debt) });
+    G.billDay = d; const old = G.debt || 0, rent = RENT + (G.rentUp || 0); G.debt = old + rent + UTIL; if (!G.debtSince) G.debtSince = G.T;      // 집주인이 올린 월세 포함
+    G.notify(old ? 'ev_bill_more' : 'ev_bill', { a: wonOf(rent), b: wonOf(UTIL), c: wonOf(G.debt) });
   }
   if (!G.debt) return;
   const late = (G.T - G.debtSince) / 1440; G.cut = G.cut || {};
@@ -1440,14 +1614,19 @@ const SOCIAL = {
   break: { love: 1, show: () => G.status === 'lover', icons: ['💔'], end(s, o) { split(s, o, 'broke', 50, 60); G.notify('breakup', { a: s.name, b: o.name, who: o.i }, true); } },
   divorce: { love: 1, show: () => G.status === 'spouse', icons: ['💔', '📄'], end(s, o) { split(s, o, 'divorced', 80, 100); G.notify('divorce', { a: s.name, b: o.name, who: s.i }, true); } },
 };
-const cookable = s => !cut('gas') && byKind('fridge').some(f => f.food > 0 && !f.spoiled) && byKind('stove').find(f => !f.on && reach(s, useTiles(f)));
+const cookable = s => !cut('gas') && byKind('fridge').some(f => f.food > 0 && !f.spoiled && !f.burnt) && byKind('stove').find(f => !f.on && !f.fire && !f.burnt && reach(s, useTiles(f)));
 
 // 무언가를 눌렀을 때 고를 수 있는 행동
 function menuFor(s, target) {
   const out = [], add = (label, act) => out.push({ label, act });
+  if (target.critter) critterMenu(s, target.critter, add);
   if (target.mess) { add('a_clean', { id: 'clean', m: target.mess }); if (G.mess.length > 1) add('a_cleanAll', { id: 'clean', all: true }); }
   if (target.tile) add('a_goto', { id: 'goto', x: target.tile[0], y: target.tile[1] });
   if (target.mail && G.debt) add('a_bills', { id: 'bills' });
+  if (target.sim && target.sim.job && !target.sim.away && !(target.sim.cur && (target.sim.cur.id === 'work' || target.sim.cur.forced))) {      // 출근 1시간 전부터 바로 출근 (사용자 요청)
+    const c = target.sim, sh = shiftOf(c);
+    if (sh && c.job.last !== sh.st && G.T >= sh.st - 60 && G.T < sh.st + 180) out.push({ label: 'a_gowork', act: { id: 'gowork' }, now: () => { c.hold = false; cancelCur(c); c.queue = c.queue.filter(q => !q.auto); start(c, { id: 'work' }); } });
+  }
   if (target.sim && target.sim !== s)
     for (const k in SOCIAL) if (!SOCIAL[k].show || SOCIAL[k].show(s, target.sim)) out.push({ label: 'a_' + k, act: { id: 'social', kind: k }, love: SOCIAL[k].love });
   if (target.sim && target.sim !== s && adultOk() && !target.sim.away) {      // 어른의 대화...(메뉴 맨 아래): 상대가 서 있으면 바닥, 변기에 앉아 있으면 변기(숨은 이벤트)
@@ -1457,21 +1636,22 @@ function menuFor(s, target) {
   }
   const f = target.item;
   if (!f) return out;
+  if (itemMenu(s, f, out)) return out;      // 불, 다 탄 가구, 압류 (events.js)
   if (f.kind === 'fridge') {
     if (f.spoiled) { add('a_trash', { id: 'trash', f }); add('a_eatSpoiled', { id: 'eatSpoiled', f }); }
     else { if (f.food) add('a_eat', { id: 'eat', f }); if (f.food <= 2 && G.money >= SHOP_COST) add('a_shop', { id: 'shop', f }); }
   }
   if (f.kind === 'stove') { if (f.meals) add('a_eatMeal', { id: 'eatMeal', f }); if (cookable(s)) add('a_cook', { id: 'cook', f }); }
   if (f.kind === 'table') { const fr = byKind('fridge').find(q => q.food && !q.spoiled); if (fr) add('a_eat', { id: 'eat', f: fr }); }
-  if (f.kind === 'shower') { if (!cut('water')) add('a_shower', { id: 'shower', f }); add('a_cold', { id: 'cold', f }); if (moodOf(s) < 45 && !cut('water')) add('a_cry', { id: 'cry', f }); }
-  if (f.kind === 'toilet') add('a_toilet', { id: 'toilet', f });
+  if (f.kind === 'shower') { const hot = !cut('water') && !f.broken; if (hot) add('a_shower', { id: 'shower', f }); else add('a_cold', { id: 'cold', f }); /* 찬물로 씻기는 온수가 안 나올 때만 */ if (moodOf(s) < 45 && hot) add('a_cry', { id: 'cry', f }); if (f.broken && !f.fixAt) add('a_repair', { id: 'repair', f }); }
+  if (f.kind === 'toilet') { if (!f.clog) add('a_toilet', { id: 'toilet', f }); else { add('a_plunge', { id: 'plunge', f }); if (!f.fixAt) add('a_repair', { id: 'repair', f }); } }
   if (f.kind === 'bed') add('a_sleep', { id: 'sleep', f });
-  if (f.kind === 'sofa') { add('a_sit', { id: 'sit', f }); add('a_nap', { id: 'nap', f }); }
+  if (f.kind === 'sofa') { add('a_sit', { id: 'sit', f }); add('a_nap', { id: 'nap', f }); if (G.digUntil > G.T) add('a_dig', { id: 'dig', f }); }
   if ((f.kind === 'bed' || f.kind === 'sofa') && adultOk() && !other(s).away) out.push({ label: 'a_adult', act: { id: 'adult', where: f.kind, f }, love: 1 });
   if (f.kind === 'tv' && !cut('power')) for (let c = 0; c < 4; c++) add('a_watch' + c, { id: 'watch', f, ch: c });
   if (f.kind === 'desk' && !cut('power')) { add(s.job ? 'a_quit' : 'a_jobhunt', { id: s.job ? 'quit' : 'jobhunt', f }); for (const id of ['surf', 'game', 'video', 'side']) add('a_' + id, { id, f }); if (moodOf(s) < 45) add('a_ragepc', { id: 'ragepc', f }); }
   if (f.kind === 'shelf') { for (const id of ['read', 'selfhelp', 'comic']) add('a_' + id, { id, f }); if (moodOf(s) < 45) add('a_ragebook', { id: 'ragebook', f }); }
-  if (f.kind === 'phone') { if (G.money >= DELIVERY) add('a_delivery', { id: 'delivery', f }); for (const id of ['friend', 'mom', 'prank']) add('a_' + id, { id, f }); }
+  if (f.kind === 'phone') { if (G.money >= DELIVERY) add('a_delivery', { id: 'delivery', f }); for (const id of ['friend', 'mom', 'prank']) add('a_' + id, { id, f }); if (G.ret && G.T < G.ret.until) add('a_refund', { id: 'refund', f }); }
   return out;
 }
 const labelOf = a => a.id === 'work' && (a.forced || a.resume) ? 'a_working' : a.id === 'social' ? 'a_' + a.kind : a.id === 'watch' ? 'a_watch' + (a.ch ?? a.f.ch) : a.id === 'clean' && a.all ? 'a_cleanAll' : 'a_' + a.id;
@@ -1485,7 +1665,7 @@ function snub(s, a) { s.snub = { key: actKey(a), until: G.T + 30 }; }
 // 자유의지 켜고 끄기. 끄면 스스로 하던 일을 멈추고 시킨 일만 함 (쓰러지거나 실수하는 건 그대로)
 function setWill(on) { G.will = on; if (!on) for (const s of G.sims) if (s.cur && s.cur.auto && !s.cur.forced) cancelCur(s); }
 function cancelAll(s) { if (s.cur && s.cur.forced) { s.queue = []; return; } cancelCur(s); s.queue = []; }
-const ESSENTIAL = ['eat', 'eatMeal', 'toilet', 'sleep', 'cry', 'nap', 'shop', 'delivery', 'bills', 'work'];
+const ESSENTIAL = ['answer', 'plunge', 'eat', 'eatMeal', 'toilet', 'sleep', 'cry', 'nap', 'shop', 'delivery', 'bills', 'work'];
 function command(s, a) {
   const m = moodOf(s), essential = ESSENTIAL.includes(a.id);
   if (!essential) {
@@ -1512,9 +1692,9 @@ function layoutChanged(gone) {
 function autonomy(s) {
   const c = [], n = s.needs, urge = v => Math.pow((100 - v) / 10, 2);
   const add = (score, a) => { if (s.snub && G.T < s.snub.until && s.snub.key === actKey(a)) return; if (score > 0) c.push([score * rnd(.6, 1.4) * (s.recent.includes(labelOf(a)) ? .45 : 1), a]); };
-  const near = k => byKind(k).filter(f => reach(s, useTiles(f)));
+  const near = k => byKind(k).filter(f => !f.fire && !f.burnt && reach(s, useTiles(f)));
   const night = hourOf() >= 22 || hourOf() < 6, mood = moodOf(s), strike = mood < 15;
-  if (n.bladder < 34) for (const f of near('toilet')) add(urge(n.bladder) * 1.6 + f.tier * 6, { id: 'toilet', f });
+  if (n.bladder < 34) for (const f of near('toilet')) if (!f.clog) add(urge(n.bladder) * 1.6 + f.tier * 6, { id: 'toilet', f });
   if (n.sleep < 28 || (night && n.sleep < 75)) {
     const banned = G.T < G.angryUntil && G.sofaSim === s.i && G.status !== 'mate';
     for (const f of near('bed')) if (freeSlot(f) >= 0) add(urge(n.sleep) * 1.3 + (night ? 25 : 0) - (banned ? 200 : 0) + f.tier * 4, { id: 'sleep', f });
@@ -1533,7 +1713,7 @@ function autonomy(s) {
   }
   const o = other(s);
   if (!strike) {
-    if (s.dirt > 55) for (const f of near('shower')) add(s.dirt / 3.2 + f.tier * 4, { id: cut('water') ? 'cold' : 'shower', f });
+    if (s.dirt > 55) for (const f of near('shower')) add(s.dirt / 3.2 + f.tier * 4, { id: cut('water') || f.broken ? 'cold' : 'shower', f });
     if (G.mess.length) add(s.pers === 'neat' ? 26 : s.pers === 'lazy' ? (messScore() > 8 ? 6 : 0) : messScore() * 1.3, { id: 'clean', all: s.pers === 'neat', m: G.mess[0] });
     if (!o.asleep && !o.away && !s.hold && G.T > G.angryUntil - 9 * 60) {          // 싸운 뒤 다섯 시간은 서로 피함
       add(11, { id: 'social', kind: 'chat' }); if (s.pers === 'sunny') add(11, { id: 'social', kind: 'joke' });
@@ -1543,8 +1723,8 @@ function autonomy(s) {
       if (G.rel < -20 || s.pers === 'hot') add(mood < 42 ? 12 : G.rel < -20 ? 7 : 6, { id: 'social', kind: 'fight' });
     }
   }
-  if (mood < 25 && !cut('water')) for (const f of near('shower')) if (!s.moods.some(m => m.id === 'cried')) add(14, { id: 'cry', f });
-  for (const f of G.items) if (f.kind === 'tv' && !cut('power')) add((strike ? 20 : 11) * funMul(s, 'tv'), { id: 'watch', f, ch: f.viewers ? undefined : pick([0, 1, 1, 2, 2, 3]) });
+  if (mood < 25 && !cut('water')) for (const f of near('shower')) if (!f.broken && !s.moods.some(m => m.id === 'cried')) add(14, { id: 'cry', f });
+  for (const f of G.items) if (f.kind === 'tv' && !f.fire && !f.burnt && !cut('power')) add((strike ? 20 : 11) * funMul(s, 'tv'), { id: 'watch', f, ch: f.viewers ? undefined : pick([0, 1, 1, 2, 2, 3]) });
   if (!strike && !cut('power')) {
     for (const f of near('desk')) if (freeSlot(f) >= 0) {
       add(8 * funMul(s, 'surf'), { id: 'surf', f }); add(8 * funMul(s, 'video'), { id: 'video', f }); add((s.pers === 'hot' || s.pers === 'lazy' ? 10 : 6) * funMul(s, 'game'), { id: 'game', f });
@@ -1557,6 +1737,7 @@ function autonomy(s) {
   }
   if (mood < 30) { for (const f of near('desk')) add(s.pers === 'hot' ? 14 : 7, { id: 'ragepc', f }); for (const f of near('shelf')) add(s.pers === 'hot' ? 14 : 7, { id: 'ragebook', f }); }
   for (const f of near('sofa')) if (freeSlot(f) >= 0) add(s.pers === 'lazy' ? 14 : 5, { id: 'sit', f });
+  eventWants(s, add, near);      // 사건: 막힌 변기, 바퀴벌레, 동물 (events.js)
   c.sort((a, b) => b[0] - a[0]);
   if (!c.length) return;
   s.recent = [labelOf(c[0][1]), ...s.recent].slice(0, 3);
@@ -1571,7 +1752,7 @@ function warn(s, key, textId) {
 }
 function stepSim(s, dt) {
   jobTick(s);
-  const h = dt / 60, n = s.needs;
+  const h = dt / 60 * .9 * (s.away ? .6 : 1), n = s.needs;      /* 배고픔·졸음·화장실·청결 모두 10% 천천히, 일하는 동안은 거기서 40% 더 (사용자 요청) */
   n.hunger = clamp(n.hunger - RATE.hunger * h * (s.asleep ? .5 : 1));
   if (!s.asleep) n.sleep = clamp(n.sleep - RATE.sleep * h * (s.pers === 'lazy' ? 1.15 : 1));
   n.bladder = clamp(n.bladder - RATE.bladder * h * (s.asleep ? .45 : 1));
@@ -1601,6 +1782,7 @@ function stepSim(s, dt) {
 function stepWorld(dt) {
   G.T += dt;
   billTick();
+  worldTick(dt);      // 사건 (events.js)
   for (const f of G.items) {
     if (f.kind === 'fridge' && f.food && !f.spoiled && G.T > f.spoilAt) { f.spoiled = true; G.notify('ev_spoil'); }
     if (f.kind === 'stove' && f.meals && G.T > f.mealAt + 600) f.meals = 0;
@@ -1612,7 +1794,7 @@ function stepWorld(dt) {
 function advance(min) { while (min > 0) { const d = Math.min(.25, min); stepWorld(d); min -= d; } }
 
 function newGame(cfg) {
-  Object.assign(G, { will: true, T: 8 * 60, money: START_MONEY, sims: [], items: [], mess: [], censor: null, slowScene: false, adultLog: [], angryUntil: 0, debt: 0, debtSince: 0, billDay: 0, cut: {}, status: cfg.status, rel: cfg.status === 'mate' ? 15 : 45, rom: cfg.status === 'mate' ? 0 : 55 });
+  Object.assign(G, { will: true, T: 8 * 60, money: START_MONEY, sims: [], items: [], mess: [], censor: null, slowScene: false, adultLog: [], critters: [], visitor: null, fireTruck: 0, police: 0, rentUp: 0, seize: null, wedSnub: null, evForce: false, evNext: 0, rareNext: 0, evLast: {}, ret: null, digUntil: 0, invest: null, catFed: false, angryUntil: 0, debt: 0, debtSince: 0, billDay: 0, cut: {}, status: cfg.status, rel: cfg.status === 'mate' ? 15 : 45, rom: cfg.status === 'mate' ? 0 : 55 });
   G.sims = cfg.people.map((c, i) => makeSim(i, c));
   if (cfg.empty) { G.started = true; return; }                          // 빈집으로 시작
   G.money -= FURNISH_FEE;                                              // 자동 가구 배치 서비스
@@ -1627,18 +1809,531 @@ function newGame(cfg) {
 
 </script>
 <script>
+// 사건(이벤트). 하루 평균 3번 일어나고, 같은 사건은 2일 안에 다시 일어나지 않습니다.
+// 출현률: 자주 4 / 보통 2 / 드물게 1. 조건이 맞으면 배수(mul)만큼 더 잘 나옴.
+// 작은 일은 흘러가는 알림, 고를 게 있는 사건은 제목 달린 선택 창(게임이 멈춤).
+const OFTEN = 4, NORMAL = 2, RARE = 1, RARE_GAP = 2.5 * 1440;
+const EV_GAP = 480, EV_NOREPEAT = 2 * 1440, REPAIR = 50000, SPRAY = 20000, SHOP_PRICE = 39000;
+
+Object.assign(MOOD, {
+  gross: [-15, 3], roach: [-10, 0], pet: [12, 6], smell: [-10, 2], fooled: [-25, 12], wrongbye: [-15, 4], survey: [-12, 3], creepy: [-15, 4],
+  pudding: [-12, 4], gooddeed: [10, 4], capy: [18, 4], cat: [15, 3], scratched: [-8, 2], dinner: [-12, 5], shunned: [-15, 8],
+});
+
+const home = () => G.sims.filter(s => !s.away);
+const awake = () => home().filter(s => !s.asleep && !(s.cur && s.cur.forced));
+const watching = () => G.sims.filter(s => s.cur && s.cur.id === 'watch' && !s.away);
+const anyOf = list => list.length ? pick(list) : null;
+const ask = (head, ids, v, opts) => G.ask ? G.ask(head, ids, v, opts) : opts[0][1]();      // opts = [[버튼 문구, 할 일], ...]
+const critters = k => (G.critters || []).filter(c => !k || c.kind === k);
+
+// 전화가 울리면 한 사람이 받으러 감 (새벽 전화는 자던 사람도 깸)
+function ring(call, night) {
+  const f = byKind('phone')[0]; if (!f) return;
+  const s = anyOf(night ? home() : awake()); if (!s) return;
+  G.sound('ring');
+  if (s.cur && !s.cur.forced && (s.cur.auto || s.asleep)) cancelCur(s);
+  s.queue.unshift({ id: 'answer', f, call });
+}
+// 동물이 현관으로 들어옴. 바퀴벌레는 바닥 아무 데서나 나옴
+function spawn(kind) {
+  let x = DOOR[0] + .5, y = DOOR[1] + .5;
+  if (kind === 'roach') { const free = []; for (let i = 0; i < W; i++) for (let j = 0; j < H; j++) if (!itemAt(i, j)) free.push([i, j]); const p = pick(free); x = p[0] + .5; y = p[1] + .5; }
+  const c = { id: G.nextId++, kind, x, y, path: [], wait: 0, face: 1, named: null, leave: false, leaveAt: kind === 'roach' ? 0 : G.T + rnd(150, 300) };
+  (G.critters = G.critters || []).push(c); return c;
+}
+
+const EVENTS = {
+  // ── 집 ──
+  toilet: { w: OFTEN, when: () => byKind('toilet').some(f => !f.clog), mul: () => byKind('toilet').some(f => f.tier === 0) ? 2 : 1,
+    run() { const f = pick(byKind('toilet').filter(f => !f.clog)); f.clog = true; G.notify('ev_toilet'); } },
+  spoil: { w: OFTEN, when: () => byKind('fridge').some(f => f.food > 0 && !f.spoiled), run() { pick(byKind('fridge').filter(f => f.food > 0 && !f.spoiled)).spoilAt = G.T; } },      // 알림은 냉장고가 냄
+  roach: { w: NORMAL, when: () => critters('roach').length < 4, mul: () => messScore() >= 5 ? 2 : 1, run() { spawn('roach'); G.notify('ev_roach'); } },
+  cold: { w: NORMAL, when: () => byKind('shower').some(f => !f.broken), mul: () => byKind('shower').some(f => f.tier === 0) ? 1.5 : 1,
+    run() { pick(byKind('shower').filter(f => !f.broken)).broken = true; G.notify('ev_cold'); } },
+  shop: { w: OFTEN, when: () => watching().length > 0 && G.money >= SHOP_PRICE, mul: () => watching().some(s => moodOf(s) < 45) ? 2 : 1,
+    run() { const s = pick(watching()); pay(SHOP_PRICE, s); dropMess(s, 'box'); G.ret = { n: SHOP_PRICE, until: G.T + 1440 }; G.notify('ev_shop', { a: s.name }); } },
+  coin: { w: OFTEN, when: () => byKind('sofa').length > 0 && awake().length > 0, mul: () => G.sims.some(s => s.at && s.at.f.kind === 'sofa') ? 2 : 1,
+    run() { const s = G.sims.find(s => s.at && s.at.f.kind === 'sofa') || pick(awake()); G.money += 500; G.float(s, '+500원'); G.digUntil = G.T + 360; G.notify('ev_coin', { a: s.name }); } },
+  noise: { w: NORMAL, when: () => (hourOf() >= 20 || hourOf() < 1) && awake().length > 0, mul: () => watching().length || G.T < G.angryUntil ? 2 : 1,
+    run() {
+      ask('et_noise', 'ev_noise', {}, [
+        ['c_sorry', () => { home().forEach(s => addMood(s, 'awkward')); G.notify('ev_noise_sorry'); }],
+        ['c_ignore', () => G.notify('ev_noise_ignore')],
+        ['c_louder', () => { if (Math.random() < .5) { G.money -= 50000; G.notify('ev_noise_fine'); } else { home().forEach(s => addMood(s, 'vent')); G.notify('ev_noise_win'); } }]]);
+    } },
+  pudding: { w: NORMAL, when: () => byKind('fridge').length > 0 && home().length === 2 && awake().length > 0,
+    run() {
+      const s = pick(awake()), o = other(s), r = Math.random();
+      if (r < .45) { relChange(-5); addMood(s, 'pudding'); think(s, '😠', 2500); G.notify('ev_pudding', { a: s.name, b: o.name }); }
+      else if (r < .8) { think(s, '😳', 2500); G.notify('ev_pudding_self', { a: s.name }); }
+      else { addMood(s, 'creepy'); think(s, '😨', 2500); G.notify('ev_pudding_ghost', { a: s.name }); }
+    } },
+  parcel: { w: NORMAL, when: () => awake().length > 0,
+    run() {
+      const s = pick(awake()), names = typeof NAMES === 'object' ? [...NAMES.m, ...NAMES.f].filter(n => !G.sims.some(q => q.name === n)) : ['김민수'];
+      ask('et_parcel', 'ev_parcel', { a: s.name, b: pick(names) }, [
+        ['c_open', () => { const r = Math.random();
+          if (r < .35) { G.money += 30000; G.float(s, '+30,000원'); G.notify('ev_parcel_good', { a: s.name }); }
+          else if (r < .75) { addMood(s, 'creepy'); G.notify('ev_parcel_weird', { a: s.name }); }
+          else { dropMess(s, 'box'); G.notify('ev_parcel_empty', { a: s.name }); } }],
+        ['c_giveback', () => { addMood(s, 'gooddeed'); G.notify('ev_parcel_back', { a: s.name }); }]]);
+    } },
+  // ── 직장 ──
+  dinner: { w: NORMAL, when: () => G.sims.some(s => s.away && s.job && !JOBS[s.job.id].home && s.job.back - G.T > 30 && s.job.dinner !== dayIdx()),
+    run() {
+      const s = pick(G.sims.filter(s => s.away && s.job && !JOBS[s.job.id].home && s.job.back - G.T > 30)); s.job.dinner = dayIdx();
+      ask('et_dinner', ['ev_dinner_who', 'ev_dinner'], { a: s.name }, [
+        ['c_go', () => { if (!s.job) return; s.job.back += 180; G.money -= 30000; achieve(s, 20); addMood(s, 'dinner'); G.notify('ev_dinner_go', { a: s.name }); }],
+        ['c_skip', () => { if (Math.random() < .5) { achieve(s, -30); addMood(s, 'shunned'); G.notify('ev_dinner_no', { a: s.name }); } else G.notify('ev_dinner_ok', { a: s.name }); }]]);
+    } },
+  invest: { w: RARE, when: () => G.money >= 500000 && !G.invest,
+    run() {
+      const n = Math.floor(G.money * .3 / 10000) * 10000;
+      ask('et_invest', 'ev_invest', {}, [
+        ['c_invest', () => { G.money -= n; G.invest = { n, at: G.T + 2 * 1440 }; G.notify('ev_invest_in', { b: wonOf(n) }); }],
+        ['c_noinvest', () => G.notify('ev_invest_no')]]);
+    } },
+  // ── 전화 ──
+  scam: { w: NORMAL, when: () => byKind('phone').length > 0 && awake().length > 0, run() { ring('scam'); } },
+  wrongbye: { w: NORMAL, when: () => byKind('phone').length > 0 && awake().length > 0, run() { ring('wrongbye'); } },
+  survey: { w: NORMAL, when: () => byKind('phone').length > 0 && awake().length > 0, run() { ring('survey'); } },
+  breath: { w: RARE, when: () => byKind('phone').length > 0 && hourOf() < 5 && home().length > 0, run() { ring('breath', true); } },
+  // ── 동물 ──
+  capy: { w: OFTEN, when: () => !critters('capy').length, run() { spawn('capy'); G.notify('ev_capy'); } },
+  cat: { w: NORMAL, when: () => !critters('cat').length, mul: () => G.catFed ? 2 : 1, run() { spawn('cat'); G.notify('ev_cat'); } },
+};
+
+// 전화 내용
+const CALLS = {
+  scam(s) {
+    ask('et_scam', 'ev_scam', { a: s.name }, [
+      ['c_hangup', () => G.notify('ev_scam_hang', { a: s.name })],
+      ['c_obey', () => { const n = Math.max(0, Math.min(G.money, Math.max(100000, Math.floor(G.money * .2 / 10000) * 10000))); if (n) pay(n, s); addMood(s, 'fooled'); G.notify('ev_scam_paid', { a: s.name, b: wonOf(n) }); }],
+      ['c_troll', () => { if (Math.random() < .5) { addMood(s, 'vent'); G.notify('ev_scam_troll', { a: s.name }); } else { addMood(s, 'cursed'); G.notify('ev_scam_trollno', { a: s.name }); } }]]);
+  },
+  wrongbye(s) { addMood(s, 'wrongbye'); think(s, '😢', 2500); G.notify('ev_wrongbye', { a: s.name }); },
+  survey(s) { addMood(s, 'survey'); think(s, '😶', 2500); G.notify('ev_survey', { a: s.name }); },
+  breath(s) { for (const q of home()) { addMood(q, 'creepy'); if (q.asleep && q !== s) { cancelCur(q); think(q, '😨', 2500); } } G.notify('ev_breath', { a: s.name }); },
+};
+
+// ───────── 행동 ─────────
+function* nextTo(s, c) {
+  const [x, y] = [Math.floor(c.x), Math.floor(c.y)], near = [[x, y]];
+  for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (canStep(x, y, x + i, y + j)) near.push([x + i, y + j]);
+  if (!(yield* walk(s, near))) { say(s, 's_noway'); return false; }
+  faceTo(s, c.x, c.y); return G.critters.includes(c);
+}
+const alive = c => c && (G.critters || []).includes(c);
+const gone = c => { G.critters = G.critters.filter(q => q !== c); };
+Object.assign(ACT, {
+  answer: function* (s, a) {
+    if (!CALLS[a.call]) return;
+    think(s, '☎️', 1500);
+    if (!(yield* onPhone(s, a.f, a.call === 'scam' ? 4 : 6))) return;
+    CALLS[a.call](s);
+  },
+  plunge: function* (s, a) {
+    if (!(yield* goTo(s, a.f)) || !a.f.clog) return;
+    s.pose = 'work';
+    try { yield* spend(s, 25, () => { if (Math.random() < .03) G.sound('splat'); }); } finally { s.pose = 'stand'; }
+    a.f.clog = false; s.dirt = clamp(s.dirt + 35); addMood(s, 'gross'); G.sound('flush');
+  },
+  repair: function* (s, a) {
+    const f = a.f; if (!(f.clog || f.broken) || f.fixAt) return;
+    const ph = byKind('phone').find(q => reach(s, useTiles(q)));
+    if (ph) { if (!(yield* onPhone(s, ph, 5))) return; } else { think(s, '📞', 1500); yield* spend(s, 5); }
+    if (G.money < REPAIR) return think(s, '💸', 2000);
+    pay(REPAIR, s); f.fixAt = G.T + 60;
+  },
+  dig: function* (s, a) {
+    if (!(yield* goTo(s, a.f))) return;
+    s.pose = 'work';
+    try { yield* spend(s, 120, () => { if (Math.random() < .01) think(s, pick(['🤔', '🪙', '😤']), 1200); }); } finally { s.pose = 'stand'; }
+    const r = Math.random(), n = r < .6 ? 100 * Math.ceil(rnd(1, 9)) : r < .95 ? 1000 * Math.ceil(rnd(1, 3)) : 10000;
+    G.money += n; G.float(s, '+' + n.toLocaleString() + '원'); G.notify('ev_dig', { a: s.name, b: wonOf(n) });
+  },
+  refund: function* (s, a) {
+    if (!(yield* onPhone(s, a.f, 15)) || !G.ret || G.T > G.ret.until) return;
+    const n = Math.round(G.ret.n * .5 / 100) * 100; G.ret = null; G.money += n; G.float(s, '+' + n.toLocaleString() + '원');
+    const box = G.mess.find(m => m.kind === 'box'); if (box) G.mess = G.mess.filter(m => m !== box);
+    G.notify('ev_refund', { a: s.name, b: wonOf(n) });
+  },
+  squash: function* (s, a) {
+    const c = a.c; if (!alive(c) || !(yield* nextTo(s, c))) return;
+    s.pose = 'work';
+    try { yield* spend(s, 2); } finally { s.pose = 'stand'; }
+    if (alive(c) && Math.hypot(c.x - s.x, c.y - s.y) < 1.6 && Math.random() < .6) {
+      gone(c); G.sound('slap'); addMood(s, 'vent');
+      if (c.named) G.notify('ev_roach_dead', { a: s.name, b: c.named }); else think(s, '💥', 1500);
+    } else { think(s, '💨', 1500); if (alive(c)) { c.path = []; c.wait = 0; } }
+  },
+  spray: function* (s) {
+    if (!critters('roach').length || G.money < SPRAY) return think(s, '💸', 2000);
+    s.pose = 'work';
+    try { yield* spend(s, 10, () => { if (Math.random() < .2) G.sound('sweep'); }); } finally { s.pose = 'stand'; }
+    pay(SPRAY, s); const named = critters('roach').some(c => c.named);
+    G.critters = G.critters.filter(c => c.kind !== 'roach'); home().forEach(q => addMood(q, 'smell'));
+    G.notify(named ? 'ev_spray_named' : 'ev_spray', { a: s.name });
+  },
+  name: function* (s, a) {
+    const c = a.c; if (!alive(c) || c.named || !(yield* nextTo(s, c))) return;
+    c.hold = G.T + 4; yield* spend(s, 3);
+    if (!alive(c)) return;
+    c.named = t('roach_name'); addMood(s, 'pet'); think(s, '🥰', 1500);
+    G.notify('ev_roach_name', { a: s.name, b: c.named });
+  },
+  pet: function* (s, a) {
+    const c = a.c; if (!alive(c)) return;
+    c.hold = G.T + 20; if (!(yield* nextTo(s, c))) return;
+    c.hold = G.T + 12; s.pose = 'work';
+    try { yield* spend(s, 10); } finally { s.pose = 'stand'; }
+    if (!alive(c)) return;
+    if (c.kind === 'cat' && Math.random() < .35) { addMood(s, 'scratched'); think(s, '😾', 2000); G.sound('slap'); }
+    else { addMood(s, c.kind === 'capy' ? 'capy' : 'cat'); G.float(s, '♥'); }
+  },
+  shoo: function* (s, a) {
+    const c = a.c; if (!alive(c) || !(yield* nextTo(s, c))) return;
+    think(s, '👋', 1500); yield* spend(s, 2);
+    if (alive(c)) { c.leave = true; c.path = []; c.hold = 0; }
+  },
+  feed: function* (s, a) {
+    const c = a.c, fr = byKind('fridge').find(f => f.food > 0 && !f.spoiled && reach(s, useTiles(f)));
+    if (!fr || !alive(c)) return think(s, '❓');
+    if (!(yield* goTo(s, fr))) return;
+    yield* spend(s, 3); if (fr.food < 1) return; fr.food--; s.carry = 'dish';
+    try { c.hold = G.T + 30; if (!(yield* nextTo(s, c))) return; s.pose = 'work'; yield* spend(s, 3); } finally { s.carry = null; s.pose = 'stand'; }
+    if (!alive(c)) return;
+    G.catFed = true; c.fed = true; c.leaveAt += 60; addMood(s, 'cat'); think(s, '😺', 1500);
+  },
+});
+
+// 메뉴: 동물을 눌렀을 때
+function critterMenu(s, c, add) {
+  if (c.kind === 'roach') { add('a_squash', { id: 'squash', c }); if (G.money >= SPRAY) add('a_spray', { id: 'spray' }); if (!c.named) add('a_name', { id: 'name', c }); }
+  else { add('a_pet', { id: 'pet', c }); if (c.kind === 'cat' && byKind('fridge').some(f => f.food > 0 && !f.spoiled)) add('a_feed', { id: 'feed', c }); add('a_shoo', { id: 'shoo', c }); }
+}
+// 자율 행동에 더함
+function eventWants(s, add, near) {
+  const strike = moodOf(s) < 15, n = s.needs;
+  for (const f of near('toilet')) if (f.clog && !f.fixAt) {
+    if (n.bladder < 34 && byKind('toilet').every(q => q.clog)) add(Math.pow((100 - n.bladder) / 10, 2) * (s.pers === 'lazy' ? .5 : 1.1), { id: 'plunge', f });
+    if (s.pers === 'neat' && !strike) add(18, { id: 'plunge', f });
+  }
+  eventWants2(s, add);
+  if (strike) return;
+  for (const c of critters()) {
+    if (c.kind === 'roach' && !c.named) add(s.pers === 'neat' ? 16 : s.pers === 'hot' ? 10 : 3, { id: 'squash', c });
+    if (c.kind === 'capy' && !c.leave) add(s.pers === 'sunny' || s.pers === 'lazy' ? 14 : 10, { id: 'pet', c });
+    if (c.kind === 'cat' && !c.leave) add(8, { id: 'pet', c });
+  }
+}
+
+// ───────── 시간 흐름 ─────────
+const SPEED = { roach: 3, capy: .8, cat: 1.4 }, WAIT = { roach: [1, 6], capy: [10, 40], cat: [5, 25] };
+function critterTick(dt) {
+  for (const c of critters()) {
+    if (c.hold > G.T) { c.mv = false; continue; }
+    if (!c.leave && c.leaveAt && G.T > c.leaveAt) { c.leave = true; c.path = []; }
+    if (c.leave && !c.out) { c.path = findPath(Math.floor(c.x), Math.floor(c.y), [DOOR]) || []; c.out = true; }
+    if (c.path.length) {
+      const [tx, ty] = c.path[0], gx = tx + .5, gy = ty + .5, dx = gx - c.x, dy = gy - c.y, d = Math.hypot(dx, dy), m = Math.min(d, dt * SPEED[c.kind]);
+      if (d > .01) { c.x += dx / d * m; c.y += dy / d * m; if (Math.abs(dx - dy) > .01) c.face = dx - dy > 0 ? 1 : -1; c.mv = true; }
+      if (d - m < .01) c.path.shift();
+      continue;
+    }
+    c.mv = false;
+    if (c.out) { gone(c); continue; }
+    c.wait -= dt;
+    if (c.wait > 0) continue;
+    c.wait = rnd(...WAIT[c.kind]);
+    const [x, y] = [Math.floor(c.x), Math.floor(c.y)], r = c.kind === 'roach' ? 5 : 4, goal = [Math.floor(clamp(x + rnd(-r, r), 0, W - 1)), Math.floor(clamp(y + rnd(-r, r), 0, H - 1))];
+    if (!itemAt(...goal)) c.path = findPath(x, y, [goal]) || [];
+  }
+  // 바퀴벌레는 내버려 두면 식구가 늘어남 (이름을 지어 준 것도)
+  const roaches = critters('roach');
+  if (roaches.length && roaches.length < 6 && Math.random() < roaches.length * dt / (16 * 60)) spawn('roach');
+}
+function worldTick(dt) {
+  if (!G.evNext) G.evNext = G.T + 120 + rnd(0, EV_GAP);
+  if (G.T >= G.evNext) {
+    G.evNext = G.T + 40 - Math.log(1 - Math.random()) * (EV_GAP - 40);      // 평균 8시간 = 하루 3번
+    const last = G.evLast = G.evLast || {}, pool = Object.entries(EVENTS).filter(([id, e]) => (G.evForce || !(last[id] > G.T - EV_NOREPEAT)) && e.when()).map(([id, e]) => [id, e, e.w * (e.mul ? e.mul() : 1)]);
+    let r = Math.random() * pool.reduce((a, p) => a + p[2], 0);
+    G.evForce = false;      // 관리자 모드로 부른 사건은 2일 규칙을 무시함 (한 번만)
+    for (const [id, e, w] of pool) if ((r -= w) <= 0) { last[id] = G.T; e.run(); break; }
+  }
+  // 드문 사건만 따로 한 번 더 뽑음: 평균 2.5일에 한 번. 기본 뽑기와 합쳐 5일에 3번쯤 (사용자 요청)
+  if (!G.rareNext) G.rareNext = G.T + rnd(600, RARE_GAP);
+  if (G.T >= G.rareNext) {
+    const last = G.evLast = G.evLast || {}, pool = Object.entries(EVENTS).filter(([id, e]) => e.w === RARE && !(last[id] > G.T - EV_NOREPEAT) && e.when());
+    if (!pool.length || (G.T - G.evNext > -60 && G.T - G.evNext < 60)) G.rareNext = G.T + 60;      // 지금 될 게 없으면(도둑은 새벽만) 한 시간 뒤 다시
+    else { G.rareNext = G.T + 360 - Math.log(1 - Math.random()) * (RARE_GAP - 360); const [id, e] = pick(pool); last[id] = G.T; e.run(); }
+  }
+  for (const f of G.items) if (f.fixAt && G.T >= f.fixAt) { f.fixAt = 0; f.clog = false; f.broken = false; G.notify('ev_fixed'); }
+  if (G.invest && G.T >= G.invest.at) {
+    const n = G.invest.n, r = Math.random(); G.invest = null;
+    if (r < .85) G.notify('ev_invest_lost', { b: wonOf(n) });
+    else if (r < .95) { G.money += n; G.notify('ev_invest_even', { b: wonOf(n) }); }
+    else { G.money += n * 3; G.notify('ev_invest_win', { b: wonOf(n * 3) }); }
+  }
+  if (G.ret && G.T > G.ret.until) G.ret = null;
+  critterTick(dt); worldTick2(dt);
+  const pests = critters('roach').some(c => !c.named);
+  for (const s of G.sims) setMood(s, 'roach', pests && !s.away);
+}
+
+// ═════════ 2차 묶음: 불, 도둑, 친척, 가구 압류, 집주인, 청첩장, 첫사랑 ═════════
+const SOMEWHAT_RARE = 1.5, FIRE_SPREAD = 20, FIRE_BURN = 40, BURNT_SELL = .1;
+Object.assign(MOOD, { firewatch: [15, 4], fire: [-20, 0], hero: [20, 6], robbed: [-25, 12], guest: [-10, 0], cutoff: [-15, 12], nostalgia: [15, 4], jealous: [-25, 8], free: [8, 3] });
+// 집에 없는 랜덤 이름 (sex를 주면 그 성별 이름에서)
+const someName = sex => { const all = typeof NAMES === 'object' ? (sex ? NAMES[sex] : [...NAMES.m, ...NAMES.f]) : ['김민수']; return pick(all.filter(n => !G.sims.some(q => q.name === n))); };
+const itemName = f => t('i_' + f.kind + f.tier);
+const fires = () => G.items.filter(f => f.fire);
+const usable = f => f && !f.burnt && !f.fire;
+// 가구 근처 바닥에 물웅덩이 같은 것을 떨어뜨림
+function messNear(f, kind) {
+  const [w, d] = size(f), free = [];
+  for (let x = f.x - 1; x <= f.x + w; x++) for (let y = f.y - 1; y <= f.y + d; y++) if (x >= 0 && y >= 0 && x < W && y < H && !itemAt(x, y) && !G.mess.some(m => m.x === x && m.y === y)) free.push([x, y]);
+  if (free.length) { const [x, y] = pick(free); G.mess.push({ id: G.nextId++, kind, x, y, r: Math.random() }); }
+}
+function ignite(f) {
+  f.fire = { t0: G.T, last: G.T };
+  for (const s of G.sims) if (s.cur && !s.cur.forced && (s.cur.f === f || (s.at && s.at.f === f))) cancelCur(s);
+  if (G.visitor && G.visitor.at && G.visitor.at.f === f) G.visitor.kick = true;
+}
+function fireTick() {
+  for (const f of fires()) {
+    if (G.T - f.fire.last >= FIRE_SPREAD) {                    // 20분마다 가까운 가구로 번짐
+      f.fire.last = G.T; const [w, d] = size(f), cx = f.x + w / 2, cy = f.y + d / 2;
+      const next = G.items.filter(q => usable(q)).map(q => { const [a, b] = size(q); return [q, Math.hypot(q.x + a / 2 - cx, q.y + b / 2 - cy)]; }).filter(p => p[1] < 2.6).sort((p, q) => p[1] - q[1])[0];
+      if (next) ignite(next[0]);
+    }
+    if (f.fire && G.T - f.fire.t0 >= FIRE_BURN) {             // 40분 타면 다 탄 가구가 됨
+      f.fire = null; f.burnt = true; if (f.kind === 'fridge') { f.food = 0; f.spoiled = false; } if (f.kind === 'stove') { f.meals = 0; f.on = false; }
+      G.notify('ev_burnt', { b: itemName(f) });
+    }
+  }
+  if (G.fireTruck && G.T >= G.fireTruck) {
+    G.fireTruck = 0; const was = fires();
+    for (const f of was) { f.fire = null; messNear(f, 'puddle'); messNear(f, 'puddle'); }
+    G.notify(was.length ? 'ev_firemen' : 'ev_firemen_late');
+  }
+}
+
+// ── 세 번째 사람 (도둑, 친척). 한 번에 한 명. 사람과 같은 그림으로 그림 ──
+const THIEF_LOOK = { sex: 'm', style: 'short', hat: 'beanie', hatc: '#2f2a33', eyes: 'dot', mouth: '-', wear: 'pants', hair: '#2f282c', skin: '#f6cfa6', shirt: '#2f2a33', bottom: '#2f2a33', shoe: '#2f2a33', mask: true };
+function makeVisitor(kind, look) {
+  return { kind, i: 2, look, x: OUTSIDE_AT[0], y: OUTSIDE_AT[1], dir: 3, pose: 'stand', step: 0, moods: [], pers: 'neat', needs: { hunger: 80, sleep: 80, bladder: 80 }, dirt: 0, prog: 0, bubble: null, first: true };
+}
+const visitors = () => G.visitor && !G.visitor.out ? [G.visitor] : [];
+function visitorTick(dt) {
+  const v = G.visitor; if (!v) return;
+  const r = v.first ? (v.first = false, v.gen.next()) : v.gen.next(dt);
+  if (r.done) G.visitor = null;
+}
+function* leaveHouse(v) { if (Math.hypot(v.x - OUTSIDE_AT[0], v.y - OUTSIDE_AT[1]) > .5) yield* outTheDoor(v); yield* stroll(v, [OUTSIDE_AT[0] + 3, OUTSIDE_AT[1] + 1.5]); }
+const loot = () => G.items.filter(f => usable(f) && ['tv', 'desk', 'phone'].includes(f.kind)).sort((a, b) => tier(b).price - tier(a).price)[0];
+const poorHouse = () => { const f = loot(); return G.money < 100000 && (!f || tier(f).price < 150000); };
+function* thiefScript(v) {
+  yield* inTheDoor(v);
+  const f = loot(); if (f) yield* walk(v, useTiles(f));
+  while (G.T < v.stealAt && !v.flee && !v.caught) { if (Math.random() < .02) think(v, pick(['👀', '🤫']), 1200); yield; }
+  if (v.caught) { think(v, '😱', 2000); yield* spend(v, 3); return; }      // 경찰이 데려감
+  if (!v.flee) {
+    const tgt = loot();
+    if (poorHouse()) { G.money += 10000; G.notify('ev_thief_pity'); }
+    else if (tgt) { G.items = G.items.filter(q => q !== tgt); layoutChanged(tgt); G.notify('ev_thief_took', { b: itemName(tgt) }); home().forEach(s => addMood(s, 'robbed')); }
+    else { const n = Math.floor(Math.max(0, G.money) * .2 / 1000) * 1000; G.money -= n; G.notify('ev_thief_cash', { b: wonOf(n) }); home().forEach(s => addMood(s, 'robbed')); }
+  }
+  yield* leaveHouse(v);
+}
+// 누가 나설지: 깨어 있는 사람, 없으면 자는 사람을 깨움
+function wakeOne() {
+  const s = anyOf(awake()) || anyOf(home().filter(q => !(q.cur && q.cur.forced))); if (!s) return null;
+  if (s.cur && !s.cur.forced) cancelCur(s); s.queue = s.queue.filter(q => !q.auto); return s;
+}
+function thiefCome() {
+  const v = G.visitor = makeVisitor('thief', THIEF_LOOK), poor = poorHouse(); v.stealAt = G.T + 30; v.gen = thiefScript(v);
+  const ph = byKind('phone').find(usable), opts = [
+    ['c_chase', () => { const s = wakeOne(); if (s) s.queue.unshift({ id: 'chase' }); }],
+    ['c_fakesleep', () => { v.stealAt = G.T + 20; }]];
+  if (ph) opts.push(['c_police', () => { const s = wakeOne(); if (s) s.queue.unshift({ id: 'police', f: ph }); }]);
+  ask('et_thief', poor ? 'ev_thief_poor' : 'ev_thief', {}, opts);
+}
+function* guestScript(v, enter) {
+  if (enter) yield* inTheDoor(v);
+  let lastMeal = G.T;
+  while (G.T < v.until) {
+    if (v.kick) { v.kick = false; yield* spend(v, 2); }
+    const h = hourOf();
+    if (v.long && !v.told && G.T >= v.firstNight) { v.told = true; G.notify('ev_guest_stay'); }
+    if (h >= 23 || h < 8) {                                     // 밤에는 소파(없으면 바닥)에서 잠
+      const end = Math.min(v.until, (h >= 23 ? dayIdx() + 1 : dayIdx()) * 1440 + 8 * 60), sofa = byKind('sofa').find(f => usable(f) && f.used.every(u => u === null));
+      v.asleep = true;
+      try { if (!(sofa && (yield* walk(v, useTiles(sofa))) && (yield* occupy(v, sofa, 0, end - G.T, () => G.T >= end || v.kick, 'lie')))) { v.pose = 'floor'; yield* spend(v, Math.max(5, end - G.T), () => v.kick); } }
+      finally { v.asleep = false; v.pose = 'stand'; }
+      continue;
+    }
+    const fr = byKind('fridge').find(f => usable(f) && f.food > 0 && !f.spoiled);
+    if (fr && G.T - lastMeal > 240 && (yield* goTo(v, fr))) {    // 냉장고를 마음대로 엶. 그릇은 안 치움
+      yield* spend(v, 4); if (fr.food > 0) { fr.food--; v.carry = 'dish'; try { yield* spend(v, 15); } finally { v.carry = null; } dropMess(v, 'dish'); lastMeal = G.T; }
+      continue;
+    }
+    const sofa = byKind('sofa').find(f => usable(f) && freeSlot(f) >= 0);
+    if (sofa && (yield* walk(v, useTiles(sofa)))) { const i = freeSlot(sofa); if (i >= 0 && (yield* occupy(v, sofa, i, 60, () => v.kick))) continue; }
+    yield* spend(v, 20);
+  }
+  if (Math.random() < .5) { const n = pick([30000, 50000, 100000]); G.money += n; G.notify('ev_guest_money', { b: wonOf(n) }); } else { for (let i = 0; i < 4; i++) { const free = []; for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) if (!itemAt(x, y) && !G.mess.some(m => m.x === x && m.y === y)) free.push([x, y]); if (free.length) { const [x, y] = pick(free); G.mess.push({ id: G.nextId++, kind: 'trash', x, y, r: Math.random() }); } } G.notify('ev_guest_bye'); } /* 쓰레기 4개 (사용자 요청) */
+  yield* leaveHouse(v);
+}
+function guestCome() {
+  const v = G.visitor = makeVisitor('guest', typeof randLook === 'function' ? randLook() : { ...DUDE }); v.gen = (function* () { while (!v.go) yield; })();
+  ask('et_guest', 'ev_guest', {}, [
+    ['c_host', () => {
+      const d = hourOf() >= 8 ? dayIdx() + 1 : dayIdx(); v.long = Math.random() < .2; v.firstNight = d * 1440 + 8 * 60; v.until = v.firstNight + (v.long ? 2 * 1440 : 0);
+      v.go = true; v.gen = guestScript(v, true); v.first = true;
+    }],
+    ['c_hide', () => {
+      if (Math.random() < .7) G.notify('ev_guest_gone'); else { home().forEach(s => addMood(s, 'awkward')); G.notify('ev_guest_busted'); }
+      v.gen = leaveHouse(v); v.first = true;
+    }]]);
+}
+// ── 가구 압류: 고지서가 4일 밀리면 빨간 딱지. 하루 안에 안 고르면 제일 비싼 가구를 가져감 ──
+function seizeTake(f, auto) {
+  const n = Math.round(tier(f).price * (f.burnt ? BURNT_SELL : .5) / 1000) * 1000;
+  G.items = G.items.filter(q => q !== f); layoutChanged(f); G.debt = Math.max(0, G.debt - n); G.seize.done = true; G.seize.pick = false;
+  G.notify(auto ? 'ev_seize_auto' : 'ev_seize_took', { b: itemName(f), c: wonOf(n) });
+  if (!G.debt) { G.debtSince = 0; G.cut = {}; G.seize = null; }
+}
+function seizeTick() {
+  if (!G.debt) { G.seize = null; return; }
+  if (!G.debtSince || (G.T - G.debtSince) / 1440 < 4) return;
+  if (G.seize && !(G.seize.done && G.T - G.seize.at > 4 * 1440)) {
+    if (!G.seize.done && G.T - G.seize.at > 1440) { const f = G.items.filter(q => !q.burnt).sort((a, b) => tier(b).price - tier(a).price)[0]; if (f) seizeTake(f, true); }
+    return;
+  }
+  G.seize = { at: G.T, pick: false, done: false };
+  ask('et_seize', ['ev_seize', 'ev_seize_debt'], { c: wonOf(G.debt) }, [
+    ['c_paydebt', () => { if (G.money >= G.debt) { G.money -= G.debt; G.debt = 0; G.debtSince = 0; G.cut = {}; G.seize = null; G.notify('ev_seize_paid'); } else { G.seize.pick = true; G.notify('ev_seize_poor'); } }],
+    ['c_pickfurn', () => { G.seize.pick = true; G.notify('ev_seize_pick'); }]]);
+}
+const sellBurnt = f => { const n = Math.round(tier(f).price * BURNT_SELL / 100) * 100; G.items = G.items.filter(q => q !== f); layoutChanged(f); G.money += n; G.sound('coin'); G.notify('ev_sold_burnt', { b: itemName(f), c: wonOf(n) }); };
+
+Object.assign(EVENTS, {
+  fire: { w: NORMAL, when: () => byKind('stove').some(usable) && !fires().length && home().length > 0,
+    mul: () => (byKind('stove').some(f => f.on) ? 3 : 1) * (byKind('stove').some(f => f.tier === 0) ? 1.5 : 1),
+    run() { const st = byKind('stove').filter(usable), f = st.find(q => q.on) || pick(st); ignite(f); G.notify('ev_fire', {}, true); } },
+  thief: { w: RARE, when: () => hourOf() < 5 && !G.visitor && home().length > 0, mul: () => 1 + .3 * G.items.filter(f => tier(f).price >= 800000).length, run: thiefCome },
+  guest: { w: NORMAL, when: () => hourOf() >= 10 && hourOf() < 20 && !G.visitor && awake().length > 0, run: guestCome },
+  landlord: { w: SOMEWHAT_RARE, when: () => hourOf() >= 9 && hourOf() < 20 && awake().length > 0,
+    run() {
+      ask('et_landlord', 'ev_landlord', {}, [
+        ['c_accept', () => { G.rentUp = (G.rentUp || 0) + 30000; G.notify('ev_landlord_ok', { b: wonOf(RENT + G.rentUp) }); }],
+        ['c_argue', () => { if (Math.random() < .5) G.notify('ev_landlord_back'); else { G.rentUp = (G.rentUp || 0) + 100000; G.notify('ev_landlord_mad', { b: wonOf(RENT + G.rentUp) }); } }]]);
+    } },
+  wedding: { w: NORMAL, when: () => awake().length > 0,
+    run() {
+      const s = pick(awake()), v = { a: s.name, r: someName() };      // r = 지금 집에 없는 랜덤 이름
+      ask('et_wedding', 'ev_wedding', v, [
+        ['c_gift5', () => { G.money -= 5000; G.notify('ev_wedding_5', v); }],
+        ['c_gift10', () => { G.money -= 100000; G.notify('ev_wedding_10', v); }],
+        ['c_pretend', () => { G.wedSnub = { at: G.T + 6 * 60, i: s.i, b: v.r };  /* 6시간 뒤 손절 (사용자 요청) */ G.notify('ev_wedding_no', v); }]]);
+    } },
+  firstlove: { w: RARE, when: () => awake().length > 0,
+    run() {
+      const s = pick(awake()), o = other(s), v = { a: s.name, b: o.name, r: someName(s.look.sex === 'm' ? 'f' : 'm') };
+      ask('et_firstlove', 'ev_firstlove', v, [
+        ['c_reply', () => {
+          addMood(s, 'nostalgia');
+          if (['lover', 'spouse'].includes(G.status) && Math.random() < .4) { relChange(-15); romChange(-15); addMood(o, 'jealous'); G.notify('ev_firstlove_caught', v); }
+          else G.notify('ev_firstlove_reply', v);
+        }],
+        ['c_noreply', () => G.notify('ev_firstlove_ignore', v)],
+        ['c_block', () => { addMood(s, 'free'); G.notify('ev_firstlove_block', v); }]]);
+    } },
+});
+
+Object.assign(ACT, {
+  douse: function* (s, a) {
+    const f = a.f; if (!f.fire || !(yield* walk(s, useTiles(f)))) return;
+    const [w, d] = size(f); faceTo(s, f.x + w / 2, f.y + d / 2); s.pose = 'work';
+    try { yield* spend(s, 10, () => { if (Math.random() < .05) G.sound('sweep'); }); } finally { s.pose = 'stand'; }
+    if (!f.fire) return;
+    s.dirt = clamp(s.dirt + 20);
+    if (Math.random() < .7) { f.fire = null; if (!fires().length) G.notify('ev_fire_out', { a: s.name }); } else { think(s, '🔥', 2000); G.notify('ev_fire_fail', { a: s.name }); }
+  },
+  firecall: function* (s, a) {
+    if (G.fireTruck) return;
+    const ph = byKind('phone').find(f => usable(f) && reach(s, useTiles(f)));
+    if (ph) { if (!(yield* onPhone(s, ph, 3))) return; } else { think(s, '📢', 2000); yield* spend(s, 3); }
+    if (!G.fireTruck && fires().length) { G.fireTruck = G.T + 15; G.notify('ev_firecall', { a: s.name }); }
+  },
+  firewatch: function* (s, a) {
+    const f = a.f; if (!f.fire || !(yield* walk(s, useTiles(f).length ? useTiles(f) : [[Math.min(W - 1, f.x + 1), f.y]]))) return;
+    const [w, d] = size(f); faceTo(s, f.x + w / 2, f.y + d / 2);
+    yield* spend(s, 30, () => !f.fire); addMood(s, 'firewatch'); think(s, '🤩', 1500);
+  },
+  chase: function* (s) {
+    const v = G.visitor; if (!v || v.kind !== 'thief' || v.flee) return;
+    const [x, y] = [Math.floor(v.x), Math.floor(v.y)], near = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([i, j]) => canStep(x, y, x + i, y + j)).map(([i, j]) => [x + i, y + j]);
+    if (!(yield* walk(s, near.length ? near : [[x, y]])) || G.visitor !== v) return;
+    faceTo(s, v.x, v.y); faceTo(v, s.x, s.y); v.stealAt += 15;
+    yield* act(s, v, 'fight', 9, true);
+    if (G.visitor !== v) return;
+    if (Math.random() < .5 + (s.pers === 'hot' ? .25 : 0) - (s.pers === 'lazy' ? .15 : 0)) { v.flee = true; addMood(s, 'hero'); G.notify('ev_thief_out', { a: s.name }); }
+    else { s.health = clamp(s.health - 10); addMood(s, 'fight'); v.stealAt = G.T; G.notify('ev_thief_lost', { a: s.name }); }
+  },
+  police: function* (s, a) {
+    if (!(yield* onPhone(s, a.f, 4))) return;
+    if (G.visitor && G.visitor.kind === 'thief') { G.police = G.T + 15; G.notify('ev_police', { a: s.name }); }
+  },
+});
+
+// 메뉴: 불붙은 가구, 다 탄 가구, 압류 딱지
+function itemMenu(s, f, out) {
+  if (f.fire) {
+    out.push({ label: 'a_douse', act: { id: 'douse', f } });
+    if (!G.fireTruck) out.push({ label: 'a_firecall', act: { id: 'firecall', f } });
+    out.push({ label: 'a_firewatch', act: { id: 'firewatch', f } });
+    return true;
+  }
+  if (G.seize && G.seize.pick) out.push({ label: 'a_seizeit', act: { id: 'seizeit' }, now: () => seizeTake(f), extra: '-' + wonOf(Math.round(tier(f).price * (f.burnt ? BURNT_SELL : .5) / 1000) * 1000) });
+  if (f.burnt) { out.push({ label: 'a_sellburnt', act: { id: 'sellburnt' }, now: () => sellBurnt(f), extra: '+' + wonOf(Math.round(tier(f).price * BURNT_SELL / 100) * 100) }); return true; }
+  return false;
+}
+function eventWants2(s, add) {
+  for (const f of fires()) {
+    add(s.pers === 'neat' || s.pers === 'hot' ? 40 : 18, { id: 'douse', f });
+    if (!G.fireTruck) add(s.pers === 'sunny' ? 36 : 16, { id: 'firecall', f });
+    add(s.pers === 'lazy' ? 34 : 6, { id: 'firewatch', f });
+  }
+}
+function worldTick2(dt) {
+  fireTick(); visitorTick(dt); seizeTick();
+  if (G.police && G.T >= G.police) {
+    G.police = 0; const v = G.visitor;
+    if (v && v.kind === 'thief' && !v.flee) { v.caught = true; home().forEach(s => addMood(s, 'hero')); G.notify('ev_thief_caught'); } else G.notify('ev_police_late');
+  }
+  if (G.wedSnub && G.T >= G.wedSnub.at) { const s = G.sims[G.wedSnub.i]; if (s) { addMood(s, 'cutoff'); G.notify('ev_wedding_cut', { a: s.name, r: G.wedSnub.b }); } G.wedSnub = null; }
+  const burning = fires().length > 0, guest = G.visitor && G.visitor.kind === 'guest' && G.visitor.go && !G.visitor.out;
+  for (const s of G.sims) { setMood(s, 'fire', burning && !s.away && !(s.cur && s.cur.id === 'firewatch')); setMood(s, 'guest', !!guest && !s.away); }
+}
+
+</script>
+<script>
 // 저장. 이 브라우저 안에 집 하나를 저장합니다. 주소 뒤에 ?test를 붙이면 따로 저장해서 진짜 집을 건드리지 않습니다.
 const Save = (() => {
   const KEY = /[?&]test\b/.test(location.search) ? 'house-save-test' : window.SHARE ? 'minji-house-save' : 'house-save', V = 1;
   const SIM = ['x', 'y', 'dir', 'needs', 'dirt', 'health', 'moods', 'idle', 'warned', 'recent', 'snub', 'job', 'skill', 'jobBan', 'offers'];
-  const WORLD = ['will', 'T', 'money', 'status', 'rel', 'rom', 'angryUntil', 'sofaSim', 'nextId', 'debt', 'debtSince', 'billDay', 'cut'];
-  const ITEM = ['id', 'kind', 'tier', 'x', 'y', 'k', 'food', 'spoilAt', 'spoiled', 'meals', 'mealAt', 'ch'];
+  const WORLD = ['will', 'T', 'money', 'status', 'rel', 'rom', 'angryUntil', 'sofaSim', 'nextId', 'debt', 'debtSince', 'billDay', 'cut', 'evNext', 'rareNext', 'evLast', 'ret', 'digUntil', 'invest', 'catFed', 'rentUp', 'seize', 'wedSnub', 'fireTruck'];
+  const ITEM = ['id', 'kind', 'tier', 'x', 'y', 'k', 'food', 'spoilAt', 'spoiled', 'meals', 'mealAt', 'ch', 'clog', 'broken', 'fixAt', 'burnt', 'fire'];
   const some = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
   // 하던 일은 처음부터 다시 함. 대화와 상한 음식 먹기는 이어서 하지 않음
   const AGAIN = ['goto', 'shop', 'trash', 'eat', 'eatMeal', 'cook', 'toilet', 'shower', 'cold', 'cry', 'sleep', 'nap', 'sit', 'watch', 'clean'];
   function plain(a) {
     const o = some(a, ['id', 'kind', 'x', 'y', 'ch', 'all', 'serve', 'auto', 'resume', 'back', 'part']);
-    if (a.f) o.f = a.f.id; if (a.m) o.m = a.m.id; if (a.cooked) o.id = 'eatMeal'; return o;
+    if (a.f) o.f = a.f.id; if (a.m) o.m = a.m.id; if (a.c) o.c = a.c.id; if (a.call) o.call = a.call; if (a.cooked) o.id = 'eatMeal'; return o;
   }
   function pack() {
     const items = G.items.map(f => some(f, ITEM));
@@ -1652,18 +2347,22 @@ const Save = (() => {
       }
       return o;
     });
-    return { v: V, ...some(G, WORLD), mess: G.mess, items, sims };
+    const critters = (G.critters || []).map(c => some(c, ['id', 'kind', 'x', 'y', 'face', 'named', 'leave', 'leaveAt', 'fed']));
+    const v = G.visitor, visitor = v && v.kind === 'guest' && v.go && !v.out ? { kind: 'guest', until: v.until, long: !!v.long, told: !!v.told, firstNight: v.firstNight } : null;      // 도둑은 저장하지 않음 (불러오면 사라짐)
+    return { v: V, ...some(G, WORLD), mess: G.mess, critters, visitor, items, sims };
   }
   function write() { try { localStorage.setItem(KEY, JSON.stringify(pack())); return true; } catch (e) { return false; } }
   function read() { try { const d = JSON.parse(localStorage.getItem(KEY)); return d && d.v === V && d.sims.length === 2 && d.items ? d : null; } catch (e) { return null; } }
   function load(d) {
-    Object.assign(G, some(d, WORLD), { mess: d.mess, items: [], sims: [], censor: null, slowScene: false, adultLog: [] });      // 어른의 대화 검열 화면은 이어지지 않음
+    Object.assign(G, some(d, WORLD), { mess: d.mess, items: [], sims: [], censor: null, slowScene: false, adultLog: [], critters: (d.critters || []).map(c => ({ ...c, path: [], wait: 0 })), visitor: null, police: 0, evForce: false });
+    if (d.visitor && d.visitor.kind === 'guest') { const v = G.visitor = makeVisitor('guest', typeof randLook === 'function' ? randLook() : { ...DUDE }); Object.assign(v, d.visitor, { go: true, x: DOOR[0] + .5, y: DOOR[1] + .5 }); v.gen = guestScript(v, false); }      // 친척은 현관 안쪽에서 다시 시작      // 어른의 대화 검열 화면은 이어지지 않음
     const top = d.nextId;
     for (const q of d.items) if (KINDS[q.kind] && KINDS[q.kind].tiers[q.tier]) Object.assign(addItem(q.kind, q.tier, q.x, q.y, q.k), q);
     G.nextId = top;
     G.sims = d.sims.map((q, i) => Object.assign(makeSim(i, q), some(q, SIM)));
     d.sims.forEach((q, i) => G.sims[i].queue = q.queue.map(a => {
       const o = { ...a }; if (a.f !== undefined) o.f = G.items.find(f => f.id === a.f); if (a.m !== undefined) o.m = G.mess.find(m => m.id === a.m);
+      if (a.c !== undefined) { o.c = G.critters.find(c => c.id === a.c); if (!o.c) return null; }
       if (!ACT[a.id] || a.id === 'social' && !SOCIAL[a.kind]) return null;          // 없는 행동은 버림
       return a.f !== undefined && !o.f || a.m !== undefined && !o.m && !a.all ? null : o;
     }).filter(Boolean));
@@ -1683,8 +2382,14 @@ const Save = (() => {
       if (o.kind === 'fridge') Object.assign(o, { food: Math.floor(num(f.food, 0, 99)), spoilAt: num(f.spoilAt, 0, 1e9), spoiled: !!f.spoiled });
       if (o.kind === 'stove') Object.assign(o, { meals: Math.floor(num(f.meals, 0, 99)), mealAt: num(f.mealAt, 0, 1e9) });
       if (o.kind === 'tv') o.ch = one(f.ch, [0, 1, 2, 3]);
+      if (f.burnt) o.burnt = true; if (f.fire) o.fire = { t0: num(f.fire.t0, 0, 1e9), last: num(f.fire.last, 0, 1e9) };
+      if (o.kind === 'toilet') Object.assign(o, { clog: !!f.clog, fixAt: num(f.fixAt || 0, 0, 1e9) });
+      if (o.kind === 'shower') Object.assign(o, { broken: !!f.broken, fixAt: num(f.fixAt || 0, 0, 1e9) });
       return o;
     });
+    const critters = (Array.isArray(d.critters) ? d.critters : []).slice(0, 20).map(c => ({ id: id(c.id), kind: one(c.kind, ['roach', 'capy', 'cat']), x: num(c.x, 0, W - .01), y: num(c.y, 0, H - .01), face: c.face === -1 ? -1 : 1,
+      named: typeof c.named === 'string' ? c.named.slice(0, 12) : null, leave: !!c.leave, leaveAt: num(c.leaveAt || 0, 0, 1e9), fed: !!c.fed }));
+    const evLast = {}; if (d.evLast && typeof d.evLast === 'object') for (const k of Object.keys(EVENTS)) if (d.evLast[k] !== undefined) evLast[k] = num(d.evLast[k], -1e9, 1e9);
     const mess = d.mess.map(m => ({ id: id(m.id), kind: one(m.kind, ['dish', 'trash', 'box', 'puddle']), x: num(m.x, 0, W - 1), y: num(m.y, 0, H - 1), r: num(m.r, 0, 1) }));
     const sims = d.sims.map(s => {
       need(typeof s.name === 'string' && s.name.trim()); const l = s.look, sex = one(l.sex, ['m', 'f']);
@@ -1697,7 +2402,12 @@ const Save = (() => {
         moods: s.moods.slice(0, 40).map(m => { need(Object.hasOwn(MOOD, m.id)); return { id: m.id, until: time(m.until), plus: num(m.plus || 0, -300, 300) }; }) };
     });
     return { v: V, will: d.will !== false, T, money: num(d.money, -1e12, 1e12), status: one(d.status, ['mate', 'lover', 'spouse', 'ex']), rel: num(d.rel, -100, 100), rom: num(d.rom, 0, 100), angryUntil: num(d.angryUntil, 0, 1e9), sofaSim: d.sofaSim === 1 ? 1 : 0, nextId: Math.max(0, ...ids) + 1,
-      debt: num(d.debt || 0, 0, 1e10), debtSince: num(d.debtSince || 0, 0, 1e9), billDay: Math.floor(num(d.billDay || 0, 0, 1e6)), cut: { water: !!(d.cut && d.cut.water), gas: !!(d.cut && d.cut.gas), power: !!(d.cut && d.cut.power) }, mess, items, sims };
+      debt: num(d.debt || 0, 0, 1e10), debtSince: num(d.debtSince || 0, 0, 1e9), billDay: Math.floor(num(d.billDay || 0, 0, 1e6)), cut: { water: !!(d.cut && d.cut.water), gas: !!(d.cut && d.cut.gas), power: !!(d.cut && d.cut.power) }, mess, items, sims, critters,
+      evNext: num(d.evNext || 0, 0, 1e9), rareNext: num(d.rareNext || 0, 0, 1e9), evLast, digUntil: num(d.digUntil || 0, 0, 1e9), catFed: !!d.catFed,
+      rentUp: num(d.rentUp || 0, 0, 1e8), fireTruck: num(d.fireTruck || 0, 0, 1e9), seize: d.seize ? { at: num(d.seize.at, 0, 1e9), pick: !!d.seize.pick, done: !!d.seize.done } : null,
+      wedSnub: d.wedSnub ? { at: num(d.wedSnub.at, 0, 1e9), i: d.wedSnub.i === 1 ? 1 : 0, b: typeof d.wedSnub.b === 'string' ? d.wedSnub.b.slice(0, 8) : '' } : null,
+      visitor: d.visitor && d.visitor.kind === 'guest' ? { kind: 'guest', until: num(d.visitor.until, 0, 1e9), long: !!d.visitor.long, told: !!d.visitor.told, firstNight: num(d.visitor.firstNight || 0, 0, 1e9) } : null,
+      ret: d.ret ? { n: num(d.ret.n, 0, 1e7), until: num(d.ret.until, 0, 1e9) } : null, invest: d.invest ? { n: num(d.invest.n, 0, 1e12), at: num(d.invest.at, 0, 1e9) } : null };
   }
   // 지금 저장된 집을 파일로 내려받음
   function download() {
@@ -2053,6 +2763,10 @@ function doll(o, k) {
       p.push(ell(C[0], C[1], H + C[2], .284, .284, .284, c, { ...T, g: 94, slab: [up, .07, 1] }), ell(m[0], m[1], H + m[2], .21, .21, .21, brim, { ...T, g: 95, slab: [nv, -.022, .022] }), ell(up[0] * .355, up[1] * .355, H + up[2] * .355, .03, .03, .03, dark, { ...T, g: 96 }));
     }
   }
+  if (o.mask) {                                                                                   // 도둑 복면: 눈 높이의 검은 띠 + 눈구멍
+    p.push(ell(0, 0, H, .268, .268, .268, '#2f2a33', { ...T, g: 96, slab: [up, -.05, .07] }));
+    for (const s of [-1, 1]) { const [X, Y] = at(s * .085, .232); p.push(ell(X, Y, H + .01, .05, .03, .035, '#ffffff', { ...T, g: 97 }), ell(...at(s * .085, .25), H + .01, .02, .015, .02, '#2f282c', { ...T, g: 98 })); }
+  }
   if (!lie) return turn(p, k);
   // 눕히기: 머리 가운데를 원점으로, 머리는 뒤(-y), 얼굴은 위
   const L3 = q => [q[0], H - q[2], q[1]], D3 = q => [q[0], -q[2], q[1]];
@@ -2291,6 +3005,47 @@ function drawHouse(c, now) {
   c.save(); c.transform(32, -16, 0, ZU, ...P(0, 9.55, 1.95)); c.beginPath(); c.rect(0, 0, 1, .7); c.clip();
   G.sims.forEach((s, i) => { const r = Art.get(qDoll(s.look, 1)); if (r) { c.save(); c.translate(i ? .7 : .3, .32); c.scale(.0165, .0165); stamp(c, r, 0, 39.2); c.restore(); } }); c.restore();
 }
+// 바퀴벌레, 카피바라, 고양이: 사람과 같은 카툰(굵은 외곽선)
+function drawCritter(c, q, now) {
+  const [x, y] = P(q.x, q.y), bob = q.mv ? Math.abs(Math.sin(now / (q.kind === 'roach' ? 40 : 130))) * (q.kind === 'roach' ? .6 : 2) : 0;
+  q.hit = { x, y: y - (q.kind === 'roach' ? 2 : 10) };
+  c.save(); c.translate(x, y); c.lineJoin = 'round'; c.lineCap = 'round';
+  c.fillStyle = 'rgba(74,48,36,.18)'; c.beginPath(); c.ellipse(0, 1, q.kind === 'roach' ? 7 : q.kind === 'capy' ? 19 : 13, q.kind === 'roach' ? 3 : 6, 0, 0, 7); c.fill();
+  c.scale(q.face || 1, 1); c.translate(0, -bob); c.strokeStyle = INKC;
+  const blob = (fill, lw, f) => { c.beginPath(); f(); c.fillStyle = fill; c.fill(); c.lineWidth = lw; c.stroke(); };
+  if (q.kind === 'roach') {
+    const k = q.mv ? Math.sin(now / 30) * 1.5 : 0; c.lineWidth = 1.3;
+    for (const i of [-1, 0, 1]) { c.beginPath(); c.moveTo(i * 2.5, -2); c.lineTo(i * 3.5 + k * (i ? 1 : -1), 1); c.moveTo(i * 2.5, -2); c.lineTo(i * 3 - k, -5.5); c.stroke(); }
+    c.beginPath(); c.moveTo(5, -3); c.quadraticCurveTo(10, -9, 13, -6); c.moveTo(5, -3); c.quadraticCurveTo(9, -10, 11, -10); c.stroke();
+    blob('#6b3a1c', 1.6, () => c.ellipse(0, -3, 6, 3.2, 0, 0, 7)); blob('#3d2412', 1.4, () => c.arc(5.5, -3, 2.2, 0, 7));
+    if (q.named) { c.fillStyle = '#FF7FAE'; c.beginPath(); c.moveTo(-1, -6.5); c.lineTo(-5, -9); c.lineTo(-5, -4); c.closePath(); c.moveTo(-1, -6.5); c.lineTo(3, -9); c.lineTo(3, -4); c.closePath(); c.fill(); c.lineWidth = 1; c.stroke(); }
+  } else if (q.kind === 'capy') {
+    const st = q.mv ? Math.sin(now / 130) * 2 : 0;
+    for (const lx of [-10, 8]) blob('#8a5a32', 2, () => c.roundRect(lx + st * (lx < 0 ? 1 : -1), -6, 5, 7, 2));
+    blob('#a8743f', 2.6, () => c.roundRect(-20, -20, 35, 17, 8));      // 길쭉한 몸통
+    blob('#8a5a32', 1.6, () => c.ellipse(8, -28, 2.6, 2, 0, 0, 7));      // 작은 귀
+    blob('#a8743f', 2.6, () => c.roundRect(5, -28, 21, 13, 4));      // 네모난 머리
+    blob('#7d5230', 2, () => c.roundRect(20, -25, 7, 9, 3));
+    c.fillStyle = INKC; c.beginPath(); c.arc(13, -23, 1.5, 0, 7); c.fill(); c.fillRect(23, -23, 2.4, 1.6);
+  } else {
+    const st = q.mv ? Math.sin(now / 90) * 2 : 0, tail = Math.sin(now / 400) * 3;
+    c.lineWidth = 4.2; c.beginPath(); c.moveTo(-10, -10); c.quadraticCurveTo(-18, -14, -16 + tail, -24); c.stroke(); c.strokeStyle = '#F2A65A'; c.lineWidth = 2; c.stroke(); c.strokeStyle = INKC;
+    for (const lx of [-8, 5]) blob('#E8924A', 1.8, () => c.roundRect(lx + st * (lx < 0 ? 1 : -1), -5, 4, 6, 2));
+    blob('#F2A65A', 2.4, () => c.roundRect(-11, -15, 22, 12, 6));
+    blob('#F2A65A', 2.2, () => { c.moveTo(5, -18); c.lineTo(6.5, -27); c.lineTo(10.5, -21); c.lineTo(14.5, -27); c.lineTo(16, -18); c.closePath(); });
+    blob('#F2A65A', 2.4, () => c.arc(10.5, -17, 6.8, 0, 7));
+    c.fillStyle = INKC; c.beginPath(); c.arc(9, -18, 1.3, 0, 7); c.arc(14, -18, 1.3, 0, 7); c.fill();
+  }
+  c.restore();
+}
+// 불: 가구 위에서 일렁이는 불꽃 세 개
+function drawFire(c, f, now) {
+  const [w, d] = size(f);
+  for (let i = 0; i < 3; i++) {
+    const a = place(f, { x: (i + .5) / 3 * tier(f).w, y: tier(f).d * (.3 + .2 * (i % 2)) }), [x, y] = P(a.x, a.y, .5), k = 1 + .18 * Math.sin(now / 90 + i * 2), h = (22 + i % 2 * 8) * k;
+    for (const [col, s] of [['#E2453C', 1], ['#F59A3A', .7], ['#FFE07A', .4]]) { c.beginPath(); c.moveTo(x, y - h * s); c.bezierCurveTo(x + 11 * s, y - h * s * .45, x + 9 * s, y, x, y); c.bezierCurveTo(x - 9 * s, y, x - 11 * s, y - h * s * .45, x, y - h * s); c.fillStyle = col; c.fill(); if (s === 1) { c.strokeStyle = INKC; c.lineWidth = 2; c.stroke(); } }
+  }
+}
 function drawMess(c, m) {
   const [x, y] = P(m.x + .5 + (m.r - .5) * .25, m.y + .5 + (m.r - .5) * .1);
   if (m.kind === 'puddle') { c.save(); c.translate(x, y); const blob = g => { c.beginPath(); c.ellipse(0, 0, 21 + g, 9 + g, 0, 0, 7); c.moveTo(24 + g, 6); c.ellipse(15, 6, 9 + g, 4 + g, 0, 0, 7); c.fill(); }; c.fillStyle = '#b8902e'; blob(1); c.fillStyle = '#f7da5e'; blob(0); c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.ellipse(-7, -3, 6, 2, 0, 0, 7); c.fill(); c.restore(); return; }
@@ -2436,11 +3191,12 @@ function combine(key, parts) {
 function drawItem(c, f, now, ghost) {
   const q = qItem(f), base = Art.get(q); if (base) f.lastArt = base; const r = base || f.lastArt || Art.get(qItem(f, 0)); if (!r) return null;
   const [ox, oy] = P(f.x, f.y), parts = [{ r, x: 0, y: 0, z: 0 }]; let key = r.key;
-  if (!ghost) for (const s of G.sims) if (s.at && s.at.f === f) { const p = pose(s, now); if (p.r) { parts.push({ r: p.r, x: p.x - f.x, y: p.y - f.y, z: p.z }); key += p.r.key + s.at.i + s.pose; } }
+  if (!ghost) for (const s of [...G.sims, ...visitors()]) if (s.at && s.at.f === f) { const p = pose(s, now); if (p.r) { parts.push({ r: p.r, x: p.x - f.x, y: p.y - f.y, z: p.z }); key += p.r.key + s.at.i + s.pose; } }
   if (f.kind === 'shower') for (const st of [0, 1]) { const n = tier(f), g = Art.get(qThing('glass', f.tier, st, f.k, n.w, n.d)); if (g) { parts.push({ r: g, x: 0, y: 0, z: 0, alpha: g.baked ? 1 : st ? .32 : .86 }); key += 'g' + st; } }
   let m = parts.length > 1 ? combine(key, parts) : r;
   if (f.kind === 'shower' && parts.some(p => p.r.key && p.r.key.includes('doll'))) m = censor(m, key, f, parts.find(p => p.r.key && p.r.key.includes('doll')));
-  stamp(c, m, ox, oy);
+  if (f.burnt && !ghost) c.filter = 'brightness(.3) saturate(.25)';      // 다 탄 가구는 시커멓게
+  stamp(c, m, ox, oy); c.filter = 'none';
   if (f.water) { c.lineCap = 'round'; c.lineWidth = 1.7; c.strokeStyle = f.water === 'cold' ? '#4f8fe0' : '#7cc7ee'; for (let i = 0; i < 9; i++) { const t = (now / 420 + i * .37) % 1, a = place(f, { x: .36 + (i * .17) % .3, y: .26 + (i * .11) % .22 }), [x, y] = P(a.x, a.y, 1.5 - t * .5); c.globalAlpha = 1 - t * .7; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 6); c.stroke(); } c.globalAlpha = 1; }
   if (f.on) for (let i = 0; i < 3; i++) { const t = (now / 1500 + i / 3) % 1, a = place(f, { x: .66, y: .66 }), [x, y] = P(a.x, a.y, 1.2 + t * .55); c.globalAlpha = .75 * (1 - t); c.fillStyle = '#fff'; c.beginPath(); c.arc(x + Math.sin(t * 6 + i) * 3, y, 3 + t * 4, 0, 7); c.fill(); c.globalAlpha = 1; }
   if (f.spoiled) for (let i = 0; i < 3; i++) { const t = (now / 2200 + i / 3) % 1, a = place(f, { x: .5, y: .5 }), [x, y] = P(a.x, a.y, 1.55 + t * .5); c.globalAlpha = 1 - t; c.strokeStyle = '#8aa84a'; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 12 + i * 12, y); c.quadraticCurveTo(x - 7 + i * 12, y - 4, x - 12 + i * 12, y - 8); c.stroke(); c.globalAlpha = 1; }
@@ -2473,6 +3229,8 @@ function render(c, view, ui, now) {
   const units = [];
   for (const f of G.items) { const [w, d] = size(f); units.push(B(f.x, f.y, 0, w, d, 2, { item: f })); }
   for (const s of G.sims) if (!s.at && !s.away) units.push(simBox(s));
+  for (const v of visitors()) if (!v.at) units.push(B(v.x - .16, v.y - .16, 0, .32, .32, 1.3, { visitor: v }));
+  for (const q of G.critters || []) units.push(B(q.x - .15, q.y - .15, 0, .3, .3, q.kind === 'roach' ? .05 : .4, { critter: q }));
   for (const m of G.mess) if (m.kind === 'box') units.push(B(m.x + .2, m.y + .2, 0, .6, .6, .45, { art: LITTER[0], ax: m.x, ay: m.y }));
   for (const { x, y, n, k, q } of FENCES) units.push(k === 'v' ? B(x - .04, y, 0, .08, n, .5, { art: q, ax: x, ay: y }) : B(x, y - .04, 0, n, .08, .5, { art: q, ax: x, ay: y }));
   ui.hits = [];
@@ -2482,6 +3240,8 @@ function render(c, view, ui, now) {
       const d = drawItem(c, u.item, now); c.globalAlpha = 1; if (d) ui.hits.push({ item: u.item, ...d });
       for (const s of G.sims) if (s.at && s.at.f === u.item) ui.hits.push({ sim: s });
     } else if (u.sim) { drawSim(c, u.sim, now, ui.sel === u.sim); ui.hits.push({ sim: u.sim }); }
+    else if (u.visitor) drawSim(c, u.visitor, now, false);
+    else if (u.critter) { drawCritter(c, u.critter, now); ui.hits.push({ critter: u.critter }); }
     else { const r = Art.get(u.art); if (r) stamp(c, r, ...P(u.ax, u.ay)); }
   }
   if (ui.ghost) {
@@ -2491,6 +3251,9 @@ function render(c, view, ui, now) {
     const v = [[0, 1], [1, 0], [0, -1], [-1, 0]][f.k], [ax, ay] = P(f.x + w / 2 + v[0] * (w / 2 + .35), f.y + d / 2 + v[1] * (d / 2 + .35)); c.fillStyle = '#FFD35E'; c.strokeStyle = INKC; c.lineWidth = 2; c.beginPath(); c.arc(ax, ay, 5, 0, 7); c.fill(); c.stroke();
   }
   outdoor(c, 0, 1.2, H + 1.5, .8); outdoor(c, 1, 5.5, H + 1.2); outdoor(c, 1, W + 1.2, 3); outdoor(c, 2, W + 1.9, H - .1);
+  for (const f of G.items) if (f.fire) drawFire(c, f, now);
+  if (G.seize && !G.seize.done) for (const f of G.items) { const [w, d] = size(f), [sx, sy] = P(f.x + w / 2, f.y + d / 2, 1.2); c.save(); c.translate(sx, sy); c.rotate(-.12); c.fillStyle = '#E2453C'; c.strokeStyle = INKC; c.lineWidth = 1.6; c.fillRect(-8, -5, 16, 10); c.strokeRect(-8, -5, 16, 10); c.restore(); }      // 압류 딱지
+  for (const f of G.items) if (f.clog || f.broken) { const [w, d] = size(f), [bx, by] = P(f.x + w / 2, f.y + d / 2, 1.75), b = Math.sin(now / 300) * 2; c.font = '20px sans-serif'; c.textAlign = 'center'; c.fillText(f.fixAt ? '🔧' : f.clog ? '🪠' : '🥶', bx, by + b); }      // 막힌 변기, 온수 끊긴 샤워실
   if (G.debt) { const [mx, my] = P(W + 1.9, H - .1, 1.45), b = Math.sin(now / 300) * 2; c.font = '20px sans-serif'; c.textAlign = 'center'; c.fillText('✉️', mx, my + b); }      // 고지서가 와 있음
   drawCensor(c, now);
   // 밤에는 푸르스름하게
@@ -2508,11 +3271,13 @@ function render(c, view, ui, now) {
   }
   ui.floats = ui.floats.filter(q => now - q.at < 1600);
   for (const q of ui.floats) { const k = (now - q.at) / 1600, [x, y] = q.s.top || [0, 0]; c.globalAlpha = 1 - k * k; c.font = '800 14px "SUITE","Apple SD Gothic Neo",sans-serif'; c.textAlign = 'center'; c.lineWidth = 4; c.lineJoin = 'round'; c.strokeStyle = '#fff'; c.strokeText(q.text, x, y - 14 - k * 30); c.fillStyle = q.text[0] === '-' ? '#C6413A' : '#2F7F6C'; c.fillText(q.text, x, y - 14 - k * 30); c.globalAlpha = 1; }
+  for (const v of visitors()) if (v.top) drawBubble(c, v, v.top[0], v.top[1] - 2, now, ui.mark);
   for (const s of G.sims) if (s.top) drawBubble(c, s, s.top[0], s.top[1] - (ui.sel === s ? 12 : 2) - (progOf(s) > 0 ? 9 : 0), now, ui.mark);
 }
 function pickAt(ui, x, y) {
   for (let i = ui.hits.length - 1; i >= 0; i--) {
     const h = ui.hits[i];
+    if (h.critter && !ui.buy && h.critter.hit && Math.abs(x - h.critter.hit.x) < (h.critter.kind === 'roach' ? 12 : 20) && Math.abs(y - h.critter.hit.y) < 14) return { critter: h.critter };
     if (h.sim && !ui.buy && Math.abs(x - h.sim.hit.x) < 14 && Math.abs(y - h.sim.hit.y) < (h.sim.pose === 'lie' || h.sim.pose === 'floor' ? 16 : 30)) return { sim: h.sim };
     if (h.item) { const m = h.m, a = Math.round((x - h.ox) * RES) - m.x0, b = Math.round((y - h.oy) * RES) - m.y0; if (a >= 0 && b >= 0 && a < m.w && b < m.h && m.px[(b * m.w + a) * 4 + 3] > 40) return { item: h.item }; }
   }
@@ -2574,22 +3339,22 @@ function drawCensor(c, now) {
     c.closePath(); c.fill(); c.stroke(); c.restore();
   }
   if (k.kind === 'mosaic') {
-    const B = 9.5, nx = 7, ny = 8, seed = Math.floor(now / 380);
+    const B = 9.5, nx = 8, ny = 10, seed = Math.floor(now / 380);
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
       const h = Math.abs(Math.sin((i * 31 + j * 17 + seed * 7) * 12.9898) * 43758.5) % 1;
-      c.fillStyle = k.cols[Math.floor(h * k.cols.length)]; c.fillRect(cx - nx * B / 2 + i * B, cy - ny * B / 2 + j * B - 6, B + .4, B + .4);
+      c.fillStyle = k.cols[Math.floor(h * k.cols.length)]; c.fillRect(cx - nx * B / 2 + i * B, cy - ny * B / 2 + j * B + 2, B + .4, B + .4);
     }
-    c.strokeStyle = INKC; c.lineWidth = 2; c.strokeRect(cx - nx * B / 2, cy - ny * B / 2 - 6, nx * B, ny * B);
+    c.strokeStyle = INKC; c.lineWidth = 2; c.strokeRect(cx - nx * B / 2, cy - ny * B / 2 + 2, nx * B, ny * B);
   } else if (k.kind === 'plant') {                            // 화분이 옆에서 슬쩍 밀려 들어와 가림
     const slide = Math.min(1, age / .8), e = 1 - (1 - slide) ** 3, x = cx - 70 + 70 * e, sway = Math.sin(now / 600) * 2.5;
     c.translate(x, cy + 30);
     c.fillStyle = '#c96f4a'; c.strokeStyle = INKC; c.lineWidth = 2.2; c.lineJoin = 'round';
     c.beginPath(); c.moveTo(-17, -16); c.lineTo(17, -16); c.lineTo(13, 6); c.lineTo(-13, 6); c.closePath(); c.fill(); c.stroke();
     c.fillStyle = '#b25e3c'; c.fillRect(-19, -20, 38, 6); c.strokeRect(-19, -20, 38, 6);
-    const leaves = [[-26, -52, -.7], [24, -56, .7], [-14, -78, -.35], [14, -82, .35], [0, -96, 0], [-30, -76, -.9], [30, -74, .9], [-6, -60, -.1], [8, -66, .15]];
+    const leaves = [[-34, -26, -1.1], [34, -28, 1.1], [-22, -34, -.8], [22, -36, .8], [-40, -46, -1], [40, -48, 1], [0, -40, 0], [-26, -52, -.7], [24, -56, .7], [-14, -78, -.35], [14, -82, .35], [0, -96, 0], [-30, -76, -.9], [30, -74, .9], [-6, -60, -.1], [8, -66, .15]];
     for (const [lx, ly, r] of leaves) { c.save(); c.translate(lx * .9 + sway * (ly / -90), ly); c.rotate(r + sway * .02); c.fillStyle = r < 0 ? '#3f8f5a' : '#4fa96a'; c.beginPath(); c.ellipse(0, 0, 11, 22, 0, 0, 7); c.fill(); c.stroke(); c.strokeStyle = 'rgba(30,60,40,.5)'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, -18); c.lineTo(0, 18); c.stroke(); c.strokeStyle = INKC; c.lineWidth = 2.2; c.restore(); }
   } else {                                                    // 자연 다큐: 모자이크만 한 화면에 초원과 뛰는 사슴
-    const w = W0 + 14, h = H0 - 10, x0 = cx - w / 2, y0 = cy - h / 2 - 6;
+    const w = W0 + 20, h = H0 + 4, x0 = cx - w / 2, y0 = cy - h / 2;
     c.fillStyle = INKC; c.beginPath(); c.roundRect(x0 - 4, y0 - 4, w + 8, h + 8, 6); c.fill();
     c.save(); c.beginPath(); c.rect(x0, y0, w, h); c.clip();
     const g = c.createLinearGradient(0, y0, 0, y0 + h); g.addColorStop(0, '#f6c27a'); g.addColorStop(.6, '#fbe2a8'); c.fillStyle = g; c.fillRect(x0, y0, w, h);
@@ -2777,12 +3542,17 @@ const Sound = (() => {
     kiss: () => { tone(620, .09, { to: 1500, vol: .14 }); noise(.05, { f: 2600, vol: .22, at: .08 }); },
     snore: () => { noise(.8, { f: 170, to: 260, q: 3, vol: .7 }); tone(700, .5, { to: 420, vol: .018, at: .95 }); },
     step: () => noise(.035, { f: 420, vol: .22 }),
+    // 어른의 대화: 검열 '삐-', 침대·소파 스프링 끼익, 바닥·변기 쿵
+    bleep: () => tone(1000, .55, { type: 'sine', vol: .12 }),
+    creak: () => { const f = rnd(780, 980); tone(f, .16, { to: f * 1.45, type: 'triangle', vol: .07 }); tone(f * 1.4, .14, { to: f * .9, type: 'triangle', vol: .06, at: .17 }); },
+    bump: () => { tone(110, .16, { to: 60, vol: .32 }); noise(.06, { f: 380, vol: .14 }); },
+    ring: () => { for (let i = 0; i < 2; i++) for (let k = 0; k < 8; k++) tone(k % 2 ? 1180 : 940, .05, { type: 'square', vol: .05, at: i * .7 + k * .05 }); },      // 전화벨 따르릉 따르릉
     // 샤워실에서 벽 보고 우는 소리: 흑, 흑, 흐으윽 (물소리에 묻히게 작게)
     sob: (who = 0) => { const p = who ? 520 : 360; [0, .32, .58].forEach((at, i) => { tone(p * rnd(.95, 1.05), .13, { to: p * .72, type: 'triangle', vol: .09, at }); noise(.1, { f: 1400, vol: .05, at }); }); tone(p * 1.08, 1.1, { to: p * .55, type: 'triangle', vol: .08, at: .95 }); noise(.9, { f: 1100, to: 600, vol: .04, at: 1 }); },
     // 알아들을 수 없는 웅얼거림. 사람마다 목소리 높이가 다름
     talk: (who = 0, angry) => { const p = who ? 290 : 185, n = 3 + Math.floor(Math.random() * 4); for (let i = 0; i < n; i++) tone(p * rnd(.85, 1.3), .1, { to: p * rnd(.8, 1.35), type: angry ? 'sawtooth' : 'triangle', vol: angry ? .09 : .16, at: i * .105 }); },
   };
-  const GAP = { sob: 2400, slap: 260, fight: 520, talk: 420, munch: 380, sweep: 520, step: 150, snore: 2600, coin: 150, heart: 300, ding: 250 };
+  const GAP = { ring: 1500, sob: 2400, slap: 260, fight: 520, talk: 420, munch: 380, sweep: 520, step: 150, creak: 330, bump: 380, bleep: 2000, snore: 2600, coin: 150, heart: 300, ding: 250 };
   function play(name, ...a) {
     if (!ac || muted || !FX[name]) return;
     const now = performance.now(); if (now - (lastAt[name] || -1e9) < (GAP[name] || 40)) return;
@@ -2858,19 +3628,34 @@ const NOTE_SOUND = { fired: 'sad', ev_cut_water: 'sad', ev_cut_gas: 'sad', ev_cu
 // textId에 여러 개를 주면 한 알림에 이어 붙임 (예: 엄마 통화 + 용돈)
 G.notify = (textId, v, big) => {
   const ids = [].concat(textId); textId = ids[0];
-  Sound.play(NOTE_SOUND[textId] || 'ding');
-  if (big) { ui.modals.push([textId, v]); showModal(); return; }
+  if (big) { Sound.play(NOTE_SOUND[textId] || 'ding'); ui.modals.push([textId, v]); showModal(); return; }
+  noteQ.push([ids, v]); if (!noteBusy) nextNote();
+};
+// 알림은 한 번에 하나씩 차례로 띄움: 앞 알림이 뜨고 1.6초 뒤에 다음 알림 (사용자 요청)
+const noteQ = []; let noteBusy = false;
+function nextNote() {
+  const n = noteQ.shift(); if (!n) { noteBusy = false; return; }
+  noteBusy = true; const [ids, v] = n;
+  Sound.play(NOTE_SOUND[ids[0]] || 'ding');
   const e = el('button', 'toast'); ids.forEach((id, i) => e.append(...(i ? [' '] : []), el('span', '', id, v))); e.onclick = () => e.remove();
   $('toasts').append(e); while ($('toasts').children.length > 4) $('toasts').firstChild.remove();
   setTimeout(() => e.remove(), 11000);
-};
+  setTimeout(nextNote, 1600);
+}
 G.float = (s, text) => { ui.floats.push({ s, text, at: G.clock }); if (text === '♥') Sound.play('heart'); else if (text.endsWith('원')) Sound.play('coin'); };
 // 큰 창마다 [제목, 표정]. 표정은 glad 기쁨, sad 슬픔, mad 화남
 const POPUP = { love_yes: ['pt_love_yes', 'glad'], love_no: ['pt_love_no', 'sad'], marry: ['pt_marry', 'glad'], divorce: ['pt_divorce', 'mad'], breakup: ['pt_breakup', 'sad'] };
 Object.keys(TEXT).filter(k => /^die/.test(k)).forEach(k => POPUP[k] = ['pt_die', 'sad']);      // 2단계
+// 사건 선택 창: 제목 + 글 + 고르는 버튼. 고르기 전까지 게임이 멈춤
+G.ask = (head, ids, v, opts) => { Sound.play('ding'); ui.modals.push([ids, v, opts, head]); showModal(); };
 function showModal() {
   if (!$('modal').hidden || !ui.modals.length) return;
-  const [id, v] = ui.modals.shift(); $('modalText').replaceChildren(el('span', '', id, v));
+  const [ids, v, opts, head] = ui.modals.shift(), id = [].concat(ids)[0];
+  $('modalText').replaceChildren(...[].concat(ids).flatMap((k, i) => [...(i ? [' '] : []), el('span', '', k, v)]));
+  let box = $('modalOpts'); if (!box) { box = el('div', 'opts'); box.id = 'modalOpts'; $('modalOk').after(box); }
+  box.replaceChildren(...(opts || []).map(([label, fn], i) => button(i ? '' : 'big', label, () => { $('modal').hidden = true; fn(); showModal(); })));
+  $('modalOk').hidden = !!opts; $('modal').classList.toggle('ask', !!opts);
+  if (opts) { $('hello').hidden = true; $('modalHead').hidden = false; $('modalHead').replaceChildren(el('span', '', head)); $('modal').classList.remove('welcome', 'scene'); $('modal').hidden = false; box.firstChild.focus(); return; }
   const hi = id === 'w_body', pop = POPUP[id], cv = $('hello'), turn = ui.scene = (ui.scene || 0) + 1; cv.hidden = $('modalHead').hidden = !hi && !pop;
   $('modal').classList.toggle('welcome', hi); $('modal').classList.toggle('scene', !!pop);
   if (hi || pop) {
@@ -3072,7 +3857,7 @@ function closeMenu() { $('menu').hidden = true; ui.resume && ui.resume(); ui.res
 function openMenu(target, x, y) {
   const s = ui.sel, list = menuFor(s, target), e = $('menu'); e.replaceChildren();
   if (target.sim) { const b = button('ctl', 'a_control', () => selectSim(target.sim)); if (target.sim !== s) e.append(b); }
-  list.forEach(q => { const b = button(q.love ? 'love' : '', q.label, () => { command(s, q.act); closeMenu(); }); if (q.act.id === 'bills') b.append(' ' + won(G.debt)); e.append(b); });
+  list.forEach(q => { const b = button(q.love ? 'love' : '', q.label, () => { if (q.now) q.now(); else command(s, q.act); closeMenu(); }); if (q.act.id === 'bills') b.append(' ' + won(G.debt)); if (q.extra) b.append(' ' + q.extra); e.append(b); });      // now = 바로 처리 (압류, 탄 가구 팔기)
   if (!e.children.length) return;
   e.hidden = false; e.style.left = Math.min(x + 6, innerWidth - e.offsetWidth - 10) + 'px'; e.style.top = Math.max(8, Math.min(y - 12, innerHeight - e.offsetHeight - 10)) + 'px';
 }
@@ -3089,21 +3874,26 @@ function buildCatalog() {
   $('catalog').replaceChildren(...Object.keys(KINDS).flatMap(k => KINDS[k].tiers.map((q, i) => [q, i]).sort((a, b) => a[0].price - b[0].price).map(([q, i]) => {
     const b = el('button', 'it'), c = document.createElement('canvas'); c.width = 168; c.height = 144; thumb(c, k, i);
     const p = el('em'); p.textContent = won(q.price); b.append(c, el('span', '', 'i_' + k + i), p); b.dataset.k = k + i;
-    b.onclick = () => { if (G.money < q.price) return info('u_poor'); cancelGhost(); ui.picked = null; ui.ghost = { kind: k, tier: i, x: 5, y: 6, k: 0, isNew: true }; info(descOf(k, i)); shopTools(); };
+    b.onclick = () => {      /* 한 번 누르면 설명, 같은 가구를 한 번 더 누르면 배치 (돈이 모자라면 설명 + 모자람 안내) (사용자 요청) */
+      const poor = G.money < q.price;
+      if (ui.shopSel !== k + i) { ui.shopSel = k + i; document.querySelectorAll('#catalog .it.sel').forEach(e => e.classList.remove('sel')); b.classList.add('sel'); return info(poor ? [descOf(k, i), 'u_poor'] : descOf(k, i)); }
+      if (poor) { Sound.play('no'); return info([descOf(k, i), 'u_poor']); }
+      cancelGhost(); ui.picked = null; ui.ghost = { kind: k, tier: i, x: 5, y: 6, k: 0, isNew: true }; info(descOf(k, i)); shopTools();
+    };
     b.onmouseenter = () => { if (!ui.ghost) info(descOf(k, i)); };
     return b;
   })));
-  info(null);
+  ui.shopSel = null; info(null);
 }
 // 가구 하나하나의 설명이 있으면 그것을, 없으면 종류 설명을 보여 줌
 const descOf = (k, i) => TEXT['d_' + k + i] ? 'd_' + k + i : 'd_' + k;
-function info(id) { $('shopInfo').replaceChildren(...(id ? [el('span', '', id)] : [])); }
+function info(id) { $('shopInfo').replaceChildren(...(id ? [].concat(id).flatMap((x, n) => n ? [' ', el('span', '', x)] : [el('span', '', x)]) : [])); }
 function shopTools() {
   put('shopHelp', 'u_buyhelp');
   document.querySelectorAll('.it').forEach(b => b.classList.toggle('on', !!ui.ghost && ui.ghost.isNew && b.dataset.k === ui.ghost.kind + ui.ghost.tier));
   const out = [];
   if (ui.ghost) out.push(button('', 'u_rotate', rotate), button('', 'u_cancel', () => { cancelGhost(); shopTools(); }));
-  if (ui.picked) { const f = ui.picked, b = button('', 'u_sell', () => sell(f)); b.append(' +' + won(tier(f).price * .7)); out.push(button('', 'u_rotate', rotate), button('', 'u_move', () => lift(f)), b); }
+  if (ui.picked) { const f = ui.picked, b = button('', 'u_sell', () => sell(f)); b.append(' +' + won(tier(f).price * (f.burnt ? .1 : .7))); out.push(button('', 'u_rotate', rotate), button('', 'u_move', () => lift(f)), b); }
   out.push(button('big', 'u_live', () => toggleBuy(false))); $('shopTools').replaceChildren(...out);
 }
 function rotate() {
@@ -3113,7 +3903,7 @@ function rotate() {
   for (let n = 1; n < 4; n++) if (canPlace({ ...f, id: 0, k: (f.k + n) % 4, self: f })) { f.k = (f.k + n) % 4; Sound.play('place'); layoutChanged(); return; }
   Sound.play('no');
 }
-function sell(f) { G.items = G.items.filter(q => q !== f); layoutChanged(f); G.money += tier(f).price * .7; Sound.play('coin'); ui.picked = null; info(null); shopTools(); }
+function sell(f) { G.items = G.items.filter(q => q !== f); layoutChanged(f); G.money += tier(f).price * (f.burnt ? .1 : .7); Sound.play('coin'); ui.picked = null; info(null); shopTools(); }
 function lift(f) { ui.origin = f; layoutChanged(f); G.items = G.items.filter(q => q !== f); ui.ghost = { ...f, isNew: false }; ui.picked = null; shopTools(); }
 function cancelGhost() { if (ui.ghost && !ui.ghost.isNew) { G.items.push(ui.origin); layoutChanged(); } ui.ghost = null; }
 function dropGhost() {
@@ -3162,7 +3952,7 @@ cv.onpointermove = e => {
   if (drag && (drag.far || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > (e.pointerType === 'touch' ? 10 : 6))) { drag.far = true; view.moved = true; view.x = drag.vx + e.clientX - drag.x; view.y = drag.vy + e.clientY - drag.y; return; }
   if (!G.started) return;
   if (ui.ghost) moveGhost(e);
-  else if (ui.hits.length) { const q = pickAt(ui, ...world(e)); cv.style.cursor = q.item || q.mess || (q.mail && G.debt) || (q.sim && !ui.buy) ? 'pointer' : 'default'; }
+  else if (ui.hits.length) { const q = pickAt(ui, ...world(e)); cv.style.cursor = q.item || q.mess || (q.critter && !ui.buy) || (q.mail && G.debt) || (q.sim && !ui.buy) ? 'pointer' : 'default'; }
 };
 function moveGhost(e) {
   const [x, y] = world(e), gx = (x / (TW / 2) + y / (TH / 2)) / 2, gy = (y / (TH / 2) - x / (TW / 2)) / 2, [w, d] = size(ui.ghost);
@@ -3176,7 +3966,7 @@ cv.onpointerup = e => {
   if (!$('menu').hidden) return closeMenu();
   const q = pickAt(ui, ...world(e));
   if (ui.buy) { ui.picked = q.item || null; info(q.item ? 'd_' + q.item.kind : null); return shopTools(); }
-  if (q.sim || q.item || q.mess || q.tile || q.mail) openMenu(q, e.clientX, e.clientY);
+  if (q.sim || q.critter || q.item || q.mess || q.tile || q.mail) openMenu(q, e.clientX, e.clientY);
 };
 cv.addEventListener('wheel', e => { e.preventDefault(); const z = clamp(view.zoom * Math.exp(-e.deltaY * .0015), .4, 3), k = z / view.zoom; view.x = e.clientX - (e.clientX - view.x) * k; view.y = e.clientY - (e.clientY - view.y) * k; view.zoom = z; view.moved = true; }, { passive: false });
 addEventListener('keydown', e => {
@@ -3229,11 +4019,12 @@ for (const [k, d] of [['bed', 0], ['fridge', 0], ['stove', 0], ['table', 0], ['t
 [...OUTSIDE, ...LITTER, ...FENCES.map(f => f.q)].forEach(q => Art.get(q, 5));
 
 let last = performance.now(), ptime = 0;
+const TIME_SCALE = 1.8;      // 게임 시간 흐름: 보통 속도에서 1초에 1.8분 (사용자 요청으로 1분에서 올림)
 function frame(now) {
   const dt = Math.min(.1, (now - last) / 1000); last = now;
   if (G.started) {
     G.frozen = !(G.speed && $('modal').hidden && !ui.buy);
-    if (!G.frozen) { G.clock += dt * 1000; advance(dt * (G.slowScene ? Math.min(G.speed, 2) : G.speed)); }      // 어른의 대화(키스+검열)는 빨리감기여도 2배속까지만 (합쳐서 약 8초)
+    if (!G.frozen) { G.clock += dt * 1000; advance(G.slowScene ? dt * Math.min(G.speed * TIME_SCALE, 2) : dt * G.speed * TIME_SCALE); }      // 어른의 대화(키스+검열)는 빨리감기여도 1초에 2분까지만 (합쳐서 약 8초)
     render(ctx, view, ui, G.clock);
     if (now - ptime > 180) { ptime = now; updatePanel(); ambient(!G.frozen); }
   }
@@ -3294,7 +4085,8 @@ $('btnAdmin').onclick = () => {
     }
     const both = el('fieldset', 'agroup'), bl = el('legend'); bl.textContent = G.sims.map(q => q.name).join(' · '); both.append(bl, slider({ i: 'w' }, 'rel', 'r_rel', G.rel, -100), slider({ i: 'w' }, 'rom', 'r_rom', G.rom)); rows.push(both);      // 두 사람 사이: 친밀도(-100~100), 설렘
     const m = el('label', 'arow money'), mi = el('input'); mi.type = 'number'; mi.step = 10000; mi.value = Math.round(G.money); m.append(el('span', '', 'u_admin_money'), mi);
-    $('adminBody').replaceChildren(...rows, m);
+    const evb = button('evsoon', 'u_admin_event', () => { G.evNext = G.T + 60; G.evForce = true; evb.disabled = true; evb.replaceChildren(el('span', '', 'u_admin_evset')); });      // 게임 시간 1시간 뒤에 사건 하나
+    $('adminBody').replaceChildren(...rows, m, evb);
     $('adminBtns').replaceChildren(button('big', 'u_admin_apply', () => {
       for (const s of G.sims) {
         for (const k of ['hunger', 'sleep', 'bladder']) s.needs[k] = +val[s.i + k].value;
