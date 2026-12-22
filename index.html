@@ -3724,7 +3724,7 @@ const EVENTS = {
   spoil: { w: OFTEN, when: () => byKind('fridge').some(f => f.food > 0 && !f.spoiled), run() { const f = orAny(byKind('fridge').filter(f => f.food > 0 && !f.spoiled), byKind('fridge')); if (!f) return; f.food = Math.max(f.food, 1); f.spoilAt = G.T; f.spoiled = true; G.notify('ev_spoil'); } },      // 알림은 냉장고가 냄
   roach: { w: NORMAL, when: () => critters('roach').length < 4, mul: () => messScore() >= 5 ? 2 : 1, run() { spawn('roach'); G.notify('ev_roach'); } },
   /* cold(온수 고장) 사건은 뺌: 찬물은 고지서를 안 내서 끊겼을 때만 (사용자 요청) */
-  shop: { w: OFTEN, when: () => watching().length > 0 && G.money >= SHOP_PRICE, mul: () => watching().some(s => moodOf(s) < 45) ? 2 : 1,
+  shop: { w: NORMAL, when: () => watching().length > 0 && G.money >= SHOP_PRICE, mul: () => watching().some(s => moodOf(s) < 45) ? 2 : 1,
     run() { const s = anyOf(watching()) || who(); pay(SHOP_PRICE, s); dropMess(s, 'box'); buyShop(); G.notify('ev_shop', { a: s.name }, false, { tip: 'h_shop' }); } },
   coin: { w: OFTEN, when: () => byKind('sofa').length > 0 && awake().length > 0, mul: () => G.sims.some(s => s.at && s.at.f.kind === 'sofa') ? 2 : 1,
     run() { const s = G.sims.find(s => s.at && s.at.f.kind === 'sofa') || who(); G.money += 500; G.float(s, '+500원'); G.digUntil = G.T + 360; G.notify('ev_coin', { a: s.name }); } },
