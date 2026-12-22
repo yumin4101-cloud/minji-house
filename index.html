@@ -2199,8 +2199,9 @@ const messScore = () => G.mess.reduce((a, m) => a + (m.kind === 'puddle' ? 2 : 1
 // 말풍선: textId가 있으면 검토 상태를 화면에 표시, 아니면 그림
 // G.clock = 화면 시계(ms). 일시정지하면 같이 멈춤. 멈춘 동안 생긴 말풍선은 바로 다 보이게 함
 const bubbleAt = () => G.clock - (G.frozen ? 200 : 0);
-function say(s, textId, v) { s.bubble = { text: t(textId, v), id: textId, at: bubbleAt(), ms: 3600 }; }
-function think(s, icon, ms = 1500) { s.bubble = { icon, at: bubbleAt(), ms }; }
+// 말풍선 시간 (사용자 요청: 너무 빨리 지나감): 글자 수에 따라 5~10초. 말하는 중엔 아이콘 생각 풍선이 덮지 않음
+function say(s, textId, v) { const text = t(textId, v); s.bubble = { text, id: textId, at: bubbleAt(), ms: Math.min(10000, Math.max(5000, 2000 + text.length * 120)) }; }
+function think(s, icon, ms = 1500) { const b = s.bubble; if (b && b.text && G.clock - b.at < b.ms) return; s.bubble = { icon, at: bubbleAt(), ms }; }
 
 function dropMess(s, kind) {
   const [sx, sy] = tileOf(s), free = [];
