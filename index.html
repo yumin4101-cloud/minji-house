@@ -658,7 +658,7 @@ const TEXT = {
   pt_love_no: ['244', OK, ['차였음']], pt_die: ['245', OK, ['죽음']],
   pt_love_yes: ['246', OK, ['커플 탄생!']], pt_marry: ['247', OK, ['결혼!']], pt_divorce: ['248', OK, ['이혼!']], pt_breakup: ['264', OK, ['이별!']],
   w_body: ['243', OK, ['게임에 오신 것을 환영합니다! 가구를 배치하고, 가구 및 사람과 상호작용하게 하여 그들이 어떻게 사는지 지켜보세요! 가만히 놔두면 알아서 자신의 삶을 삽니다. 백문이 불여일견. 일단 한번 해 보세요!']],
-  u_sound: ['201', OK, ['효과음 켜짐']], u_mute: ['202', OK, ['효과음 꺼짐']], u_paused: ['420', OK, ['일시 정지']],
+  u_sound: ['201', OK, ['효과음 켜짐']], u_mute: ['202', OK, ['효과음 꺼짐']], u_paused: ['420', OK, ['일시 정지']], u_reltab: ['429', OK, ['관계']],
   a_adult: ['421', OK, ['어른의 대화...']],
   m_adult: ['422', OK, ['어른의 대화']], md_adult: ['422', OK, ['대화가 아주 잘 통했습니다. 무슨 얘기를 나눴는지는 둘만 알아요.']],
   s_adultno: ['423', OK, ['지금 그럴 기분 아니거든?', '지금은 하고 싶지 않은데', '난 짐승이 아니야!']],
@@ -2884,7 +2884,7 @@ $('modalOk').onclick = () => { $('modal').hidden = true; showModal(); };
 // ───────── 입주 화면 ─────────
 const PERS = ['neat', 'lazy', 'hot', 'sunny'];
 // [항목, 제목 문구, 고를 것들, 이름 문구 앞글자(없으면 색)]
-const OPTIONS = [['sex', 'u_sex', () => ['m', 'f'], 'x_'], ['style', 'u_hair', o => HAIRS[o.sex], 'h_'], ['hair', 'u_hairc', () => HAIRC], ['hat', 'u_hat', () => HATS, 't_'], ['hatc', 'u_hatc', o => o.hat === 'none' ? null : HATC], ['eyes', 'u_eyes', () => EYES, 'e_'], ['mouth', 'u_mouth', () => MOUTHS, 'o_'], ['skin', 'u_skin', () => SKIN], ['shirt', 'u_shirt', () => SHIRT], ['wear', 'u_wear', () => WEARS, 'w_'], ['bottom', 'u_bottom', () => BOTTOM]];
+const OPTIONS = [['sex', 'u_sex', () => ['m', 'f'], 'x_'], ['style', 'u_hair', o => HAIRS[o.sex], 'h_'], ['hair', 'u_hairc', () => HAIRC], ['hat', 'u_hat', () => HATS, 't_'], ['hatc', 'u_hatc', o => o.hat === 'none' ? null : HATC], ['eyes', 'u_eyes', () => EYES, 'e_'], ['mouth', 'u_mouth', () => MOUTHS, 'o_'], ['skin', 'u_skin', () => SKIN], ['shirt', 'u_shirt', () => SHIRT], ['wear', 'u_wear', o => o.sex === 'f' ? WEARS : WEARS.filter(w => w !== 'skirt'), 'w_'], ['bottom', 'u_bottom', () => BOTTOM]];
 // 랜덤 이름 (사용자가 정한 목록). 기본 두 사람도 이름·성별·외모·성격 모두 랜덤
 const NAMES = { m: ['유민', '온유', '민후', '성웅', '재원', '규원', '지우', '도윤', '승준', '경찬', '예성', '은석', '유찬', '준식', '민우', '민수', '규한', '형관', '승규'],
   f: ['진설', '한별', '주하', '한빈', '은서', '윤서', '가은', '민지', '유정', '혜민', '수연', '재현', '정현', '은유', '윤하', '지은', '령은'] };
@@ -2895,7 +2895,9 @@ function randLook(sex) {
   if (Math.random() < .5) o.hat = 'none'; o.shoe = pick(SHOES); return o;
 }
 const randName = (sex, not) => pick(NAMES[sex].filter(n => n !== not));
-function randPeople() { const a = randLook(), b = randLook(), na = randName(a.sex), nb = randName(b.sex, na); return [{ name: na, pers: pick(PERS), look: a }, { name: nb, pers: pick(PERS), look: b }]; }
+// 랜덤으로 '민지'가 뽑히면 원래 민지(게으름뱅이, 양갈래, 검은 머리)로 등장. 그 뒤에 플레이어가 바꾸는 건 자유
+const asMinji = p => p.name === '민지' ? { ...p, pers: 'lazy', look: { ...MINJI } } : p;
+function randPeople() { const a = randLook(), b = randLook(), na = randName(a.sex), nb = randName(b.sex, na); return [{ name: na, pers: pick(PERS), look: a }, { name: nb, pers: pick(PERS), look: b }].map(asMinji); }
 const cfg = { status: 'mate', people: randPeople() };
 const freshCreate = () => { cfg.people = randPeople(); cfg.status = 'mate'; createScreen(0); };      // 새 가족 만들기를 누를 때마다 새로 랜덤
 // 만들기는 3단계: 첫 번째 사람 → 두 번째 사람 → 두 사람의 관계. 사람마다 탭 넷 (기본 정보, 얼굴·머리, 상의, 하의)
@@ -2913,7 +2915,7 @@ function createScreen(step = 0) {
   if (step < 2) {
     const p = cfg.people[step], body = el('div', 'mbody'), left = el('div', 'mleft'), right = el('div', 'mright'), c = document.createElement('canvas'); c.width = 520; c.height = 640;
     const tabs = el('div', 'mtabs'), pane = el('div', 'mpane');
-    const set = (k, v) => { const o = { ...p.look, [k]: v }; if (!HAIRS[o.sex].includes(o.style)) o.style = HAIRS[o.sex][0]; p.look = o; draw(); };
+    const set = (k, v) => { const o = { ...p.look, [k]: v }; if (!HAIRS[o.sex].includes(o.style)) o.style = HAIRS[o.sex][0]; if (o.sex !== 'f' && o.wear === 'skirt') o.wear = 'pants'; p.look = o; draw(); };      // 치마는 여자만
     const optRows = keys => OPTIONS.filter(o => keys.includes(o[0])).flatMap(([k, label, of, pre]) => {
       const list = of(p.look, p); if (!list) return [];
       const r = el('div', 'row line'), g = el('div', pre ? 'opts' : 'sw'); r.append(el('span', 'lab', label), g);
@@ -2927,13 +2929,13 @@ function createScreen(step = 0) {
       if (ui_make.tab !== 'basic') { pane.replaceChildren(...optRows(TABS.find(x => x[0] === ui_make.tab)[2])); return; }
       const nm = el('div', 'row line'), lb = el('label', 'lab', 'u_name'), inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 8; inp.value = p.name; inp.id = 'name' + step; lb.htmlFor = inp.id;
       inp.oninput = () => { p.name = inp.value; next.disabled = !p.name.trim(); };
-      const nd = el('button', 'namedice'); nd.textContent = '🎲'; nd.setAttribute('aria-label', t('u_random')); nd.title = t('u_random'); nd.onclick = () => { p.name = inp.value = randName(p.look.sex, cfg.people[1 - step].name); next.disabled = false; };      // 이름만 랜덤
+      const nd = el('button', 'namedice'); nd.textContent = '🎲'; nd.setAttribute('aria-label', t('u_random')); nd.title = t('u_random'); nd.onclick = () => { p.name = inp.value = randName(p.look.sex, cfg.people[1 - step].name); next.disabled = false; if (p.name === '민지') { Object.assign(p, asMinji(p)); createScreen(step); } };      // 이름만 랜덤
       const box = el('div', 'namebox'); box.append(inp, nd); nm.append(lb, box);
       const r = el('div', 'row line'), g = el('div', 'opts'); r.append(el('span', 'lab', 'u_pers'), g);
       PERS.forEach(q => g.append(button(q === p.pers ? 'on' : '', 'p_' + q, () => { p.pers = q; persDesc.textContent = t('pd_' + q); persFact.textContent = t('pf_' + q); [...g.children].forEach((e, m) => e.classList.toggle('on', PERS[m] === q)); })));
       pane.replaceChildren(nm, ...optRows(BASIC), r, persDesc, persFact);
     };
-    left.append(c, button('dice', 'u_random', () => { const o = { ...p.look }; for (const [k, , of] of OPTIONS) { const l = of(o, p); if (l) o[k] = pick(l); } if (Math.random() < .5) o.hat = 'none'; p.look = o; p.pers = pick(PERS); p.name = randName(o.sex, cfg.people[1 - step].name); createScreen(step); }));
+    left.append(c, button('dice', 'u_random', () => { const o = { ...p.look }; for (const [k, , of] of OPTIONS) { const l = of(o, p); if (l) o[k] = pick(l); } if (Math.random() < .5) o.hat = 'none'; p.look = o; p.pers = pick(PERS); p.name = randName(o.sex, cfg.people[1 - step].name); Object.assign(p, asMinji(p)); createScreen(step); }));
     right.append(tabs, pane); body.append(left, right); form.append(body);
     const next = button('big', 'u_next', () => { p.name = p.name.trim(); if (!p.name) return; ui_make.tab = 'basic'; createScreen(step + 1); }); next.disabled = !p.name.trim();
     foot.append(step ? button('', 'u_prev', () => { ui_make.tab = 'basic'; createScreen(step - 1); }) : el('span'), next);
@@ -3020,7 +3022,7 @@ function updatePanel() {
   redraw('tabs', 'sel' + s.i, () => G.sims.map(q => { const b = el('button', q === s ? 'on' : ''), c = document.createElement('canvas'); c.width = c.height = 120; portrait(c, q.look); b.append(c, q.name); b.onclick = () => selectSim(q); return b; }));
   const n = s.needs, low = [n.hunger, n.sleep, n.bladder].some(v => v < 18), sad = moodOf(s) < 35, far = G.rel < -20, warned = !!(s.job && s.job.warns);
   const pc = PC.matches, tab = ui.tab || (pc ? 'needs' : '');      // PC는 늘 탭 하나가 열려 있음
-  redraw('mini', [tab, low, sad, far, warned, ui.wide, pc].join(), () => [...[['needs', 'u_needs', low], ['mood', 'n_mood', sad], ['job', 'u_jobtab', warned], ['bond', 'r_rel', far]].map(([k, id, warn]) => {
+  redraw('mini', [tab, low, sad, far, warned, ui.wide, pc].join(), () => [...[['needs', 'u_needs', low], ['mood', 'n_mood', sad], ['job', 'u_jobtab', warned], ['bond', 'u_reltab', far]].map(([k, id, warn]) => {
     const b = button((tab === k && !(pc && ui.wide) ? 'on' : '') + (warn ? ' warn' : ''), id, () => { ui.wide = false; ui.tab = ui.tab === k && !pc ? '' : k; updatePanel(); }); b.setAttribute('aria-expanded', tab === k); return b;
   }), ...(pc ? [button('wideBtn' + (ui.wide ? ' on' : ''), ui.wide ? 'u_narrow' : 'u_wide', () => { ui.wide = !ui.wide; updatePanel(); })] : [])]);
   $('panel').dataset.tab = tab; $('panel').classList.toggle('wide', pc && !!ui.wide);
