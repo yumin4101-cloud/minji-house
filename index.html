@@ -184,7 +184,8 @@ html { touch-action:pan-x pan-y; } #mini { display:none; }
   #tabs { grid-area:tabs; align-self:center; } #mini { grid-area:mini; display:flex; gap:5px; flex-wrap:wrap; } #doing { grid-area:doing; align-self:center; } #btnBuy { grid-area:buy; align-self:center; }
   #tabs button { width:62px; } #tabs canvas { width:48px; height:48px; }
   #mini button { padding:3px 11px; font-size:12.5px; background:#FBEBC8; border:2px solid var(--ink); border-radius:10px; position:relative; white-space:nowrap; } #mini .on { background:var(--yellow); }
-  #mini .wideBtn { background:none; border-style:dashed; margin-left:auto; }
+  #panel > #btnBuy { align-self:start; }      /* 펼치기 버튼과 안 겹치게 위로 */
+  #mini .wideBtn { background:none; border-style:dashed; position:absolute; right:18px; bottom:10px; flex:none; z-index:1; }      /* 펼치기/접기: 패널 오른쪽 아래에 고정 (사용자 요청: 상황 따라 안 움직이게) */
   #mini .warn::after { content:''; position:absolute; right:-5px; top:-5px; width:10px; height:10px; border-radius:50%; background:var(--deep); border:2px solid var(--ink); }
   #needs, #moodBox, #bond, #jobBox { grid-area:sec; display:none; }
   #panel[data-tab=needs] #needs, #panel[data-tab=mood] #moodBox, #panel[data-tab=bond] #bond, #panel[data-tab=job] #jobBox { display:block; }
