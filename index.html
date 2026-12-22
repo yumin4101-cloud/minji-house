@@ -1630,6 +1630,8 @@ const TEXT = {
   g_mean: ['1286', OK, ['적대적으로…']],
   g_play: ['1287', OK, ['놀기…']],
   g_love: ['1288', OK, ['설레이게…']],
+  u_res_outrel: ['1730', NEW, ['{a}와(과) 친밀도 {n}']], u_res_outrom: ['1731', NEW, ['{a}와(과) 설렘 {n}']],
+  g_callf: ['1728', NEW, ['전화로 수다...']], g_invite: ['1729', NEW, ['집에 초대...']],
   g_ask: ['1289', OK, ['부탁하기…']],
   a_nonsense: ['1290', OK, ['헛소리하기']],
   a_insult: ['1291', OK, ['욕하기']],
@@ -2962,9 +2964,10 @@ const ACT = {
   callfriend: function* (s, a) {      // 친구에게 전화로 수다 (사용자 요청): 좋음 / 나쁨 / 아무 일 없음
     const p = outById(a.pid); if (!p) return;
     if (!(yield* onPhone(s, a.f, 20))) return;
-    const r = Math.random(), ok = r < .25 + curRelOf(p, s) / 300 + repOf(s) / 400 + .2, v = { a: s.name, b: p.name };
-    if (ok) { outChange(p, s, rnd(4, 9), Math.random() < .2 ? rnd(2, 5) : 0); addMood(s, 'talk'); G.notify('ev_callfriend_good', v); }
-    else if (r < .85) { outChange(p, s, -rnd(3, 7)); addMood(s, 'awkward'); G.notify('ev_callfriend_bad', v); } else say(s, 's_callfriend_none', v);
+    const r = Math.random(), ok = r < .25 + curRelOf(p, s) / 300 + repOf(s) / 400 + .2, v = { a: s.name, b: p.name }, b = snap(), r0 = curRelOf(p, s), m0 = p.rom[s.i] || 0;
+    const note = id => { const res = diff(b), dr = Math.round(curRelOf(p, s) - r0), dm = Math.round((p.rom[s.i] || 0) - m0), sg = n => (n > 0 ? '+' : '') + n; if (dr) res.unshift(['u_res_outrel', { a: p.name, n: sg(dr) }]); if (dm) res.splice(dr ? 1 : 0, 0, ['u_res_outrom', { a: p.name, n: sg(dm) }]); G.notify(id, v, false, { res, tip: null }); };      // 결과 줄에 관계 변화 (사용자 요청)
+    if (ok) { outChange(p, s, rnd(4, 9), Math.random() < .2 ? rnd(2, 5) : 0); addMood(s, 'talk'); note('ev_callfriend_good'); }
+    else if (r < .85) { outChange(p, s, -rnd(3, 7)); addMood(s, 'awkward'); note('ev_callfriend_bad'); } else say(s, 's_callfriend_none', v);
   },
   invite: function* (s, a) {      // 친구 초대 (사용자 요청)
     const p = outById(a.pid); if (!p || G.visitor || G.reaper) return think(s, '❓');
@@ -3426,7 +3429,7 @@ function menuFor(s, target) {
   if (f.kind === 'lamp') add(f.on ? 'a_lampoff' : 'a_lampon', { id: 'lamp', f });
   if (f.kind === 'sink' && !cut('water')) { add('a_hands', { id: 'hands', f }); add('a_brush', { id: 'brush', f }); add('a_washface', { id: 'washface', f }); }
   if (f.kind === 'shelf') { for (const id of ['read', 'selfhelp', 'comic']) add('a_' + id, { id, f }); if (moodOf(s) < 45) add('a_ragebook', { id: 'ragebook', f }); }
-  if (f.kind === 'phone') { const rq = G.sims.find(x => x.run && x.run.phase === 'away'); if (rq && rq !== s && !(rq.run.called > G.T)) add('a_runcall', { id: 'runcall', f }); if (G.money >= DELIVERY) add('a_delivery', { id: 'delivery', f }); for (const id of ['friend', 'mom', 'prank']) add('a_' + id, { id, f }); for (const p of (G.outs || []).filter(p => curRelOf(p, s) > -30).sort((x, y) => curRelOf(y, s) - curRelOf(x, s)).slice(0, 3)) { out.push({ label: 'a_callfriend', act: { id: 'callfriend', f, pid: p.id }, extra: p.name }); if (!G.visitor && !G.reaper) out.push({ label: 'a_invite', act: { id: 'invite', f, pid: p.id }, extra: p.name }); } if (G.ret && G.T < G.ret.until) add('a_refund', { id: 'refund', f }); }
+  if (f.kind === 'phone') { const rq = G.sims.find(x => x.run && x.run.phase === 'away'); if (rq && rq !== s && !(rq.run.called > G.T)) add('a_runcall', { id: 'runcall', f }); if (G.money >= DELIVERY) add('a_delivery', { id: 'delivery', f }); for (const id of ['friend', 'mom', 'prank']) add('a_' + id, { id, f }); for (const p of (G.outs || []).filter(p => curRelOf(p, s) > -30).sort((x, y) => curRelOf(y, s) - curRelOf(x, s)).slice(0, 3)) { out.push({ label: 'a_callfriend', act: { id: 'callfriend', f, pid: p.id }, who: p.name, group: 'callf' }); if (!G.visitor && !G.reaper) out.push({ label: 'a_invite', act: { id: 'invite', f, pid: p.id }, who: p.name, group: 'invite' }); }      /* 묶음 안에서 사람 고르기 (사용자 요청) */ if (G.ret && G.T < G.ret.until) add('a_refund', { id: 'refund', f }); }
   return out;
 }
 const labelOf = a => a.id.startsWith('guest') && G.visitor && typeof gk === 'function' ? gk(G.visitor, 'a_' + a.id) : a.id === 'work' && (a.forced || a.resume) ? 'a_working' : a.id === 'social' ? 'a_' + a.kind : a.id === 'watch' ? 'a_watch' + (a.ch ?? a.f.ch) : a.id === 'clean' && a.all ? 'a_cleanAll' : 'a_' + a.id;
@@ -6627,8 +6630,8 @@ function closeMenu() { $('menu').hidden = true; ui.resume && ui.resume(); ui.res
 function openMenu(target, x, y) {
   const s = ui.sel, list = menuFor(s, target), e = $('menu'); e.replaceChildren();
   if (target.sim) { const b = button('ctl', 'a_control', () => selectSim(target.sim)); if (target.sim !== s) e.append(b); }
-  const one = q => { const b = button(q.love ? 'love' : '', q.label, () => { if (q.now) q.now(); else command(s, q.act); closeMenu(); }); if (q.act.id === 'bills') b.append(' ' + won(G.debt)); if (q.extra) b.append(' ' + q.extra); return b; };
-  const groups = ['kind', 'mean', 'play', 'love', 'ask'].filter(g => list.some(q => q.group === g));      /* 사람 메뉴는 묶음으로 (사용자 요청). 누르면 안의 것들이 펼쳐짐 */
+  const one = q => { const b = button(q.love ? 'love' : '', q.label, () => { if (q.now) q.now(); else command(s, q.act); closeMenu(); }); if (q.act.id === 'bills') b.append(' ' + won(G.debt)); if (q.who) { b.replaceChildren(q.who); return b; } if (q.extra) b.append(' ' + q.extra); return b; };      /* 전화 묶음 안에서는 이름만 */
+  const groups = ['kind', 'mean', 'play', 'love', 'ask', 'callf', 'invite'].filter(g => list.some(q => q.group === g));      /* 사람 메뉴는 묶음으로 (사용자 요청). 누르면 안의 것들이 펼쳐짐 */
   const place = () => { e.style.left = Math.min(x + 6, innerWidth - e.offsetWidth - 10) + 'px'; e.style.top = Math.max(8, Math.min(y - 12, innerHeight - e.offsetHeight - 10)) + 'px'; };
   const openGroup = g => { e.replaceChildren(button('ctl', 'u_back', () => openMenu(target, x, y)), ...list.filter(q => q.group === g).map(one)); place(); };
   list.forEach(q => { if (!q.group) e.append(one(q)); });
