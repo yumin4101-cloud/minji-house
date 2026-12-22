@@ -1223,7 +1223,7 @@ const TEXT = {
   d_washer: ['1082', OK, ['빨래를 알아서 해 줍니다. 넣고 꺼내는 건 사람이 해야 하지만요. 돌아갈 때 위에 앉으면 놀이기구가 됩니다.']],
   d_mirror: ['1083', OK, ['매일 아침 자신과 마주하는 용기를 드립니다. 기분 좋은 날엔 잘생겨 보이고, 아닌 날엔… 거울 탓이에요.']],
   d_bathtub: ['1084', OK, ['몸을 담그면 고민도 같이 불어 녹습니다. 가끔 사람도 같이 불어요. 잠들지 않게 조심하세요.']],
-  d_robot: ['1085', OK, ['바닥의 쓰레기를 알아서 치웁니다. 집에 동물이 있으면 가끔 태우고 다니고요. 청소보다 그게 더 인기예요.']],
+  d_robot: ['1490', NEW, ['바닥의 쓰레기를 알아서 치웁니다. 집에 동물이 있으면 거의 매번 태우고 다니고요. 청소보다 그게 더 인기예요.']],
   d_sink: ['1086', OK, ['손 씻고, 이 닦고, 세수하는 곳입니다. 셋 다 안 하는 사람도 있다는 건 비밀이에요.']],
   a_run: ['1087', OK, ['러닝머신 뛰기']],
   a_hang: ['1088', OK, ['빨래 걸기']],
@@ -2603,8 +2603,8 @@ const adultTired = () => (G.adultLog || []).filter(t => G.T - t < 60).length >= 
 // 침대·소파: 키스 뒤에 둘이 같이 올라감 (침대는 눕고 소파는 나란히 앉음). 자리가 하나뿐이면 겹쳐 있음 (검열 아래라 안 보임)
 function startRobot(f, auto) {
   const ride = critters().find(c => c.kind !== 'roach' || !c.named) || critters()[0];
-  G.robot = { on: true, x: f.x + .5, y: f.y + .5, path: [], dock: f.id, until: G.T + 180, work: 0, ride: ride && Math.random() < (auto ? .12 : .35) ? ride.kind : null };      /* 혼자 켜질 땐 덜 태움 (알림이 너무 잦지 않게) */
-  if (G.robot.ride) G.notify('ev_robotride', { b: t('cr_' + G.robot.ride) });
+  G.robot = { on: true, x: f.x + .5, y: f.y + .5, path: [], dock: f.id, until: G.T + 180, work: 0, ride: ride && Math.random() < .9 ? ride.kind : null };      /* 집에 동물이 있으면 90% 올라탐 (사용자 요청) */
+  if (G.robot.ride && !(G.T - (G.rideNote || -1e9) < 720)) { G.rideNote = G.T; G.notify('ev_robotride', { b: t('cr_' + G.robot.ride) }); }      /* 알림은 12시간에 한 번 */
 }
 function* together(s, o, f, min, tick) {
   const slots = tier(f).slots, who = [[s, 0], [o, slots.length > 1 ? 1 : 0]], back = who.map(([q]) => [q.x, q.y]);
@@ -4004,7 +4004,7 @@ function weekTick(dt) {
 const Save = (() => {
   const KEY = /[?&]test\b/.test(location.search) ? 'house-save-test' : window.SHARE ? 'minji-house-save' : 'house-save', V = 1;
   const SIM = ['x', 'y', 'dir', 'needs', 'dirt', 'health', 'moods', 'idle', 'warned', 'recent', 'snub', 'job', 'skill', 'jobBan', 'offers', 'grump', 'awakeAt', 'loveOn', 'loveOff', 'run', 'lowT', 'runCool'];
-  const WORLD = ['will', 'T', 'money', 'status', 'rel', 'rom', 'angryUntil', 'sofaSim', 'nextId', 'debt', 'debtSince', 'billDay', 'cut', 'evNext', 'rareNext', 'evAt', 'evPick', 'evLast', 'ret', 'mlmPay', 'mlmCall', 'boxAt', 'leakAt', 'shopLog', 'clogLog', 'adultAuto', 'robotNext', 'wishAt', 'wishWho', 'lampBill', 'lampLove', 'lampLoveWho', 'peaceUntil', 'digUntil', 'invest', 'catFed', 'rentUp', 'seize', 'wedSnub', 'fireTruck', 'score', 'week', 'log', 'laundryAt'];      /* 로봇청소기(G.robot)는 저장 안 함: 불러오면 받침대에 있음 */
+  const WORLD = ['will', 'T', 'money', 'status', 'rel', 'rom', 'angryUntil', 'sofaSim', 'nextId', 'debt', 'debtSince', 'billDay', 'cut', 'evNext', 'rareNext', 'evAt', 'evPick', 'evLast', 'ret', 'mlmPay', 'mlmCall', 'boxAt', 'leakAt', 'shopLog', 'clogLog', 'adultAuto', 'robotNext', 'rideNote', 'wishAt', 'wishWho', 'lampBill', 'lampLove', 'lampLoveWho', 'peaceUntil', 'digUntil', 'invest', 'catFed', 'rentUp', 'seize', 'wedSnub', 'fireTruck', 'score', 'week', 'log', 'laundryAt'];      /* 로봇청소기(G.robot)는 저장 안 함: 불러오면 받침대에 있음 */
   const ITEM = ['id', 'kind', 'tier', 'x', 'y', 'k', 'food', 'spoilAt', 'spoiled', 'meals', 'mealAt', 'ch', 'clog', 'broken', 'fixAt', 'burnt', 'fire', 'rack', 'usedAt', 'run', 'by', 'fedAt', 'dead', 'wetAt', 'dry', 'cash', 'lockUntil', 'on'];
   const some = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
   // 하던 일은 처음부터 다시 함. 대화와 상한 음식 먹기는 이어서 하지 않음
