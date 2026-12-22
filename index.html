@@ -2177,14 +2177,12 @@ const ACT = {
       weekCount(bubble ? 'done_bubble' : 'done_bath');
     } finally { s.undress = false; s.asleep = false; }
   },
-  // 로봇청소기 켜기: 쓰레기를 알아서 치움 (events.js robotTick)
+  // 로봇청소기 켜기: 쓰레기를 알아서 치움 (events.js robotTick). 바닥이 지저분하면 혼자서도 켜짐
   robot: function* (s, a) {
     if (G.robot && G.robot.on) return think(s, '🤖', 1500);
     if (!(yield* goTo(s, a.f))) return;
     yield* spend(s, 2);
-    const ride = critters().find(c => c.kind !== 'roach' || !c.named) || critters()[0];
-    G.robot = { on: true, x: a.f.x + .5, y: a.f.y + .5, path: [], dock: a.f.id, until: G.T + 180, work: 0, ride: ride && Math.random() < .35 ? ride.kind : null };
-    weekCount('done_robot'); if (G.robot.ride) G.notify('ev_robotride', { b: t('cr_' + G.robot.ride) });
+    startRobot(a.f); weekCount('done_robot');
   },
   // ── 2차 가구 ──
   // 노래방: 30분. 자는 사람을 깨우고, 밤엔 이웃이 항의함. 끝나면 점수가 나옴
@@ -2603,14 +2601,21 @@ const DELIVERY = 15000, PRANK_FINE = 10000;
 const adultOk = () => G.rel >= 30 && G.rom >= 45;      // 기준 조금 낮춤 (사용자 요청, 전에는 친밀 40·설렘 60)
 const adultTired = () => (G.adultLog || []).filter(t => G.T - t < 60).length >= 3;
 // 침대·소파: 키스 뒤에 둘이 같이 올라감 (침대는 눕고 소파는 나란히 앉음). 자리가 하나뿐이면 겹쳐 있음 (검열 아래라 안 보임)
+function startRobot(f, auto) {
+  const ride = critters().find(c => c.kind !== 'roach' || !c.named) || critters()[0];
+  G.robot = { on: true, x: f.x + .5, y: f.y + .5, path: [], dock: f.id, until: G.T + 180, work: 0, ride: ride && Math.random() < (auto ? .12 : .35) ? ride.kind : null };      /* 혼자 켜질 땐 덜 태움 (알림이 너무 잦지 않게) */
+  if (G.robot.ride) G.notify('ev_robotride', { b: t('cr_' + G.robot.ride) });
+}
 function* together(s, o, f, min, tick) {
   const slots = tier(f).slots, who = [[s, 0], [o, slots.length > 1 ? 1 : 0]], back = who.map(([q]) => [q.x, q.y]);
+  if (o.cur && o.cur !== s.cur) cancelCur(o); o.lock = true;      // 상대는 이 장면이 끝날 때까지 다른 걸 시작 못 함 (버그: 가구 위라 hold가 안 먹어서 서서 잠듦)
   for (const [q, i] of who) { q.at = { f, i }; q.pose = slots[i].pose; q.dir = ((slots[i].face || 0) + f.k) % 4; f.used[i] = q.i; }
   try { yield* spend(s, min, tick); }
-  finally { who.forEach(([q, i], n) => { f.used[i] = null; q.at = null; q.pose = 'stand'; [q.x, q.y] = back[n]; }); }
+  finally { o.lock = false; if (o.cur) cancelCur(o); who.forEach(([q, i], n) => { f.used[i] = null; q.at = null; q.pose = 'stand'; q.asleep = false; [q.x, q.y] = back[n]; }); }
 }
 function* adultTalk(s, a) {
   const o = other(s); if (o.away) return think(s, '❓');
+  if (a.auto) G.adultAuto = G.T + 720;      // 자유의지로 한 건 12시간 쉬기
   if (adultTired()) return G.notify('adult_wait');
   if (moodOf(s) < 35) return say(s, 's_adultmeh');
   let w = 0;
@@ -2634,6 +2639,7 @@ function* adultTalk(s, a) {
     cancelCur(o); o.queue = []; o.hold = true;
   }
   try {
+    o.lock = true;      // 장면 내내 상대는 다른 걸 시작 못 함 (변기 위 등 가구 위여도)
     const spot = o.at ? place(o.at.f, tier(o.at.f).slots[o.at.i]) : o;
     faceTo(s, spot.x, spot.y); if (!o.at) faceTo(o, s.x, s.y);
     if (moodOf(o) < 35) { say(o, 's_adultno'); romChange(-3); addMood(s, 'awkward'); return; }      // 한쪽 기분이 나쁘면 거절
@@ -2654,7 +2660,7 @@ function* adultTalk(s, a) {
     romChange(10); good(s, o, 6, 'adult'); for (const q of [s, o]) q.dirt = clamp(q.dirt + 20);
     G.float(o, '♥');
     G.notify(where === 'toilet' ? 'ev_adult_toilet' : 'ev_adult', { a: s.name, b: o.name });
-  } finally { G.censor = null; G.slowScene = false; o.hold = false; s.pose = 'stand'; }
+  } finally { G.censor = null; G.slowScene = false; o.hold = false; o.lock = false; s.pose = 'stand'; }
 }
 // ───────── 직장 ─────────
 // 평일(월~금)에만 일함. 1일째가 월요일. start = 출근 시각, hours = 일하는 시간
@@ -2957,6 +2963,11 @@ function autonomy(s) {
   const add = (score, a) => { if (s.snub && G.T < s.snub.until && s.snub.key === actKey(a)) return; if (score > 0) c.push([score * rnd(.6, 1.4) * (s.recent.includes(labelOf(a)) ? .45 : 1), a]); };
   const near = k => byKind(k).filter(f => !f.fire && !f.burnt && reach(s, useTiles(f)));
   const night = hourOf() >= 22 || hourOf() < 6, mood = moodOf(s), strike = mood < 15;
+  { const o = other(s);      // 어른의 대화... 자유의지로도 (사용자 요청): 조건이 맞고, 둘 다 기분 좋고, 12시간에 한 번까지. 밤이고 연인·부부면 더 자주
+    if (adultOk() && !adultTired() && !(G.adultAuto > G.T) && mood >= 40 && !o.away && !o.asleep && !o.carry && moodOf(o) >= 35 && !(o.cur && o.cur.forced) && !G.visitor && !(s.run || o.run)) {
+      const f = near('bed')[0] || near('sofa')[0], w = (['lover', 'spouse'].includes(G.status) ? 2 : 1) * (hourOf() >= 20 || hourOf() < 2 ? 3 : 1) * (G.rom / 50);
+      if (f) add(w * 4, { id: 'adult', where: f.kind, f, auto: true });
+    } }
   if (n.bladder < 34) for (const f of near('toilet')) if (!f.clog) { add(urge(n.bladder) * 1.6 + f.tier * 6, { id: 'toilet', f }); if (s.pers === 'lazy') add(urge(n.bladder) * .5, { id: 'toiletphone', f }); }
   if (n.sleep < 28 || (night && n.sleep < 75)) {
     const banned = G.T < G.angryUntil && G.sofaSim === s.i && G.status !== 'mate';
@@ -3070,7 +3081,7 @@ function stepSim(s, dt) {
   if (!forced && !s.asleep && n.sleep <= 0) { force(s, 'collapse'); G.notify('collapse', { a: s.name }); }
   else if (!forced && n.hunger <= 0 && !s.carry) { force(s, 'faint'); G.notify('faint', { a: s.name }); }
 
-  if (s.hold && !s.at && !(s.cur && s.cur.forced)) return;    // 말 거는 사람을 기다리는 중
+  if (((s.hold && !s.at) || s.lock) && !(s.cur && s.cur.forced)) return;    // 말 거는 사람을 기다리는 중 / 어른의 대화 중인 상대
   if (s.cur) {
     const cur = s.cur;
     if (cur.first) { cur.first = false; if (cur.gen.next().done && s.cur === cur) s.cur = null; }
@@ -3468,7 +3479,11 @@ function furnTick(dt) {
 }
 // 로봇청소기: 가까운 쓰레기부터 치우고, 다 치우거나 3시간이 지나면 받침대로 돌아감
 function robotTick(dt) {
-  const r = G.robot; if (!r || !r.on) return;
+  const r = G.robot;
+  if (!r || !r.on) {      // 자동 작동 (사용자 요청): 바닥에 치울 게 둘 이상이면 혼자 켜짐. 다녀오고 한 시간은 쉼, 정전이면 안 켜짐
+    if (G.T >= (G.robotNext || 0) && G.mess.length >= 2 && !cut('power')) { const f = byKind('robot').find(q => usable(q)); if (f) { startRobot(f, true); G.robotNext = G.T + 60; } }
+    return;
+  }
   const dock = G.items.find(f => f.id === r.dock); if (!dock) { G.robot = null; return; }
   if (r.path.length) {
     const [tx, ty] = r.path[0], gx = tx + .5, gy = ty + .5, dx = gx - r.x, dy = gy - r.y, d = Math.hypot(dx, dy), m = Math.min(d, dt * .7);
@@ -3476,7 +3491,7 @@ function robotTick(dt) {
     if (d - m < .01) r.path.shift();
     return;
   }
-  if (r.home) { r.on = false; r.home = false; r.x = dock.x + .5; r.y = dock.y + .5; if (r.work) G.notify('ev_robot_done', { n: r.work }); r.ride = null; return; }
+  if (r.home) { r.on = false; r.home = false; r.x = dock.x + .5; r.y = dock.y + .5; G.robotNext = G.T + 60; if (r.work >= 3) G.notify('ev_robot_done', { n: r.work });      /* 자동이라 자주 도니 3개 넘게 치웠을 때만 알림 */ r.ride = null; return; }
   if (r.target) { if (G.mess.includes(r.target)) { r.work++; G.mess = G.mess.filter(m => m !== r.target); G.float({ x: r.x, y: r.y }, '✨'); } r.target = null; r.wait = 6; }
   if (r.wait > 0) { r.wait -= dt; return; }
   const [x, y] = [Math.floor(r.x), Math.floor(r.y)], list = G.mess.slice().sort((p, q) => Math.hypot(p.x - x, p.y - y) - Math.hypot(q.x - x, q.y - y));
@@ -3989,7 +4004,7 @@ function weekTick(dt) {
 const Save = (() => {
   const KEY = /[?&]test\b/.test(location.search) ? 'house-save-test' : window.SHARE ? 'minji-house-save' : 'house-save', V = 1;
   const SIM = ['x', 'y', 'dir', 'needs', 'dirt', 'health', 'moods', 'idle', 'warned', 'recent', 'snub', 'job', 'skill', 'jobBan', 'offers', 'grump', 'awakeAt', 'loveOn', 'loveOff', 'run', 'lowT', 'runCool'];
-  const WORLD = ['will', 'T', 'money', 'status', 'rel', 'rom', 'angryUntil', 'sofaSim', 'nextId', 'debt', 'debtSince', 'billDay', 'cut', 'evNext', 'rareNext', 'evAt', 'evPick', 'evLast', 'ret', 'mlmPay', 'mlmCall', 'boxAt', 'leakAt', 'shopLog', 'clogLog', 'wishAt', 'wishWho', 'lampBill', 'lampLove', 'lampLoveWho', 'peaceUntil', 'digUntil', 'invest', 'catFed', 'rentUp', 'seize', 'wedSnub', 'fireTruck', 'score', 'week', 'log', 'laundryAt'];      /* 로봇청소기(G.robot)는 저장 안 함: 불러오면 받침대에 있음 */
+  const WORLD = ['will', 'T', 'money', 'status', 'rel', 'rom', 'angryUntil', 'sofaSim', 'nextId', 'debt', 'debtSince', 'billDay', 'cut', 'evNext', 'rareNext', 'evAt', 'evPick', 'evLast', 'ret', 'mlmPay', 'mlmCall', 'boxAt', 'leakAt', 'shopLog', 'clogLog', 'adultAuto', 'robotNext', 'wishAt', 'wishWho', 'lampBill', 'lampLove', 'lampLoveWho', 'peaceUntil', 'digUntil', 'invest', 'catFed', 'rentUp', 'seize', 'wedSnub', 'fireTruck', 'score', 'week', 'log', 'laundryAt'];      /* 로봇청소기(G.robot)는 저장 안 함: 불러오면 받침대에 있음 */
   const ITEM = ['id', 'kind', 'tier', 'x', 'y', 'k', 'food', 'spoilAt', 'spoiled', 'meals', 'mealAt', 'ch', 'clog', 'broken', 'fixAt', 'burnt', 'fire', 'rack', 'usedAt', 'run', 'by', 'fedAt', 'dead', 'wetAt', 'dry', 'cash', 'lockUntil', 'on'];
   const some = (o, keys) => Object.fromEntries(keys.filter(k => o[k] !== undefined).map(k => [k, o[k]]));
   // 하던 일은 처음부터 다시 함. 대화와 상한 음식 먹기는 이어서 하지 않음
