@@ -428,7 +428,7 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 <div id="rank" hidden><div class="card"><h2 id="rankHead"></h2><div id="rankTabs"></div><div id="rankBody"></div><div class="pair" id="rankBtns"></div></div></div>
 <button id="btnMusicTitle" class="icon" hidden></button>
 
-<script>window.SHARE = true; window.VERSION = "v2026.12.23 13:56";</script>
+<script>window.SHARE = true; window.VERSION = "v2026.12.23 13:58";</script>
 <script>
 // 게임에 나오는 모든 글이 이 파일에 있습니다. 여기만 고치면 게임에 바로 반영됩니다.
 //
@@ -439,7 +439,10 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 const OK = true, NEW = false;
 
 const TEXT = {
-  reaper_why: ["2218", OK, ["{a} 님, 사인 {c}(으)로 방문했습니다."]],
+  rc_plain: ["2220", NEW, ["수명"]],
+  rc_box: ["2221", NEW, ["택배 상자"]],
+  rc_laugh: ["2222", NEW, ["지나친 행복"]],
+  reaper_why: ["2218", OK, ["저승사자가 왔습니다. {a}의 {c}이(가) 원인이 된 것 같아요."]],
   rc_sleep: ["2219", NEW, ["수면 부족"]],
   love_yes__out: ["2188", OK, ["{a}와(과) {b}은(는) 연인이 되었습니다. 사는 집이 다르니 싸워도 도망갈 곳이 있네요.", "{a}의 고백이 통했습니다! {b}은(는) 아직 {a}의 코 고는 소리를 모르거든요."]],
   love_no__out: ["2189", OK, ["{a}은(는) {b}에게 차였습니다. 다행히 같은 집에 살지는 않아요. 울 화장실은 확보했습니다.", "{a}은(는) {b}에게 차였습니다. {b}은(는) 친구로 지내자고 했어요. 신발을 신으면서요."]],
@@ -1069,17 +1072,17 @@ const TEXT = {
 
   // ───────── 입원과 죽음 (2단계) ─────────
   hospital: ['33', OK, ['{a}은(는) 병원에 실려 갔습니다. 거기는 밥도 주고 잠도 재워 준다네요. 이 집과 다르게요.']],
-  reaper:   ['34', OK, ['저승사자가 왔습니다. 오늘만 열두 집째라 많이 피곤하시답니다.']],
+  reaper:   ['34', OK, ['오늘만 열두 집째라 많이 피곤하시답니다.']],
   die:      ['35-1', OK, ['{a}은(는) 세상을 떠났습니다. 부조금은 얼마나 모일까요?', '{a}은(는) 세상을 떠났습니다. 고지서는 안 떠났습니다.']],
   die_sick: ['35-3', OK, ['{a}은(는) 병으로 세상을 떠났습니다. 의사가 푹 쉬라고는 했는데, 이렇게까지 쉬라는 뜻은 아니었을 거예요.']],
   die_hungry: ['35-4', OK, ['{a}은(는) 굶어서 세상을 떠났습니다. 제사상은 차려 주실 거죠? 이번엔 진짜로요.']],
   die_fire: ['35-5', OK, ['{a}은(는) 불구경을 하다 세상을 떠났습니다. 맨 앞자리가 늘 좋은 건 아니네요.']],
   reaper_more: ['1652', OK, [
-    '저승사자가 왔습니다. 서류를 한참 들여다보시네요. 과연 제대로 갖춰 오셨을까요?',
-    '저승사자가 왔습니다. 명단에 {a}의 이름이 있긴 한데, 글씨가 좀 번졌답니다.',
-    '저승사자가 왔습니다. 이번 달 실적이 모자라신 눈치예요. 불안하시죠?',
-    '저승사자가 왔습니다. 신발은 벗고 들어오셨네요. 예의는 있으신 분이에요.',
-    '저승사자가 왔습니다. 도장 찍을 자리를 찾고 계세요. 인주는 챙겨 오셨을까요?']],
+    '서류를 한참 들여다보시네요. 과연 제대로 갖춰 오셨을까요?',
+    '명단에 {a}의 이름이 있긴 한데, 글씨가 좀 번졌답니다.',
+    '이번 달 실적이 모자라신 눈치예요. 불안하시죠?',
+    '신발은 벗고 들어오셨네요. 예의는 있으신 분이에요.',
+    '도장 찍을 자리를 찾고 계세요. 인주는 챙겨 오셨을까요?']],
   revive:   ['36', OK, [
     '서류 미비로 사망이 반려되었습니다. 공무원 만세!',
     '저승사자가 도장을 놓고 왔답니다. {a}은(는) 다시 올 때까지 살아 계시면 됩니다.',
@@ -3000,8 +3003,8 @@ const living = () => G.sims.filter(s => !s.dead);
 function doom(s, cause = '', sure) {
   if (s.dead || s.doom || G.over || s.away) return;
   s.doom = { cause, sure }; s.asleep = false; s.run = null; force(s, 'dying');
-  const why = cause ? t('ad_cause_' + cause).replace(/^사인: /, '') : s.needs.sleep <= 0 ? t('rc_sleep') : t('ad_cause_plain').replace(/^사인: /, '');      /* 저승사자가 사인을 밝힘 (사용자 요청) */
-  G.notify([Math.random() < .3 ? 'reaper' : 'reaper_more', 'reaper_why'], { a: s.name, c: why, who: s.i }, true); reaperCome(s);
+  const rc = cause || (s.needs.sleep <= 0 ? 'sleep' : 'plain'), why = TEXT['rc_' + rc] ? t('rc_' + rc) : t('ad_cause_' + rc).replace(/^사인: /, '');      /* 원인을 먼저 말하고 농담 (사용자 요청) */
+  G.notify(['reaper_why', Math.random() < .3 ? 'reaper' : 'reaper_more'], { a: s.name, c: why, who: s.i }, true); reaperCome(s);
 }
 // 저승사자가 정함: 돌려보내거나(60%) 데려감
 function fate(s) {
@@ -7722,7 +7725,7 @@ function nextNote() {
 }
 G.float = (s, text) => { ui.floats.push({ s, text, at: G.clock }); if (text === '♥') Sound.play('heart'); else if (text.endsWith('원')) Sound.play('coin'); };
 // 큰 창마다 [제목, 표정]. 표정은 glad 기쁨, sad 슬픔, mad 화남
-const POPUP = { ev_thief_pop: ['pt_thief', 'mad', 'thief'], love_yes: ['pt_love_yes', 'glad'], love_secret: ['pt_love_secret', 'glad'], love_no: ['pt_love_no', 'sad'], marry: ['pt_marry', 'glad'], divorce: ['pt_divorce', 'mad'], breakup: ['pt_breakup', 'sad'], reaper: ['pt_reaper', 'think', 'reaper'], reaper_more: ['pt_reaper', 'think', 'reaper'], revive: ['pt_revive', 'glad'], revive_foe: ['pt_revive', 'mad'] };
+const POPUP = { ev_thief_pop: ['pt_thief', 'mad', 'thief'], love_yes: ['pt_love_yes', 'glad'], love_secret: ['pt_love_secret', 'glad'], love_no: ['pt_love_no', 'sad'], marry: ['pt_marry', 'glad'], divorce: ['pt_divorce', 'mad'], breakup: ['pt_breakup', 'sad'], reaper_why: ['pt_reaper', 'think', 'reaper'], revive: ['pt_revive', 'glad'], revive_foe: ['pt_revive', 'mad'] };
 for (const k of ['die', 'die_sick', 'die_hungry', 'die_fire', 'die_shock', 'die_box', 'die_work', 'die_sofa', 'die_laugh', 'die_adult']) POPUP[k] = ['pt_die', 'sad'];      /* 죽음: 그 사람 얼굴로 */
 Object.keys(TEXT).filter(k => /^die/.test(k)).forEach(k => POPUP[k] = ['pt_die', 'sad']);      // 2단계
 for (const k of ['ev_run_warn', 'ev_run_warn_awake']) POPUP[k] = [null, 'bundle'];      /* 가출 예고: 짐보따리를 멘 그 사람이 창 위에 (사용자 요청). 제목은 없음 */
