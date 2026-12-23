@@ -422,7 +422,7 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 <div id="rank" hidden><div class="card"><h2 id="rankHead"></h2><div id="rankTabs"></div><div id="rankBody"></div><div class="pair" id="rankBtns"></div></div></div>
 <button id="btnMusicTitle" class="icon" hidden></button>
 
-<script>window.SHARE = true; window.VERSION = "v2026.12.23 12:47";</script>
+<script>window.SHARE = true; window.VERSION = "v2026.12.23 12:48";</script>
 <script>
 // 게임에 나오는 모든 글이 이 파일에 있습니다. 여기만 고치면 게임에 바로 반영됩니다.
 //
@@ -2081,7 +2081,7 @@ const TEXT = {
   sn_cozy: ['1269', OK, ['분위기 메이커']],
   sl_cozy: ['1270', OK, ['밤에 무드등을 {n}번 켰습니다. 무슨 분위기였는지는 안 묻겠습니다.']],
   et_party: ['1275', OK, ['은밀한 파티 초대']],
-  ev_party: ['1276', OK, ['{a}에게 은밀한 파티 초대장이 왔습니다. 어떤 파티인지는 모릅니다만.. 아니, 사실은 알고 있죠. 위험할 정도로 즐거울 거에요 … 물론 간 것을 들키면 사회적 명성이 훼손될 테지만요.']],
+  ev_party: ['2121', OK, ['{a}에게 은밀한 파티 초대장이 왔습니다. 어떤 파티인지는 모릅니다만.. 아니, 사실은 알고 있죠. 위험할 정도로 즐거울 거에요 … 끈적거리는 춤과 왠지 모르게 기분이 좋아지는 음료수도 있습니다. 물론 간 것을 들키면 사회적 명성이 훼손될 테지만요.']],
   c_party_go: ['1277', OK, ['가 본다']],
   c_party_no: ['1278', OK, ['안 간다']],
   s_party_no: ['1279', OK, ['무슨 파티인지 궁금하긴 한데…', '난 건전하게 살 거야.']],
@@ -5449,7 +5449,7 @@ const ODD_BAD = [
   ['pn_ring', w => wN(w, 'ev_ring_ignored'), 5], ['pn_momjoke', w => w.a['social:momjoke'] || 0, 15], ['pn_insult', w => w.a['social:insult'] || 0, 8],
   ['pn_party', w => wN(w, 'ev_party_bad'), 30], ['pn_debt', () => G.debt > 0 ? Math.ceil(G.debt / 10000) : 0, 1], ['pn_grab', w => wN(w, 'ev_guest_grab', 'ev_friend_grab'), 20],
   ['pn_block', w => wN(w, 'ev_mlm_block'), 20], ['pn_runaway', w => wN(w, 'ev_run_left'), 40], ['pn_leak', w => wN(w, 'ev_leak'), 30], ['pn_box', w => wN(w, 'ev_boxslide'), 25]];
-// 함정 점수 (사용자 요청): 은밀한 파티처럼 다섯 개 뽑기와 상관없이 늘 들어가고 한도도 없음. 이번 채점 기간에 있었던 일만.
+// 함정 점수 (사용자 요청): 걸리면 다섯 자리 중 하나를 먼저 차지하고, 한 항목 점수 한도도 없음. 이번 채점 기간에 있었던 일만.
 // 맨 뒤가 1이면 채점할 때마다 반반으로 가점(pp_)이 되기도 하고 감점(pn_)이 되기도 함 (사용자 요청)
 const TRAPS = [
   ['pn_secret', w => wN(w, 'done_party'), 300],
@@ -5496,10 +5496,12 @@ function weekScore() {
   // 받을 수 있는 것(감점 포함) 중 무작위 5개 (사용자 요청: 최고점 순서 말고 막 랜덤)
   const good5 = ODD.filter(o => !prev.has(o[0])).map(([id, f, per]) => { const c = f(all); return { id, c, p: Math.min(ODD_MAX, Math.floor(c * per)) }; }).filter(o => o.p > 0);
   const bad5 = ODD_BAD.map(([id, f, per]) => { const c = f(w); return { id, c, p: -Math.min(ODD_MAX, Math.floor(c * per)) }; }).filter(o => o.p < 0);
-  const odd = [...good5, ...bad5].sort(() => Math.random() - .5).slice(0, 5);
+  // 내맘대로 점수는 무조건 다섯 개 (사용자 요청): 걸린 함정이 먼저 자리를 차지하고, 남은 자리만 무작위로. 함정이 다섯을 넘으면 은밀한 파티 먼저, 그다음 점수가 큰 순서
+  const traps = TRAPS.map(([id, f, per, flip]) => { const c = f(w), up = flip && Math.random() < .5; return { id: up ? id.replace('pn_', 'pp_') : id, c, p: (up ? per : -per) * c }; }).filter(o => o.c > 0).sort((a, b) => (b.id === 'pn_secret') - (a.id === 'pn_secret') || Math.abs(b.p) - Math.abs(a.p)).slice(0, 5), room = 5 - traps.length;
+  const odd = [...good5, ...bad5].sort(() => Math.random() - .5).slice(0, room);
   const fills = [...ODD_FILL].sort(() => Math.random() - .5);
-  for (const pass of [0, 1]) for (const [id, c, p] of fills) { if (odd.length >= 5) break; if (odd.some(o => o.id === id) || (!pass && prev.has(id))) continue; const v = p(); if (v) odd.push({ id, c: c(), p: v }); }      /* 모자라면 가구 개수·그냥 기분이다 등으로 채움 (지난번 것은 되도록 빼고) */
-  for (const [id, f, per, flip] of TRAPS) { const c = f(w), up = flip && Math.random() < .5; if (c) odd.push({ id: up ? id.replace('pn_', 'pp_') : id, c, p: (up ? per : -per) * c }); }      /* 은밀한 파티(-300)와 함정들: 늘 들어감·한도 없음 (사용자 요청) */
+  for (const pass of [0, 1]) for (const [id, c, p] of fills) { if (odd.length >= room) break; if (odd.some(o => o.id === id) || (!pass && prev.has(id))) continue; const v = p(); if (v) odd.push({ id, c: c(), p: v }); }      /* 모자라면 가구 개수·그냥 기분이다 등으로 채움 (지난번 것은 되도록 빼고) */
+  odd.push(...traps);
   sc0.prevOdd = odd.map(o => o.id);
   const oddNone = odd.length ? 0 : 10;      /* 채점할 게 없으면 '평범하게 산 재능' 10점 */
   const ms = main.reduce((a, m) => a + m[2], 0), os = odd.reduce((a, o) => a + o.p, 0) + oddNone, week = ms + os;
