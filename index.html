@@ -369,6 +369,7 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 /* 랭킹 보기 버튼 크게 (사용자 요청) */
 .rkview { min-width:210px; padding:11px 22px !important; font-size:17px; font-weight:800; background:var(--yellow) !important; border:2.5px solid var(--ink) !important; border-radius:14px; box-shadow:0 4px 0 var(--ink); } .rkview:active { box-shadow:0 1px 0 var(--ink); transform:translateY(3px); }
 .homerank { margin-top:22px; align-self:start; } .homerank:empty { display:none; } .homerank .rkview { width:280px; max-width:80vw; } .rkask > .rkview { display:block; margin:0 auto 18px; }
+#admin .awarn { margin:0 0 6px; font-size:20px; font-weight:800; color:var(--deep); }
 
 </style>
 </head>
@@ -421,7 +422,7 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 <div id="rank" hidden><div class="card"><h2 id="rankHead"></h2><div id="rankTabs"></div><div id="rankBody"></div><div class="pair" id="rankBtns"></div></div></div>
 <button id="btnMusicTitle" class="icon" hidden></button>
 
-<script>window.SHARE = true; window.VERSION = "v2026.12.23 11:06";</script>
+<script>window.SHARE = true; window.VERSION = "v2026.12.23 12:47";</script>
 <script>
 // 게임에 나오는 모든 글이 이 파일에 있습니다. 여기만 고치면 게임에 바로 반영됩니다.
 //
@@ -432,6 +433,41 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 const OK = true, NEW = false;
 
 const TEXT = {
+  sl_pp_absent: ["2120", NEW, ["무단결근을 {n}번 했습니다. 이번 주 채점자도 오늘 출근하기 싫었대요."]],
+  sn_pp_absent: ["2119", NEW, ["워라밸상"]],
+  sl_pp_strike: ["2118", NEW, ["파업이 {n}번 일어났습니다. 이번 주 채점자는 노조 출신입니다. 투쟁."]],
+  sn_pp_strike: ["2117", NEW, ["노동 인권상"]],
+  sl_pp_tvbang: ["2116", NEW, ["TV를 {n}번 때려서 고치려 했습니다. 이번 주 채점자도 가전은 때려야 낫는다고 믿는 분이에요."]],
+  sn_pp_tvbang: ["2115", NEW, ["민간 수리 기사상"]],
+  sl_pp_mlmsold: ["2114", NEW, ["친구를 {n}번 넘어오게 했습니다. 이번 주 채점자가 하필 그 회사 다이아몬드 등급이에요."]],
+  sn_pp_mlmsold: ["2113", NEW, ["영업왕상"]],
+  sl_pp_prankno: ["2112", NEW, ["장난전화 벌금을 {n}번 냈습니다. 나라 살림에 보태셨으니 이번 주는 상입니다."]],
+  sn_pp_prankno: ["2111", NEW, ["성실 납세상"]],
+  sl_pp_peep: ["2110", NEW, ["옆집을 엿보다 {n}번 들켰습니다. 이번 주 채점자는 이걸 이웃에 대한 관심으로 봤어요. 옆집 생각은 다르고요."]],
+  sn_pp_peep: ["2109", NEW, ["이웃 사랑상"]],
+  sl_pn_die: ["2108", NEW, ["식구가 {n}명 줄었습니다. 삼가 고인의 명복을 빌며, 점수는 삼가지 않고 깎겠습니다."]],
+  sn_pn_die: ["2107", NEW, ["인원 감축상"]],
+  sl_pn_seizeauto: ["2106", NEW, ["압류 직원을 {n}번 모른 척했습니다. 모른 척하면 제일 비싼 게 나갑니다. 점수도 같이요."]],
+  sn_pn_seizeauto: ["2105", NEW, ["읽씹 압류상"]],
+  sl_pn_split: ["2104", NEW, ["{n}번 갈라섰습니다. 두 분의 앞날은 응원하지만 점수는 응원하지 않아요."]],
+  sn_pn_split: ["2103", NEW, ["각자의 길상"]],
+  sl_pn_fired: ["2102", NEW, ["회사에서 {n}번 잘렸습니다. 퇴직금은 없고 감점은 있습니다."]],
+  sn_pn_fired: ["2101", NEW, ["책상 정리상"]],
+  sl_pn_absent: ["2100", NEW, ["무단결근을 {n}번 했습니다. 회사에서는 이미 전설의 동물로 통해요."]],
+  sn_pn_absent: ["2099", NEW, ["유령 직원상"]],
+  sl_pn_strike: ["2098", NEW, ["파업이 {n}번 일어났습니다. 집에서 파업이 나는 건 대체로 사장님 잘못이에요."]],
+  sn_pn_strike: ["2097", NEW, ["노사 결렬상"]],
+  sl_pn_tvbang: ["2096", NEW, ["TV를 {n}번 때렸습니다. TV는 말을 못 해서 채점하는 사람이 대신 화를 냅니다."]],
+  sn_pn_tvbang: ["2095", NEW, ["가전 폭행상"]],
+  sl_pn_mlmsold: ["2094", NEW, ["친구를 {n}번 다단계에 팔았습니다. 소개비는 받으셨으니 점수는 놓고 가세요."]],
+  sn_pn_mlmsold: ["2093", NEW, ["우정 현금화상"]],
+  sl_pn_prankno: ["2092", NEW, ["장난전화를 걸다 {n}번 잡혔습니다. 요즘 전화기는 번호가 다 뜨거든요. 요즘이 아니어도요."]],
+  sn_pn_prankno: ["2091", NEW, ["발신 번호 표시상"]],
+  sl_pn_peep: ["2090", NEW, ["옆집을 엿보다 {n}번 들켰습니다. 옆집은 이제 커튼을 두 겹으로 칩니다."]],
+  sn_pn_peep: ["2089", NEW, ["옆집 눈맞춤상"]],
+  u_admin_no: ["2086", OK, ["취소"]],
+  u_admin_warn: ["2085", OK, ["관리자 모드에 접속하면 신이 될 수 있지만, 바로 다음 랭킹에는 업로드할 수 없습니다. 계속하시겠습니까?"]],
+  u_admin_warn_t: ["2084", OK, ["경고!"]],
   a_stock: ["2077", OK, ["남은 식품 재고 확인"]],
   ev_stock: ["2078", NEW, ["냉장고에 음식이 {n}개 남았습니다. {b}시간 안에 먹어야 해요. 그 뒤로는 음식이 아니라 생물이거든요."]],
   ev_stock_none: ["2079", NEW, ["냉장고에 음식이 0개 남았습니다. 전기세만 열심히 먹고 있네요. 장을 보거나 배달을 시켜 보세요."]],
@@ -456,7 +492,7 @@ const TEXT = {
   rk_bad_len: ["2068", OK, ["닉네임은 두 글자에서 열 글자까지예요."]],
   rk_bad_word: ["2069", OK, ["그 닉네임은 어머니가 보시면 곤란해요. 다른 걸로 해 주세요."]],
   rk_bad_info: ["2070", OK, ["이메일이나 전화번호는 넣지 마세요. 정말로 연락이 올지도 몰라요."]],
-  rk_admin: ["2071", OK, ["관리자 모드를 쓴 집은 랭킹에 올릴 수 없습니다. 신은 경기에 참가하지 않는 법이죠."]],
+  rk_admin: ["2083", NEW, ["이번 점수에는 관리자 모드가 섞여 있어서 랭킹에 올릴 수 없습니다. 신은 경기에 참가하지 않는 법이죠. 다음 점수부터는 다시 사람으로 쳐 드릴게요."]],
   rk_toobig: ["2072", OK, ["점수가 너무 엄청나서 랭킹이 믿어 주지 않습니다."]],
   rk_erase: ["2073", OK, ["내 기록 지우기"]],
   rk_erase_sure: ["2074", OK, ["정말 지울까요? 되돌릴 수 없어요. 한 번 더 누르면 지워집니다."]],
@@ -1515,7 +1551,7 @@ const TEXT = {
   hb_bill: ['1995', OK, ['매주 목요일 아침 8시에 고지서가 옵니다. 월세와 공과금을 합쳐서 혼자 살면 20만 원, 둘은 30만 원, 셋은 40만 원, 넷은 50만 원이에요.\n집 앞 우편함을 누르고 \'고지서 내기\'를 고르세요. 돈이 모자라면 낼 수 없습니다. 당연한 거 아니에요?\n안 내고 버티면 하루 뒤 물, 이틀 뒤 가스, 사흘 뒤 전기가 끊겨요. 더 버티면 빨간 딱지가 붙을 수도 있고요.\n집주인이 찾아와 월세를 올리기도, 아주 가끔은 내리기도 합니다. 집주인 마음이니까요.']],
   hb_event: ['833', OK, ['하루에도 몇 번씩 크고 작은 사건이 생깁니다. 바퀴벌레, 막힌 변기, 손님, 도둑, 불…\n사건이 생기면 소리와 함께 알림이 뜹니다. 알림 아래 상자에 대처 방법이 적혀 있어요.\n대부분은 문제가 된 것을 눌러서 해결합니다. 바퀴벌레를 누르면 잡거나 이름을 지어 줄 수 있죠.\n가끔은 선택 창이 떠서 직접 골라야 해요. 고르기 전까지는 시간이 멈춥니다. 천천히 고민하세요. 어차피 다 비슷하게 망하니까요. 어디 알아서 잘 해결해보세요.']],
   hb_buy: ['2082', NEW, ["소파 버튼을 누르면 가구 가게가 열립니다. 가게가 열려 있는 동안 시간은 멈춰요.\n가구를 한 번 누르면 설명이 나오면서 바로 집어 듭니다. 바닥을 눌러 자리를 잡으면 가구 위에 버튼 세 개가 떠요. ✓는 놓기, 동그란 화살표는 돌리기, ✕는 취소입니다.\n자리가 마음에 안 들면 ✓를 누르기 전에 다른 바닥을 누르세요. 돈은 ✓를 눌러야 나갑니다.\n이미 놓은 가구를 누르면 옮기거나 돌리거나 팔 수 있어요. 잘못 산 가구는 가게를 닫기 전까지 '되돌리기'로 무를 수 있습니다. 인생에는 없는 버튼이니 여기서 많이 누르세요.\n돈이 모자라도 설명은 볼 수 있습니다. 구경은 공짜니까요.\n비싼 가구일수록 욕구를 빨리 채워 줍니다. 대신 통장이 빨리 비죠."]],
-  hb_score: ['1989', OK, ['일주일에 두 번, 목요일과 월요일 새벽 2시에 그동안의 삶에 점수를 매깁니다.\n기본 점수: 번 돈(1만 원당 1점), 욕구를 바닥까지 내버려 둔 횟수(감점), 같이 사는 사람들의 관계도.\n내맘대로 점수: 지금까지 있었던 일을 전부 모아서 점수가 제일 높은 다섯 가지. 지난번에 받은 상은 이번엔 쉬어요. 변기를 막아도, 바퀴벌레와 살아도 점수가 됩니다.\n동네 순위: 이웃집들과 이번 주 점수를 겨룹니다. 이웃들이 뭘 했는지는 아무도 몰라요.\n칭호: 점수가 쌓이면 칭호가 올라갑니다. \'이사 온 사람\'에서 시작해서… 끝까지 가 보세요.']],
+  hb_score: ["2088", NEW, ["일주일에 두 번, 목요일과 월요일 새벽 2시에 그동안의 삶에 점수를 매깁니다.\n기본 점수: 번 돈(1만 원당 1점), 욕구를 바닥까지 내버려 둔 횟수(감점), 같이 사는 사람들의 관계도.\n내맘대로 점수: 지금까지 있었던 일 중에서 무작위로 다섯 가지. 지난번에 받은 상은 이번엔 쉬어요. 변기를 막아도, 바퀴벌레와 살아도 점수가 됩니다.\n함정: 하면 점수가 크게 깎이는 일도 숨어 있습니다. 뭔지는 안 알려 드려요. 알려 드리면 함정이 아니니까요. 지난주에 상 받은 일이 이번 주엔 감점일 수도 있어요. 채점자 마음입니다.\n동네 순위: 이웃집들과 이번 주 점수를 겨룹니다. 이웃들이 뭘 했는지는 아무도 몰라요.\n칭호: 점수가 쌓이면 칭호가 올라갑니다. '이사 온 사람'에서 시작해서… 끝까지 가 보세요."]],
   u_tagline: ['836', OK, ["이번 주의 최고 생활점수는 누구일까요?", "집은 언제까지 제목이 없을까요?", "최고의 인생 시뮬레이션. 심*? 그게 뭐죠.", "최고의 심* 짝퉁.", "개발자는 사실 카피바라.", "카피바라가 만든 게임", "인생은 시궁창이라는 걸 알게 해주는 게임.", "이 게임은 카피바라스럽다. -최**-", "심*보다 재미있는 *즈. 농담이에요.", "확장팩 114개 출시 예정 (심*를 이기려면요.)"]],      // 사용자 문장
   sn_squash: ['837', OK, ['바퀴벌레 학살자상']],
   sl_squash: ['838', OK, ['바퀴벌레를 {n}번 처치했습니다. 그들의 세계에선 전설로 남을 거예요.']],
@@ -2210,7 +2246,7 @@ const TEXT = {
   ev_cheat_seen: ['1720', OK, ['{c}이(가) {a}와(과) {b}이(가) 붙어 있는 걸 봤습니다. 친구라더니요. 오늘 밤은 소파 신세예요.']],
   u_admin_run: ['1721', OK, ['가출시키기']],
   ev_strike_warn: ["1722", OK, ["{a}의 인내심이 바닥났습니다. 6시간 안에 기분을 풀어 주지 않으면 파업에 들어갑니다. 피켓은 이미 만들었어요.", "{a}이(가) 파업을 예고했습니다. 요구 사항은 '행복'이래요. 협상 시한은 6시간입니다.", "{a}이(가) 머리띠를 꺼냈습니다. 패션이 아니에요. 6시간 안에 기분을 풀어 주지 않으면 파업입니다.", "{a}이(가) 구호를 연습하고 있습니다. 아직은 작은 목소리예요. 6시간 뒤에는 온 집에 들릴 겁니다.", "{a}의 노사 협의가 결렬 직전입니다. 노도 {a}, 사도 당신이에요. 6시간 안에 기분을 풀어 주세요."]],
-  ev_strike_start: ['1723', OK, ['{a}이(가) 파업을 선언했습니다. 앞으로 12시간 동안은 시키는 일을 안 할 거예요. 노조는 1인입니다.']],
+  ev_strike_start: ["2087", NEW, ["{a}이(가) 파업을 선언했습니다. 앞으로 10시간 동안은 시키는 일을 안 할 거예요. 노조는 1인입니다."]],
   ev_strike_end: ['1724', OK, ['{a}의 파업이 끝났습니다. 다시 말을 듣기로 했어요. 당분간은요.']],
   ev_strike_calm: ['1725', OK, ['{a}의 기분이 조금 나아졌습니다. 파업은 일단 보류예요.']],
   ev_job_tip: ['1726', OK, ['{a}이(가) 하루째 놀고 있습니다. 컴퓨터로 일자리를 찾아보는 건 어때요? 월세는 기다려 주지 않거든요.']],
@@ -2477,51 +2513,51 @@ const START_MONEY = 1700000, FURNISH_FEE = 1600000, SHOP_COST = 40000, SHOP_FOOD
 // 방향(face): 0=앞(+y) 1=오른쪽(+x) 2=뒤(-y) 3=왼쪽(-x)
 const KINDS = {
   bed: { tiers: [
-    { price: 144000, w: 1, d: 2, rate: 11, slots: [{ x: .5, y: 1, z: .46, pose: 'lie' }] },
-    { price: 720000, w: 2, d: 2, rate: 14, plus: 10, slots: [{ x: .5, y: 1, z: .5, pose: 'lie' }, { x: 1.5, y: 1, z: .5, pose: 'lie' }] }] },
-  fridge: { front: true, tiers: [{ price: 200000, w: 1, d: 1, keep: 3 }, { price: 960000, w: 1, d: 1, keep: 7 }] },
-  stove: { front: true, tiers: [{ price: 120000, w: 1, d: 1, food: 55 }, { price: 640000, w: 1, d: 1, food: 75 }] },
+    { price: 129600, w: 1, d: 2, rate: 11, slots: [{ x: .5, y: 1, z: .46, pose: 'lie' }] },
+    { price: 648000, w: 2, d: 2, rate: 14, plus: 10, slots: [{ x: .5, y: 1, z: .5, pose: 'lie' }, { x: 1.5, y: 1, z: .5, pose: 'lie' }] }] },
+  fridge: { front: true, tiers: [{ price: 180000, w: 1, d: 1, keep: 3 }, { price: 864000, w: 1, d: 1, keep: 7 }] },
+  stove: { front: true, tiers: [{ price: 108000, w: 1, d: 1, food: 55 }, { price: 576000, w: 1, d: 1, food: 75 }] },
   table: { tiers: [
-    { price: 72000, w: 3, d: 1, slots: [{ x: .5, y: .5, z: .42, pose: 'sit', face: 1 }, { x: 2.5, y: .5, z: .42, pose: 'sit', face: 3 }] },
-    { price: 360000, w: 3, d: 1, plus: 10, slots: [{ x: .5, y: .5, z: .42, pose: 'sit', face: 1 }, { x: 2.5, y: .5, z: .42, pose: 'sit', face: 3 }] }] },
+    { price: 64800, w: 3, d: 1, slots: [{ x: .5, y: .5, z: .42, pose: 'sit', face: 1 }, { x: 2.5, y: .5, z: .42, pose: 'sit', face: 3 }] },
+    { price: 324000, w: 3, d: 1, plus: 10, slots: [{ x: .5, y: .5, z: .42, pose: 'sit', face: 1 }, { x: 2.5, y: .5, z: .42, pose: 'sit', face: 3 }] }] },
   shower: { front: true, tiers: [
-    { price: 160000, w: 1, d: 1, fast: 1, slots: [{ x: .5, y: .5, z: .08, pose: 'stand', face: 0 }] },
-    { price: 760000, w: 1, d: 1, fast: .6, mood: 'fresh', slots: [{ x: .5, y: .5, z: .08, pose: 'stand', face: 0 }] }] },
+    { price: 144000, w: 1, d: 1, fast: 1, slots: [{ x: .5, y: .5, z: .08, pose: 'stand', face: 0 }] },
+    { price: 684000, w: 1, d: 1, fast: .6, mood: 'fresh', slots: [{ x: .5, y: .5, z: .08, pose: 'stand', face: 0 }] }] },
   toilet: { front: true, tiers: [
-    { price: 96000, w: 1, d: 1, min: 10, slots: [{ x: .5, y: .55, z: .42, pose: 'sit', face: 0 }] },
-    { price: 480000, w: 1, d: 1, min: 6, mood: 'bidet', slots: [{ x: .5, y: .55, z: .42, pose: 'sit', face: 0 }] }] },
+    { price: 86400, w: 1, d: 1, min: 10, slots: [{ x: .5, y: .55, z: .42, pose: 'sit', face: 0 }] },
+    { price: 432000, w: 1, d: 1, min: 6, mood: 'bidet', slots: [{ x: .5, y: .55, z: .42, pose: 'sit', face: 0 }] }] },
   sofa: { tiers: [
-    { price: 128000, w: 2, d: 1, rate: 7, slots: [{ x: .6, y: .58, z: .43, pose: 'sit', face: 0 }, { x: 1.4, y: .58, z: .43, pose: 'sit', face: 0 }] },
-    { price: 680000, w: 3, d: 1, rate: 9, slots: [{ x: .6, y: .58, z: .43, pose: 'sit', face: 0 }, { x: 1.5, y: .58, z: .43, pose: 'sit', face: 0 }, { x: 2.4, y: .58, z: .43, pose: 'sit', face: 0 }] }] },
-  tv: { front: true, tiers: [{ price: 160000, w: 1, d: 1, fun: 1 }, { price: 1040000, w: 2, d: 1, fun: 1.4 }] },
+    { price: 115200, w: 2, d: 1, rate: 7, slots: [{ x: .6, y: .58, z: .43, pose: 'sit', face: 0 }, { x: 1.4, y: .58, z: .43, pose: 'sit', face: 0 }] },
+    { price: 612000, w: 3, d: 1, rate: 9, slots: [{ x: .6, y: .58, z: .43, pose: 'sit', face: 0 }, { x: 1.5, y: .58, z: .43, pose: 'sit', face: 0 }, { x: 2.4, y: .58, z: .43, pose: 'sit', face: 0 }] }] },
+  tv: { front: true, tiers: [{ price: 144000, w: 1, d: 1, fun: 1 }, { price: 936000, w: 2, d: 1, fun: 1.4 }] },
   // 놀거리. pay = 부업 한 번 수입, prank = 장난 전화 성공률
   desk: { front: true, tiers: [
-    { price: 280000, w: 1, d: 1, fun: 1, pay: 20000, slots: [{ x: .5, y: .84, z: .42, pose: 'type', face: 2 }] },
-    { price: 1200000, w: 2, d: 1, fun: 1.4, pay: 30000, slots: [{ x: .62, y: .84, z: .42, pose: 'type', face: 2 }] },
-    { price: 40000, w: 1, d: 1, fun: .7, pay: 15000, slots: [{ x: .5, y: .84, z: .44, pose: 'type', face: 2 }] }] },      // 90년대 컴퓨터 (가게에서는 값 순서로 보임)
-  shelf: { front: true, tiers: [{ price: 48000, w: 1, d: 1, fun: 1 }, { price: 320000, w: 2, d: 1, fun: 1.4 }] },
-  phone: { front: true, tiers: [{ price: 24000, w: 1, d: 1, prank: .55 }, { price: 96000, w: 1, d: 1, prank: .75 }] },
+    { price: 252000, w: 1, d: 1, fun: 1, pay: 20000, slots: [{ x: .5, y: .84, z: .42, pose: 'type', face: 2 }] },
+    { price: 1080000, w: 2, d: 1, fun: 1.4, pay: 30000, slots: [{ x: .62, y: .84, z: .42, pose: 'type', face: 2 }] },
+    { price: 36000, w: 1, d: 1, fun: .7, pay: 15000, slots: [{ x: .5, y: .84, z: .44, pose: 'type', face: 2 }] }] },      // 90년대 컴퓨터 (가게에서는 값 순서로 보임)
+  shelf: { front: true, tiers: [{ price: 43200, w: 1, d: 1, fun: 1 }, { price: 288000, w: 2, d: 1, fun: 1.4 }] },
+  phone: { front: true, tiers: [{ price: 21600, w: 1, d: 1, prank: .55 }, { price: 86400, w: 1, d: 1, prank: .75 }] },
   // 새 가구 (사용자 요청): 러닝머신, 안마의자, 세탁기, 전신 거울, 욕조, 로봇청소기, 세면대
-  treadmill: { tiers: [{ price: 360000, w: 1, d: 2, slots: [{ x: .5, y: 1.15, z: .14, pose: 'walk', face: 2 }] }] },
-  mchair: { front: true, tiers: [{ price: 880000, w: 1, d: 1, slots: [{ x: .5, y: .48, z: .4, pose: 'sit', face: 0 }] }] },
-  washer: { front: true, tiers: [{ price: 304000, w: 1, d: 1, slots: [{ x: .5, y: .42, z: .98, pose: 'sit', face: 0 }] }] },
-  mirror: { front: true, tiers: [{ price: 96000, w: 1, d: 1 }] },
-  bathtub: { front: true, tiers: [{ price: 1040000, w: 2, d: 1, slots: [{ x: .9, y: .5, z: .12, pose: 'sit', face: 1 }] }] },
-  robot: { tiers: [{ price: 240000, w: 1, d: 1 }] },
-  sink: { front: true, tiers: [{ price: 120000, w: 1, d: 1 }] },
-  ksink: { front: true, tiers: [{ price: 144000, w: 1, d: 1 }] },      // 주방 개수대 (사용자 요청): 먹고 나서 설거지
-  bin: { tiers: [{ price: 24000, w: 1, d: 1 }] },      // 쓰레기통 (사용자 요청): 쓰레기를 모아 버림. 가득 차면 봉투를 내놓아야 함
+  treadmill: { tiers: [{ price: 324000, w: 1, d: 2, slots: [{ x: .5, y: 1.15, z: .14, pose: 'walk', face: 2 }] }] },
+  mchair: { front: true, tiers: [{ price: 792000, w: 1, d: 1, slots: [{ x: .5, y: .48, z: .4, pose: 'sit', face: 0 }] }] },
+  washer: { front: true, tiers: [{ price: 273600, w: 1, d: 1, slots: [{ x: .5, y: .42, z: .98, pose: 'sit', face: 0 }] }] },
+  mirror: { front: true, tiers: [{ price: 86400, w: 1, d: 1 }] },
+  bathtub: { front: true, tiers: [{ price: 936000, w: 2, d: 1, slots: [{ x: .9, y: .5, z: .12, pose: 'sit', face: 1 }] }] },
+  robot: { tiers: [{ price: 216000, w: 1, d: 1 }] },
+  sink: { front: true, tiers: [{ price: 108000, w: 1, d: 1 }] },
+  ksink: { front: true, tiers: [{ price: 129600, w: 1, d: 1 }] },      // 주방 개수대 (사용자 요청): 먹고 나서 설거지
+  bin: { tiers: [{ price: 21600, w: 1, d: 1 }] },      // 쓰레기통 (사용자 요청): 쓰레기를 모아 버림. 가득 차면 봉투를 내놓아야 함
   // 2차 (사용자 요청): 노래방 기계, 어항, 화분, 게임기, 커피머신, 샌드백, 캣타워, 금고, 조명
-  karaoke: { front: true, tiers: [{ price: 720000, w: 1, d: 1 }] },
-  aquarium: { front: true, tiers: [{ price: 280000, w: 1, d: 1 }] },
-  plant: { tiers: [{ price: 48000, w: 1, d: 1 }] },
-  console: { front: true, tiers: [{ price: 560000, w: 2, d: 1, slots: [{ x: .55, y: .74, z: .3, pose: 'sit', face: 2 }, { x: 1.45, y: .74, z: .3, pose: 'sit', face: 2 }] }] },
-  coffee: { front: true, tiers: [{ price: 200000, w: 1, d: 1 }] },
-  sandbag: { tiers: [{ price: 160000, w: 1, d: 1 }] },
-  cattower: { tiers: [{ price: 224000, w: 1, d: 1 }] },
-  safe: { front: true, tiers: [{ price: 400000, w: 1, d: 1 }] },
-  lamp: { tiers: [{ price: 64000, w: 1, d: 1 }, { price: 200000, w: 1, d: 1 }] },
-  telescope: { tiers: [{ price: 240000, w: 1, d: 1 }] },      // 망원경 (사용자 요청): 밤엔 별 보기(가끔 외계인), 낮엔 옆집 엿보기
+  karaoke: { front: true, tiers: [{ price: 648000, w: 1, d: 1 }] },
+  aquarium: { front: true, tiers: [{ price: 252000, w: 1, d: 1 }] },
+  plant: { tiers: [{ price: 43200, w: 1, d: 1 }] },
+  console: { front: true, tiers: [{ price: 504000, w: 2, d: 1, slots: [{ x: .55, y: .74, z: .3, pose: 'sit', face: 2 }, { x: 1.45, y: .74, z: .3, pose: 'sit', face: 2 }] }] },
+  coffee: { front: true, tiers: [{ price: 180000, w: 1, d: 1 }] },
+  sandbag: { tiers: [{ price: 144000, w: 1, d: 1 }] },
+  cattower: { tiers: [{ price: 201600, w: 1, d: 1 }] },
+  safe: { front: true, tiers: [{ price: 360000, w: 1, d: 1 }] },
+  lamp: { tiers: [{ price: 57600, w: 1, d: 1 }, { price: 180000, w: 1, d: 1 }] },
+  telescope: { tiers: [{ price: 216000, w: 1, d: 1 }] },      // 망원경 (사용자 요청): 밤엔 별 보기(가끔 외계인), 낮엔 옆집 엿보기
 };
 
 // 무드렛: [기분, 지속 시간(시간)]. 지속 시간이 0이면 상태가 풀릴 때까지.
@@ -3007,7 +3043,7 @@ const ACT = {
   laundry: function* (s, a) {
     if (a.f.run > G.T) return think(s, '🌀', 1500);
     if (!(yield* goTo(s, a.f))) return;
-    s.pose = 'work'; try { yield* spend(s, 8); } finally { s.pose = 'stand'; }
+    s.pose = 'load'; try { yield* spend(s, 8); } finally { s.pose = 'stand'; }
     a.f.run = G.T + 60; a.f.by = s.i; G.sound('flush');
   },
   washsit: function* (s, a) {
@@ -3117,7 +3153,7 @@ const ACT = {
   coffee: function* (s, a) {
     if (cut('power')) return think(s, '🔌', 1500);
     if (!(yield* goTo(s, a.f))) return;
-    s.pose = 'work'; G.sound('flush'); try { yield* spend(s, 3); } finally { s.pose = 'stand'; }
+    s.pose = 'press'; G.sound('flush'); try { yield* spend(s, 3); } finally { s.pose = 'stand'; }
     s.pose = 'drink'; try { yield* spend(s, 3, dt => { if (Math.random() < dt * .3) think(s, '☕', 900); }); } finally { s.pose = 'stand'; }
     const day = Math.floor(G.T / 1440); if (s.cupDay !== day) { s.cupDay = day; s.cups = 0; } s.cups++;
     s.needs.sleep = clamp(s.needs.sleep + 25); weekCount('done_coffee');
@@ -3234,7 +3270,7 @@ const ACT = {
       part = Math.floor(n / 30);
       const m = CHANNEL_MOOD[f.ch];
       if (m) { ['news', 'drama', 'comedy'].forEach(q => q !== m && dropMood(s, q)); addMood(s, m, MOOD[m][1] * tier(f).fun, Math.round(MOOD[m][0] * (mul - 1))); }
-      funUp(s, 12 * mul * tier(f).fun);      /* TV는 30분마다 재미 */
+      funUp(s, 12 * mul * tier(f).fun * (onStrike(s) ? 1.3 : 1));      /* TV는 30분마다 재미 */
       if (f.ch === 3 && G.money >= SHOP_PRICE && Math.random() < (moodOf(s) < 45 ? .85 : .5)) { pay(SHOP_PRICE, s); courier('parcel', doorBox, rnd(40, 120)); buyShop(); G.notify('ev_shop', { a: s.name }, false, { tip: 'h_shop' }); }      /* 반품 안내 상자 같이 (사용자 요청). 홈쇼핑을 보면 30분마다 충동구매 (사용자 요청) */
     };
     const seat = near && (yield* walk(s, useTiles(near)));
@@ -3348,7 +3384,7 @@ const ACT = {
       if (a.all) m = G.mess.slice().sort((p, q) => Math.hypot(p.x - s.x, p.y - s.y) - Math.hypot(q.x - s.x, q.y - s.y))[0];
       if (!(yield* walk(s, [[m.x, m.y]]))) { say(s, 's_noway'); break; }
       const to = m.kind === 'puddle' ? null : m.kind === 'dish' ? (sinkFor(s) ? 'dish' : null) : binFor(s) ? 'trash' : null;
-      s.pose = 'work';
+      s.pose = to ? 'pick' : 'work';
       try { yield* spend(s, m.kind === 'puddle' ? 18 : to ? 4 : 9, () => { G.sound('sweep'); }); } finally { s.pose = 'stand'; }
       if (!G.mess.includes(m)) continue;
       G.mess = G.mess.filter(q => q !== m); if (to) { got[to]++; s.carry = got.trash ? 'bag' : 'dish'; }
@@ -3385,7 +3421,7 @@ const ACT = {
   },
   // 쓰레기통 뒤지기: 좋음 / 나쁨 / 아무 일 없음
   bindig: function* (s, a) {
-    if (!(yield* goTo(s, a.f))) return; s.pose = 'work'; try { yield* spend(s, 8, dt => { if (Math.random() < dt * .3) think(s, pick(['🗑️', '👀', '🤔']), 1000); }); } finally { s.pose = 'stand'; }
+    if (!(yield* goTo(s, a.f))) return; s.pose = 'dig'; try { yield* spend(s, 8, dt => { if (Math.random() < dt * .3) think(s, pick(['🗑️', '👀', '🤔']), 1000); }); } finally { s.pose = 'stand'; }
     s.dirt = clamp(s.dirt + 12); weekCount('done_bindig'); const b = snap(), r = Math.random();
     if (r < .2) { const n = pick([500, 1000, 5000]); G.money += n; G.float(s, '+' + n.toLocaleString() + '원'); actNote(b, 'ev_bindig_good', { a: s.name, b: n.toLocaleString() + '원' }); }
     else if (r < .6) { addMood(s, 'binsmell'); actNote(b, 'ev_bindig_bad', { a: s.name }); }
@@ -3411,7 +3447,7 @@ const ACT = {
   },
   pack: function* (s) {
     const f = byKind('bed')[0]; if (f) yield* goTo(s, f);
-    say(s, 's_run_pack'); s.pose = 'work';
+    say(s, 's_run_pack'); s.pose = 'fold';
     try { while (s.run && s.run.phase === 'pack' && !s.run.stay && G.T < s.run.until) yield* spend(s, 5, dt => { if (Math.random() < dt * .15) think(s, pick(['🧳', '👕', '😤', '🎒']), 1200); }); } finally { s.pose = 'stand'; }
   },
   runaway: function* (s, a) {
@@ -3731,8 +3767,11 @@ const achGoal = job => RANKS[Math.min(job.rank || 0, RANK_TOP - 1)].ach;
 const rankName = job => t(job.rank ? 'job_' + job.id + '_' + job.rank : 'job_' + job.id);
 const dayPay = job => Math.round(JOBS[job.id].pay * RANK_PAY[job.rank || 0]);
 const STRIKE = 7;      // 기분이 이 밑이면 파업 경고 (사용자 요청으로 15→7, 덜 일어나게)
-// 파업 (사용자 요청: 난이도 낮춤): 기분이 STRIKE 밑으로 가면 경고 → 6시간 뒤에도 그대로면 파업 12시간 → 끝나면 6시간은 다시 안 함
-const STRIKE_WAIT = 360, STRIKE_LONG = 720, STRIKE_REST = 360;
+// 파업 (사용자 요청: 난이도 낮춤): 기분이 STRIKE 밑으로 가면 경고 → 6시간 뒤에도 그대로면 파업 10시간 (사용자 요청: 12 → 10) → 끝나면 6시간은 다시 안 함
+const STRIKE_WAIT = 360, STRIKE_LONG = 600, STRIKE_REST = 360;
+// 파업 중에는 욕구 채우는 일을 30% 빠르게 (사용자 요청): 같은 양을 채우는 데 걸리는 시간이 줄어듦. 걸어가는 속도는 그대로
+const STRIKE_FAST = new Set(['eat', 'eatMeal', 'eatSpoiled', 'midnight', 'toilet', 'toiletphone', 'shower', 'cold', 'cry', 'bath', 'washface', 'hands', 'brush', 'sleep', 'nap', 'sit', 'mchair', 'coffee', 'surf', 'game', 'video', 'read', 'selfhelp', 'comic', 'sing', 'console', 'run', 'punch', 'catplay', 'washsit', 'fishwatch', 'stargaze']);
+const strikeK = s => onStrike(s) && s.cur && STRIKE_FAST.has(s.cur.id) && (s.at || s.pose !== 'walk') ? 1.3 : 1;
 const onStrike = s => G.T < (s.strikeUntil || 0);
 // 하루 동안 백수면 일자리 찾기 조언 한 번 (사용자 요청)
 function jobTipTick() {
@@ -4184,7 +4223,7 @@ function warn(s, key, textId) {
 function stepSim(s, dt) {
   if (s.dead) return;      // 고인은 아무것도 안 함
   jobTick(s);
-  const h = dt / 60 * .9 * (s.away ? .6 : 1), n = s.needs;      /* 배고픔·졸음·화장실·청결 모두 10% 천천히, 일하는 동안은 거기서 40% 더 (사용자 요청) */
+  const h0 = dt / 60 * .9 * (s.away ? .6 : 1), h = h0 * .9, n = s.needs;      /* 배고픔·졸음·화장실·청결·재미 모두 10% 천천히, 거기서 또 10% 천천히, 일하는 동안은 거기서 40% 더 (사용자 요청). 건강(h0)은 그대로 */
   n.hunger = clamp(n.hunger - RATE.hunger * h * (s.asleep ? .5 : 1));
   if (!s.asleep) n.sleep = clamp(n.sleep - RATE.sleep * h * (s.pers === 'lazy' ? 1.15 : 1));
   n.bladder = clamp(n.bladder - RATE.bladder * h * (s.asleep ? .45 : 1));
@@ -4192,7 +4231,7 @@ function stepSim(s, dt) {
   if (n.fun <= 0) s.grump = true; else if (n.fun > 15) s.grump = false;      /* 재미 0 → 짜증 (25 넘게 채울 때까지) */
   s.dirt = clamp(s.dirt + 3.2 * h);
   missTick(s, dt);
-  s.health = clamp(s.health + (n.hunger < 10 || messScore() >= 8 ? -1.2 : .8) * h);
+  s.health = clamp(s.health + (n.hunger < 10 || messScore() >= 8 ? -1.2 : .8) * h0);
   s.moods = s.moods.filter(m => !m.until || m.until > G.T);
   setMood(s, 'house', messScore() >= 5); setMood(s, 'body', s.dirt > 70); setMood(s, 'sick', s.health < 45); setMood(s, 'grumpy', !!s.grump);
   const lv = mates(s).some(q => { const d = pr(s, q); return d.rom >= 75 && d.rel >= 45 && d.status !== 'ex'; }) && !s.moods.some(m => m.id === 'dumped');      /* 깨가 쏟아짐: 4시간만, 그 뒤 하루 쉼 (사용자 요청) */
@@ -4221,7 +4260,7 @@ function stepSim(s, dt) {
   if (s.cur) {
     const cur = s.cur;
     if (cur.first) { cur.first = false; if (cur.gen.next().done && s.cur === cur) s.cur = null; }
-    else if (cur.gen.next(dt).done && s.cur === cur) { s.cur = null; s.prog = 0; }
+    else if (cur.gen.next(dt * strikeK(s)).done && s.cur === cur) { s.cur = null; s.prog = 0; }
   } else if (s.queue.length) start(s, s.queue.shift());
   else { s.idle += dt; if (s.idle > 6) { s.idle = 0; if (G.will) autonomy(s); } }
 }
@@ -4589,7 +4628,7 @@ Object.assign(ACT, {
   },
   plunge: function* (s, a) {
     if (!(yield* goTo(s, a.f)) || !a.f.clog) return;
-    s.pose = 'work';
+    s.pose = 'plunge';
     try { yield* spend(s, 25, () => { if (Math.random() < .03) G.sound('splat'); }); } finally { s.pose = 'stand'; }
     const b = snap(); a.f.clog = false; s.dirt = clamp(s.dirt + 35); addMood(s, 'gross'); G.sound('flush'); actNote(b, 'ev_plunged', { a: s.name });
   },
@@ -4602,7 +4641,7 @@ Object.assign(ACT, {
   },
   dig: function* (s, a) {
     if (!(yield* goTo(s, a.f))) return;
-    s.pose = 'work';
+    s.pose = 'dig';
     try { yield* spend(s, 120, () => { if (Math.random() < .01) think(s, pick(['🤔', '🪙', '😤']), 1200); }); } finally { s.pose = 'stand'; }
     const r = Math.random(), n = r < .6 ? 100 * Math.ceil(rnd(1, 9)) : r < .95 ? 1000 * Math.ceil(rnd(1, 3)) : 10000;
     G.money += n; G.float(s, '+' + n.toLocaleString() + '원'); G.notify('ev_dig', { a: s.name, b: wonOf(n) });
@@ -4615,7 +4654,7 @@ Object.assign(ACT, {
   },
   squash: function* (s, a) {
     const c = a.c; if (!alive(c) || !(yield* nextTo(s, c))) return;
-    s.pose = 'work';
+    s.pose = 'swat';
     try { yield* spend(s, 2); } finally { s.pose = 'stand'; }
     const b = snap();
     if (alive(c) && Math.hypot(c.x - s.x, c.y - s.y) < 1.6 && Math.random() < .6) {
@@ -4625,7 +4664,7 @@ Object.assign(ACT, {
   },
   spray: function* (s) {
     if (!critters('roach').length || G.money < SPRAY) return think(s, '💸', 2000);
-    s.pose = 'work';
+    s.pose = 'spray';
     try { yield* spend(s, 10, () => { if (Math.random() < .2) G.sound('sweep'); }); } finally { s.pose = 'stand'; }
     pay(SPRAY, s); const named = critters('roach').some(c => c.named);
     G.critters = G.critters.filter(c => c.kind !== 'roach'); home().forEach(q => addMood(q, 'smell'));
@@ -4641,7 +4680,7 @@ Object.assign(ACT, {
   pet: function* (s, a) {
     const c = a.c; if (!alive(c)) return;
     c.hold = G.T + 20; if (!(yield* nextTo(s, c))) return;
-    c.hold = G.T + 12; s.pose = 'work';
+    c.hold = G.T + 12; s.pose = 'pet';
     try { yield* spend(s, 10); } finally { s.pose = 'stand'; }
     if (!alive(c)) return;
     const b = snap();
@@ -4659,7 +4698,7 @@ Object.assign(ACT, {
     if (!fr || !alive(c)) return think(s, '❓');
     if (!(yield* goTo(s, fr))) return;
     yield* spend(s, 3); if (fr.food < 1) return; fr.food--; s.carry = 'dish';
-    try { c.hold = G.T + 30; if (!(yield* nextTo(s, c))) return; s.pose = 'work'; yield* spend(s, 3); } finally { s.carry = null; s.pose = 'stand'; }
+    try { c.hold = G.T + 30; if (!(yield* nextTo(s, c))) return; s.pose = 'pick'; yield* spend(s, 3); } finally { s.carry = null; s.pose = 'stand'; }
     if (!alive(c)) return;
     const b = snap(); G.catFed = true; c.fed = true; c.leaveAt += 60; addMood(s, 'cat'); think(s, '😺', 1500); actNote(b, 'ev_feed', { a: s.name });
   },
@@ -5296,7 +5335,7 @@ Object.assign(ACT, {
   },
   douse: function* (s, a) {
     const f = a.f; if (!f.fire || !(yield* walk(s, useTiles(f)))) return;
-    const [w, d] = size(f); faceTo(s, f.x + w / 2, f.y + d / 2); s.pose = 'work';
+    const [w, d] = size(f); faceTo(s, f.x + w / 2, f.y + d / 2); s.pose = 'douse';
     try { yield* spend(s, 10, () => { if (Math.random() < .05) G.sound('sweep'); }); } finally { s.pose = 'stand'; }
     if (!f.fire) return;
     s.dirt = clamp(s.dirt + 20);
@@ -5410,6 +5449,20 @@ const ODD_BAD = [
   ['pn_ring', w => wN(w, 'ev_ring_ignored'), 5], ['pn_momjoke', w => w.a['social:momjoke'] || 0, 15], ['pn_insult', w => w.a['social:insult'] || 0, 8],
   ['pn_party', w => wN(w, 'ev_party_bad'), 30], ['pn_debt', () => G.debt > 0 ? Math.ceil(G.debt / 10000) : 0, 1], ['pn_grab', w => wN(w, 'ev_guest_grab', 'ev_friend_grab'), 20],
   ['pn_block', w => wN(w, 'ev_mlm_block'), 20], ['pn_runaway', w => wN(w, 'ev_run_left'), 40], ['pn_leak', w => wN(w, 'ev_leak'), 30], ['pn_box', w => wN(w, 'ev_boxslide'), 25]];
+// 함정 점수 (사용자 요청): 은밀한 파티처럼 다섯 개 뽑기와 상관없이 늘 들어가고 한도도 없음. 이번 채점 기간에 있었던 일만.
+// 맨 뒤가 1이면 채점할 때마다 반반으로 가점(pp_)이 되기도 하고 감점(pn_)이 되기도 함 (사용자 요청)
+const TRAPS = [
+  ['pn_secret', w => wN(w, 'done_party'), 300],
+  ['pn_peep', w => wN(w, 'ev_peep_caught'), 80, 1],
+  ['pn_prankno', w => wN(w, 'ev_prank_no'), 60, 1],
+  ['pn_mlmsold', w => wN(w, 'ev_mlm_sold'), 100, 1],
+  ['pn_tvbang', w => w.a.tvbang || 0, 20, 1],
+  ['pn_strike', w => wN(w, 'ev_strike_start'), 50, 1],
+  ['pn_absent', w => wN(w, 'absent', 'absent2'), 30, 1],
+  ['pn_fired', w => wN(w, 'fired'), 150],
+  ['pn_split', w => wN(w, 'divorce', 'breakup'), 100],
+  ['pn_seizeauto', w => wN(w, 'ev_seize_auto'), 80],
+  ['pn_die', w => wN(w, 'done_die'), 200]];
 const ODD_FILL = [
   ['furn', () => G.items.length, () => G.items.length * 2], ['mood', () => 0, () => Math.round(rnd(5, 30))], ['badmood', () => 0, () => -Math.round(rnd(5, 20))],
   ['bank', () => Math.max(0, Math.floor(G.money / 10000)), () => Math.max(0, Math.floor(G.money / 10000))], ['breath', () => wDays(G.week), () => wDays(G.week)],
@@ -5446,7 +5499,7 @@ function weekScore() {
   const odd = [...good5, ...bad5].sort(() => Math.random() - .5).slice(0, 5);
   const fills = [...ODD_FILL].sort(() => Math.random() - .5);
   for (const pass of [0, 1]) for (const [id, c, p] of fills) { if (odd.length >= 5) break; if (odd.some(o => o.id === id) || (!pass && prev.has(id))) continue; const v = p(); if (v) odd.push({ id, c: c(), p: v }); }      /* 모자라면 가구 개수·그냥 기분이다 등으로 채움 (지난번 것은 되도록 빼고) */
-  { const c = wN(w, 'done_party'); if (c) odd.push({ id: 'pn_secret', c, p: -300 * c }); }      /* 은밀한 파티에 다녀오면 1번마다 -300, 늘 들어감·한도 없음 (사용자 요청) */
+  for (const [id, f, per, flip] of TRAPS) { const c = f(w), up = flip && Math.random() < .5; if (c) odd.push({ id: up ? id.replace('pn_', 'pp_') : id, c, p: (up ? per : -per) * c }); }      /* 은밀한 파티(-300)와 함정들: 늘 들어감·한도 없음 (사용자 요청) */
   sc0.prevOdd = odd.map(o => o.id);
   const oddNone = odd.length ? 0 : 10;      /* 채점할 게 없으면 '평범하게 산 재능' 10점 */
   const ms = main.reduce((a, m) => a + m[2], 0), os = odd.reduce((a, o) => a + o.p, 0) + oddNone, week = ms + os;
@@ -5469,7 +5522,7 @@ function weekTick(dt) {
   weekTrack(dt);
   const p = scoreId(), next = scoreId(G.T + 360);
   if (next > p && G.score.warn !== next) { G.score.warn = next; G.notify('sc_soon'); }      // 6시간 전 알림
-  if (p > G.score.p) { const r = weekScore(); r.mid = weekday() === 3; G.score.p = p; G.week = newWeek(); if (G.weekShow) G.weekShow(r); }
+  if (p > G.score.p) { const r = weekScore(); r.mid = weekday() === 3; r.admin = !!G.usedAdmin; G.usedAdmin = false;      /* 관리자 모드를 쓴 주기의 점수만 랭킹에서 빠짐 (사용자 요청) */ G.score.p = p; G.week = newWeek(); if (G.weekShow) G.weekShow(r); }
 }
 
 </script>
@@ -6208,6 +6261,17 @@ function doll(o, k) {
       else if (o.pose === 'feed' && s > 0) e = o.a ? [.1, .42, b + .4] : [.1, .38, b + .5];                               // 손을 내밀어 뿌리기
       else if (o.pose === 'pad') e = [s * .1, .32, b + .27 + (o.a && s > 0 ? .03 : 0)];                                  // 게임 패드
       else if (o.pose === 'flex') e = [s * .36, .04, b + (o.a ? .62 : .5)];                                                // 거울 앞 근육 자랑
+      // 새 동작 2차 (사용자 요청: 빗자루질 모션 재활용 줄이기)
+      else if (o.pose === 'load') e = o.a ? [s * .1, .4, b + .2] : [s * .13, .28, b + .06];                               // 빨래를 안아 세탁기에 넣기
+      else if (o.pose === 'press' && s > 0) e = [.07, o.a ? .42 : .3, b + .34];                                           // 커피 머신 버튼 누르기
+      else if (o.pose === 'pick') e = s > 0 ? (o.a ? [.12, .34, b - .02] : [.14, .3, b + .2]) : [-.12, .28, b + .1];      // 바닥에서 줍기 (한 손은 아래로)
+      else if (o.pose === 'dig') e = [s * .12, (o.a ? 1 : -1) === s ? .4 : .26, (o.a ? 1 : -1) === s ? b + .02 : b + .26];      // 두 손으로 번갈아 헤집기
+      else if (o.pose === 'fold') e = o.a ? [s * .09, .32, b + .16] : [s * .26, .28, b + .3];                             // 옷을 펼쳤다 접기
+      else if (o.pose === 'plunge') e = [s * .04, .32, b + (o.a ? .12 : .3) + s * .025];                                  // 뚫어뻥 두 손으로 푹푹
+      else if (o.pose === 'swat' && s > 0) e = o.a ? [.12, .4, b + .02] : [.24, .1, b + .62];                             // 슬리퍼를 들었다 내리치기
+      else if (o.pose === 'spray' && s > 0) e = [o.a ? .24 : .04, .38, b + .34];                                          // 살충제를 좌우로
+      else if (o.pose === 'pet' && s > 0) e = [o.a ? .18 : -.02, .4, b + .06];                                            // 낮게 쓰다듬기
+      else if (o.pose === 'douse') e = s > 0 ? [.1, .4, b + .26] : [-.1, .28, b + .16];                                   // 소화기: 한 손은 노즐, 한 손은 몸통
       const w = [e[0] - s * .1, e[1], e[2] - b - .31], n = Math.hypot(...w), h = e.map((q, i) => q + w[i] / n * .055);
       p.push(cone([s * .1, 0, b + .31], e, .065, .083, o.shirt, T), ell(...h, .058, .058, .058, sk, T));
     }
@@ -6234,6 +6298,14 @@ function doll(o, k) {
     if (o.pose === 'brush') { const x = o.a ? .11 : .02; p.push(cap([x, .29, b + .5], [x - .06, .3, b + .56], .012, '#5d7fc0', T)); }
     if (o.pose === 'water') { const t = o.a ? .06 : 0; p.push(cyl(.1, .42, b + .06, .11, .17, '#3a9bd6', T), cap([.18, .46, b + .2], [.34 + t, .54, b + .14 - t], .025, '#3a9bd6', T), cap([.18, .36, b + .24], [-.04, .36, b + .24], .015, '#3d8f84', T)); }
     if (o.pose === 'pad') p.push(box(-.09, .3, b + .22, .18, .07, .045, '#2c2a30', { ...T, r: .02 }), ell(.05, .32, b + .27, .015, .01, .01, '#e2453c', T));
+    if (o.pose === 'load') { const y = o.a ? .5 : .38, z = o.a ? b + .2 : b + .1; p.push(ell(0, y, z, .15, .1, .09, '#e9eef5', T), ell(-.07, y + .03, z + .06, .08, .07, .06, '#8fb4dd', T), ell(.08, y + .02, z + .05, .07, .07, .06, '#e88a93', T)); }
+    if (o.pose === 'pick' && !o.a) p.push(ell(.13, .39, b + .15, .075, .065, .065, '#f6efe0', T));      // 주운 휴지 뭉치
+    if (o.pose === 'dig' && o.a) p.push(ell(-.16, .42, b + .42, .045, .045, .04, '#f4dc7a', T), ell(.17, .4, b + .34, .035, .035, .035, '#8fb4dd', T));      // 튀어나오는 잡동사니
+    if (o.pose === 'fold') { if (o.a) p.push(box(-.13, .36, b + .13, .26, .1, .08, '#8fb4dd', { ...T, r: .02 })); else p.push(box(-.24, .34, b + .06, .48, .04, .3, '#8fb4dd', { ...T, r: .02 })); }
+    if (o.pose === 'plunge') { const z = o.a ? .1 : .28; p.push(cap([0, .4, z + .06], [0, .34, z + .62], .02, '#c99a64', T), cone([0, .41, z + .07], [0, .42, z - .05], .05, .12, '#c94f5c', T)); }
+    if (o.pose === 'swat') p.push(o.a ? box(.05, .42, b - .1, .14, .24, .045, '#e2705a', { ...T, r: .02 }) : box(.18, .02, b + .72, .14, .06, .24, '#e2705a', { ...T, r: .02 }));      // 슬리퍼
+    if (o.pose === 'spray') { const x = o.a ? .24 : .04; p.push(cyl(x, .46, b + .24, .05, .2, '#4f9a7f', T), cyl(x, .46, b + .44, .028, .04, '#2c2a30', T), ell(x, .62, b + .44, .05, .06, .045, '#f4f8fb', T), ell(x + .05, .76, b + .42, .075, .075, .065, '#f4f8fb', T)); }
+    if (o.pose === 'douse') { p.push(cyl(-.12, .36, b - .06, .08, .3, '#e2453c', T), cyl(-.12, .36, b + .24, .03, .05, '#2c2a30', T), cap([-.12, .37, b + .28], [.1, .47, b + .27], .018, '#2c2a30', T)); for (const [x, y, z, r] of o.a ? [[.1, .6, .27, .055], [.06, .75, .22, .08], [.16, .88, .16, .09]] : [[.1, .62, .27, .06], [.15, .77, .22, .075], [.05, .9, .15, .095]]) p.push(ell(x, y, b + z, r, r, r * .85, '#f8fbff', T)); }
     if (o.pose === 'work') { const x = o.a ? .16 : -.16; p.push(cap([0, .3, b + .38], [x, .5, .06], .018, '#c99a64', T), ell(x, .52, .045, .13, .07, .05, '#cfe3ea', T)); }
   }
   // 머리
@@ -6421,7 +6493,7 @@ const stamp = (c, s, x, y, cv = s.cv) => c.drawImage(cv, x + s.x0 / (s.res || RE
 
 // ───────── 주문서 ─────────
 // 새 동작: [한 장면 길이(ms), 다른 그림을 빌려 쓸 때 그 이름]. punch는 싸우기 그림의 때리는 두 장면
-const ANIM = { sing: [320], drink: [800], brush: [140], wash: [220], water: [650], feed: [380], pad: [170], flex: [520], punch: [210, 'fight'] };
+const ANIM = { sing: [320], drink: [800], brush: [140], wash: [220], water: [650], feed: [380], pad: [170], flex: [520], punch: [210, 'fight'], load: [420], press: [450], pick: [380], dig: [170], fold: [480], plunge: [260], swat: [300], spray: [260], pet: [330], douse: [150] };      /* load부터: 빗자루질 대신 새로 만든 동작 (사용자 요청) */
 const itemState = f => f.kind === 'ksink' ? (f.dishes >= SINK_FULL ? 2 : +(f.dishes > 0)) : f.kind === 'bin' ? +(f.fill >= BIN_MAX) : f.kind === 'aquarium' ? +!!f.dead : f.kind === 'plant' ? +!!f.dry : f.kind === 'lamp' ? +!!(f.on && !cut('power')) : f.kind === 'treadmill' ? +!!f.rack : f.kind === 'washer' ? +(f.run > G.T) : f.kind === 'bathtub' ? +(f.used[0] !== null && f.used[0] !== undefined) : f.kind === 'robot' ? +!!(G.robot && G.robot.on) : f.kind === 'bed' ? f.used.reduce((a, u, i) => a + (u !== null && u !== undefined ? 1 << i : 0), 0) : f.kind === 'fridge' ? +!!f.spoiled : f.kind === 'stove' ? (f.on ? 1 : f.meals ? 2 : 0) : 0;
 const memo = new Map();
 function qThing(kind, lux, st = 0, k = 0, w = 0, d = 0) { const key = [kind, lux, st, k, w, d].join(); let q = memo.get(key); if (!q) memo.set(key, q = { t: 'thing', kind, lux, st, k, w, d }); return q; }
@@ -7296,12 +7368,12 @@ const Rank = (() => {
     await call(api(':commit'), { writes: ['/best/' + me.uid, ...(old.weeks || []).map(w => `/weeks/${w}/r/${me.uid}`)].map(p => ({ delete: root() + p })) }, me.token);
     set(ID, { ...old, weeks: [] }); set(NICK, null);
   }
-  const can = r => !G.usedAdmin && Math.abs(r.week) <= MAX;
+  const can = r => !r.admin && Math.abs(r.week) <= MAX;
   // 점수 화면의 '랭킹에 올리기' 칸. 올리거나 '올리지 않고 넘어가기'를 눌러야 넘어감 (사용자 요청)
   function card(r) {
     const box = el('div', 'rkask'), title = 'nk_' + r.nick;
     const msg = (id, v) => { note.replaceChildren(el('span', '', id, v)); }, note = el('p', 'rknote');
-    if (G.usedAdmin) { box.append(el('p', '', 'rk_admin'), button('rkview', 'rk_view', open)); return [box]; }
+    if (r.admin) { box.append(el('p', '', 'rk_admin'), button('rkview', 'rk_view', open)); return [box]; }
     if (Math.abs(r.week) > MAX) { box.append(el('p', '', 'rk_toobig'), button('rkview', 'rk_view', open)); return [box]; }
     const line = scRow('me', 'sc_nick_q', { b: t(title) }, r.week), i = el('input'), b = button('big', 'rk_send', go), v = button('rkview', 'rk_view', open), no = button('', 'rk_skip', () => $('modalOk').click()); i.type = 'text'; i.maxLength = 10; i.value = get(NICK) || ''; i.placeholder = t('rk_nick'); i.setAttribute('aria-label', t('rk_nick')); i.autocomplete = 'off';
     async function go() {
@@ -8077,7 +8149,7 @@ G.offer = (s, ids) => {
 };
 
 // 관리자 모드: 비밀번호를 맞히면 욕구·기분·돈을 숫자로 맞출 수 있음 (열려 있는 동안 시간 멈춤)
-const ADMIN_PW = '1234', ADMIN_FREE = '0114';      // 1234로 열면 전국 랭킹에 못 올리고, 0114로 열면 올릴 수 있음 (사용자 요청)
+const ADMIN_PW = '1234', ADMIN_FREE = '0114';      // 1234로 열면 전국 그 채점 주기의 점수를 랭킹에 못 올리고, 0114로 열면 올릴 수 있음 (사용자 요청)
 put('btnAdmin', 'u_admin');
 // ☰ 게임 방법: 항목을 골라 읽음. 열려 있는 동안 시간 멈춤 (사용자 요청)
 const HELP = ['ctrl', 'keys', 'needs', 'job', 'bill', 'event', 'buy', 'score'];
@@ -8127,9 +8199,11 @@ $('btnAdmin').onclick = () => {
   const pw = el('input'); pw.type = 'password'; pw.inputMode = 'numeric'; pw.autocomplete = 'off'; pw.setAttribute('aria-label', t('u_pw'));
   const msg = el('p', 'note', 'u_pw'), go = () => { if (pw.value === ADMIN_PW || pw.value === ADMIN_FREE) { G.usedAdmin = pw.value === ADMIN_PW; panel(); } else { msg.replaceChildren(el('span', 'bad', 'u_pwbad')); pw.value = ''; pw.focus(); } };
   pw.onkeydown = e => { if (e.key === 'Enter') go(); };
-  setSpeed(0); put('adminHead', 'u_admin'); $('adminBody').replaceChildren(msg, pw);
-  $('adminBtns').replaceChildren(button('big', 'u_pwok', go), button('', 'u_close', close));
-  box.hidden = false; pw.focus();
+  // 먼저 경고문 (사용자 요청) → 확인을 누르면 비밀번호
+  const ask = () => { $('adminBody').replaceChildren(msg, pw); $('adminBtns').replaceChildren(button('big', 'u_pwok', go), button('', 'u_close', close)); pw.focus(); };
+  setSpeed(0); put('adminHead', 'u_admin'); $('adminBody').replaceChildren(el('h3', 'awarn', 'u_admin_warn_t'), el('p', 'note', 'u_admin_warn'));
+  $('adminBtns').replaceChildren(button('big', 'u_ok', ask), button('', 'u_admin_no', close));
+  box.hidden = false; $('adminBtns').firstChild.focus();
   function panel() {
     const rows = [], bonds = [], val = {}, mood0 = {};
     const slider = (s, key, label, now, lo = 0) => { const r = el('label', 'arow'), v = el('b'), i = el('input'); i.type = 'range'; i.min = lo; i.max = 100; i.value = Math.round(now); v.textContent = i.value; i.oninput = () => v.textContent = i.value; val[s.i + key] = i; r.append(el('span', '', label), i, v); return r; };
