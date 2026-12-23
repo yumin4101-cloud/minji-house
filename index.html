@@ -421,7 +421,7 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 <div id="rank" hidden><div class="card"><h2 id="rankHead"></h2><div id="rankTabs"></div><div id="rankBody"></div><div class="pair" id="rankBtns"></div></div></div>
 <button id="btnMusicTitle" class="icon" hidden></button>
 
-<script>window.SHARE = true; window.VERSION = "v2026.12.23 10:57";</script>
+<script>window.SHARE = true; window.VERSION = "v2026.12.23 10:59";</script>
 <script>
 // 게임에 나오는 모든 글이 이 파일에 있습니다. 여기만 고치면 게임에 바로 반영됩니다.
 //
@@ -432,6 +432,10 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 const OK = true, NEW = false;
 
 const TEXT = {
+  a_stock: ["2077", OK, ["남은 식품 재고 확인"]],
+  ev_stock: ["2078", NEW, ["냉장고에 음식이 {n}개 남았습니다. {b}시간 안에 먹어야 해요. 그 뒤로는 음식이 아니라 생물이거든요."]],
+  ev_stock_none: ["2079", NEW, ["냉장고에 음식이 0개 남았습니다. 전기세만 열심히 먹고 있네요. 장을 보거나 배달을 시켜 보세요."]],
+  ev_stock_bad: ["2080", NEW, ["냉장고에 음식이 {n}개 있긴 한데 전부 상했습니다. 재고라기보다는 증거물에 가까워요."]],
   rk_ask_high: ["2076", OK, ["이번 점수를 전국에 공개할까요? 꽤 자랑할 만한데요?"]],
   rk_skip: ["2075", OK, ["올리지 않고 넘어가기"]],
   rk_head: ["2053", OK, ["전국 랭킹"]],
@@ -3991,6 +3995,7 @@ function menuFor(s, target) {
   if (f.kind === 'fridge') {
     if (f.spoiled) { add('a_trash', { id: 'trash', f }); add('a_eatSpoiled', { id: 'eatSpoiled', f }); }
     else { if (f.food) add('a_eat', { id: 'eat', f }); if (f.food && (hourOf() >= 22 || hourOf() < 4)) add('a_midnight', { id: 'midnight', f }); if (f.food <= 2 && G.money >= SHOP_COST) add('a_shop', { id: 'shop', f }); }
+    out.push({ label: 'a_stock', act: { id: 'stock' }, now: () => G.notify(!f.food ? 'ev_stock_none' : f.spoiled ? 'ev_stock_bad' : 'ev_stock', { n: f.food, b: Math.max(1, Math.ceil((f.spoilAt - G.T) / 60)) }) });      /* 남은 식품 재고 확인 (사용자 요청): 바로 위 알림으로 */
   }
   if (f.kind === 'stove') { if (f.meals) add('a_eatMeal', { id: 'eatMeal', f }); if (cookable(s)) add('a_cook', { id: 'cook', f }); }
   if (f.kind === 'table') { const fr = byKind('fridge').find(q => q.food && !q.spoiled); if (fr) add('a_eat', { id: 'eat', f: fr }); }
@@ -7243,7 +7248,7 @@ const Sound = (() => {
 const RANK_DB = { projectId: 'untitled-house-rank', apiKey: 'AIzaSyA2wzyuZjlPk1TVAEcyT76m3Dr2PSM1_-I' };
 const Rank = (() => {
   const MAX = 5000, ID = 'rankId', NICK = 'rankNick', LIMIT = 50;
-  const on = () => !!(RANK_DB.projectId && RANK_DB.apiKey && (window.SHARE || window.RANK_TEST));      // 만드는 중인 버전에서는 끔 (시험 기록이 섞이지 않게)
+  const see = () => !!(RANK_DB.projectId && RANK_DB.apiKey), on = () => see() && !!(window.SHARE || window.RANK_TEST);      // 보기는 늘 되고, 올리기는 만드는 중인 버전에서는 끔 (시험 기록이 섞이지 않게)
   const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const root = () => `projects/${RANK_DB.projectId}/databases/(default)/documents`, api = path => `https://firestore.googleapis.com/v1/${root()}${path}`;
   // 이번 주: 실제 달력으로 월요일부터 (한국 시간)
@@ -7328,7 +7333,7 @@ const Rank = (() => {
     }
     $('rankBtns').replaceChildren(button('big', 'u_close', close)); box.hidden = false; show('week');
   }
-  return { on, can, card, open, nickBad, nickOf, weekKey };
+  return { on, see, can, card, open, nickBad, nickOf, weekKey };
 })();
 
 </script>
@@ -7645,7 +7650,7 @@ function homeScreen(d) {
   const main = () => {
     if (d) info.textContent = Math.floor(G.T / 1440) + 1 + t('u_day') + ' · ' + won(G.money); else say('u_nohouse');
     foot.replaceChildren(...(d ? [button('big', 'u_continue', leave(() => enter(false))), button('', 'u_new', ask)] : [button('big', 'u_new', leave(freshCreate))]));
-    files.replaceChildren(...(d ? [button('', 'u_filesave', () => Save.download())] : []), button('', 'u_fileload', open)); rk.replaceChildren(...(rankOn() ? [button('rkview', 'rk_view', Rank.open)] : []));
+    files.replaceChildren(...(d ? [button('', 'u_filesave', () => Save.download())] : []), button('', 'u_fileload', open)); rk.replaceChildren(...(typeof Rank !== 'undefined' && Rank.see() ? [button('rkview', 'rk_view', Rank.open)] : []));
   }, ask = () => {
     rk.replaceChildren();
     { const all = TEXT.u_newask[2], l = G.sims.length === 2 ? all : all.filter(x => !x.includes('두 사람')); info.textContent = pick(l.length ? l : all); } files.replaceChildren();
