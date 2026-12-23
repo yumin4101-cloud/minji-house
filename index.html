@@ -428,7 +428,7 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 <div id="rank" hidden><div class="card"><h2 id="rankHead"></h2><div id="rankTabs"></div><div id="rankBody"></div><div class="pair" id="rankBtns"></div></div></div>
 <button id="btnMusicTitle" class="icon" hidden></button>
 
-<script>window.SHARE = true; window.VERSION = "v2026.12.23 14:16";</script>
+<script>window.SHARE = true; window.VERSION = "v2026.12.23 14:21";</script>
 <script>
 // 게임에 나오는 모든 글이 이 파일에 있습니다. 여기만 고치면 게임에 바로 반영됩니다.
 //
@@ -2351,7 +2351,7 @@ const TEXT = {
   ev_cheat_seen: ['1720', OK, ['{c}이(가) {a}와(과) {b}이(가) 붙어 있는 걸 봤습니다. 친구라더니요. 오늘 밤은 소파 신세예요.']],
   u_admin_run: ['1721', OK, ['가출시키기']],
   ev_strike_warn: ["1722", OK, ["{a}의 인내심이 바닥났습니다. 6시간 안에 기분을 풀어 주지 않으면 파업에 들어갑니다. 피켓은 이미 만들었어요.", "{a}이(가) 파업을 예고했습니다. 요구 사항은 '행복'이래요. 협상 시한은 6시간입니다.", "{a}이(가) 머리띠를 꺼냈습니다. 패션이 아니에요. 6시간 안에 기분을 풀어 주지 않으면 파업입니다.", "{a}이(가) 구호를 연습하고 있습니다. 아직은 작은 목소리예요. 6시간 뒤에는 온 집에 들릴 겁니다.", "{a}의 노사 협의가 결렬 직전입니다. 노도 {a}, 사도 당신이에요. 6시간 안에 기분을 풀어 주세요."]],
-  ev_strike_start: ["2087", OK, ["{a}이(가) 파업을 선언했습니다. 앞으로 10시간 동안은 시키는 일을 안 할 거예요. 노조는 1인입니다."]],
+  ev_strike_start: ["2227", NEW, ["{a}이(가) 파업을 선언했습니다. 앞으로 6시간 동안은 시키는 일을 안 할 거예요. 노조는 1인입니다."]],
   ev_strike_end: ['1724', OK, ['{a}의 파업이 끝났습니다. 다시 말을 듣기로 했어요. 당분간은요.']],
   ev_strike_calm: ['1725', OK, ['{a}의 기분이 조금 나아졌습니다. 파업은 일단 보류예요.']],
   ev_job_tip: ['1726', OK, ['{a}이(가) 하루째 놀고 있습니다. 컴퓨터로 일자리를 찾아보는 건 어때요? 월세는 기다려 주지 않거든요.']],
@@ -3908,8 +3908,8 @@ const achGoal = job => RANKS[Math.min(job.rank || 0, RANK_TOP - 1)].ach;
 const rankName = job => t(job.rank ? 'job_' + job.id + '_' + job.rank : 'job_' + job.id);
 const dayPay = job => Math.round(JOBS[job.id].pay * RANK_PAY[job.rank || 0]);
 const STRIKE = 7;      // 기분이 이 밑이면 파업 경고 (사용자 요청으로 15→7, 덜 일어나게)
-// 파업 (사용자 요청: 난이도 낮춤): 기분이 STRIKE 밑으로 가면 경고 → 6시간 뒤에도 그대로면 파업 10시간 (사용자 요청: 12 → 10) → 끝나면 하루는 다시 안 함 (사용자 요청: 6시간 → 하루)
-const STRIKE_WAIT = 360, STRIKE_LONG = 600, STRIKE_REST = 1440;
+// 파업 (사용자 요청: 난이도 낮춤): 기분이 STRIKE 밑으로 가면 경고 → 6시간 뒤에도 그대로면 파업 6시간 (사용자 요청: 12 → 10 → 6) → 끝나면 하루는 다시 안 함 (사용자 요청: 6시간 → 하루)
+const STRIKE_WAIT = 360, STRIKE_LONG = 360, STRIKE_REST = 1440;
 // 파업 중에는 욕구 채우는 일을 30% 빠르게 (사용자 요청): 같은 양을 채우는 데 걸리는 시간이 줄어듦. 걸어가는 속도는 그대로
 const STRIKE_FAST = new Set(['eat', 'eatMeal', 'eatSpoiled', 'midnight', 'toilet', 'toiletphone', 'shower', 'cold', 'cry', 'bath', 'washface', 'hands', 'brush', 'sleep', 'nap', 'sit', 'mchair', 'coffee', 'surf', 'game', 'video', 'read', 'selfhelp', 'comic', 'sing', 'console', 'run', 'punch', 'catplay', 'washsit', 'fishwatch', 'stargaze']);
 const strikeK = s => onStrike(s) && s.cur && STRIKE_FAST.has(s.cur.id) && (s.at || s.pose !== 'walk') ? 1.3 : 1;
@@ -4951,7 +4951,7 @@ function awaken() {
   const s = anyOf(home().filter(q => !q.asleep && !q.awakeAt && !(q.cur && q.cur.forced))); if (!s) return false;
   s.awakeAt = G.T + 720; force(s, 'awaken'); return true;
 }
-// ───── 가출 (사용자 요청): 기분 15 밑으로 24시간 (사용자 요청으로 20·18시간에서 까다롭게) → 2시간 짐 싸기(예고, 좋게 지내거나 기분이 풀리면 안 나감) → 나감 ─────
+// ───── 가출 (사용자 요청): 기분 15 밑으로 36시간 (사용자 요청) → 2시간 짐 싸기(예고, 좋게 지내거나 기분이 풀리면 안 나감) → 나감 ─────
 function startRunaway(s, why) {
   if (G.sims.some(q => q.run) || s.away) return false;
   s.run = { phase: 'pack', until: G.T + 120, why, m0: moodOf(s) }; force(s, 'pack');
@@ -4964,7 +4964,7 @@ function runawayTick(dt) {
     if (!r) {
       if (s.away || s.asleep) continue; const m = moodOf(s);
       s.lowT = m < 15 ? (s.lowT || 0) + dt : m >= 40 ? Math.max(0, (s.lowT || 0) - dt * 2) : s.lowT || 0;
-      if (s.lowT >= 1440 && !(s.runCool > G.T)) startRunaway(s, 'mood');
+      if (s.lowT >= 2160 && !(s.runCool > G.T)) startRunaway(s, 'mood');
       continue;
     }
     if (r.phase === 'pack') {
@@ -7216,10 +7216,20 @@ function render(c, view, ui, now) {
   for (const v of visitors()) if (v.top) drawBubble(c, v, v.top[0], v.top[1] - 2, now, ui.mark);
   for (const s of G.sims) if (s.top) drawBubble(c, s, s.top[0], s.top[1] - (ui.sel === s ? 12 : 2) - (progOf(s) > 0 ? 9 : 0), now, ui.mark);
 }
-function pickAt(ui, x, y) {
+// 동물·벌레 누르기 (사용자 요청: 터치가 잘 안 됨): 몸 크기 그대로 잡고, 작게 보일 때도 손가락만큼은 넉넉하게 (pad = 화면 기준 여유). 가구에 가려도 눌림. 겹치면 가장 가까운 것, 사람이 먼저
+const CRIT_BOX = { roach: [9, 7, 1], capy: [25, 17, 5], cat: [17, 15, 3] };      // [가로 반, 세로 반, 위로 올림]
+function critterAt(x, y, pad) {
+  let best = null, bd = 1e9;
+  for (const { critter: q } of ui.hits) { if (!q || !q.hit || !G.critters.includes(q)) continue; const [a, b, up] = CRIT_BOX[q.kind] || CRIT_BOX.cat, dx = Math.abs(x - q.hit.x), dy = Math.abs(y - q.hit.y + up); if (dx < Math.max(a, pad) && dy < Math.max(b, pad)) { const d = Math.hypot(dx, dy); if (d < bd) { bd = d; best = q; } } }
+  return best;
+}
+function pickAt(ui, x, y, pad = 0) {
+  const q = pickRaw(ui, x, y), c = ui.buy || q.sim || q.visitor ? null : critterAt(x, y, pad); return c ? { critter: c } : q;
+}
+function pickRaw(ui, x, y) {
   for (let i = ui.hits.length - 1; i >= 0; i--) {
     const h = ui.hits[i];
-    if (h.critter && !ui.buy && h.critter.hit && Math.abs(x - h.critter.hit.x) < (h.critter.kind === 'roach' ? 12 : 20) && Math.abs(y - h.critter.hit.y) < 14) return { critter: h.critter };
+    if (h.critter && !ui.buy && h.critter.hit && Math.abs(x - h.critter.hit.x) < (CRIT_BOX[h.critter.kind] || CRIT_BOX.cat)[0] && Math.abs(y - h.critter.hit.y) < 14) return { critter: h.critter };
     if (h.visitor && !ui.buy && h.visitor.hit && Math.abs(x - h.visitor.hit.x) < 14 && Math.abs(y - h.visitor.hit.y) < 30) return { visitor: h.visitor };
     if (h.sim && !ui.buy && Math.abs(x - h.sim.hit.x) < 14 && Math.abs(y - h.sim.hit.y) < (h.sim.pose === 'lie' || h.sim.pose === 'floor' ? 16 : 30)) return { sim: h.sim };
     if (h.item) { const m = h.m, a = Math.round((x - h.ox) * RES) - m.x0, b = Math.round((y - h.oy) * RES) - m.y0; if (a >= 0 && b >= 0 && a < m.w && b < m.h && m.px[(b * m.w + a) * 4 + 3] > 40) return { item: h.item }; }
@@ -8171,6 +8181,7 @@ function fit() {
 const world = e => [(e.clientX - view.x) / view.zoom, (e.clientY - view.y) / view.zoom];
 // 누른 곳의 바닥 좌표 (시점 회전을 되돌려서 세상 좌표로)
 const gridAt = e => { const [x, y] = world(e); return IRX((x / (TW / 2) + y / (TH / 2)) / 2, (y / (TH / 2) - x / (TW / 2)) / 2); };
+const padOf = e => (e.pointerType === 'mouse' ? 12 : 24) / view.zoom;      // 동물·벌레를 누를 때 봐주는 여유 (손가락은 더 넉넉히)
 let drag = null, pinch = null; const fingers = new Map();
 // 두 손가락: 벌리면 확대, 오므리면 축소, 같이 밀면 이동
 function twoFingers() { const [a, b] = [...fingers.values()]; return { d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
@@ -8183,7 +8194,7 @@ function liftFinger(e) {
 }
 cv.onpointerdown = e => { $('tip').hidden = true; fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (fingers.size > 1) { cv.setPointerCapture(e.pointerId); closeMenu(); ui.paint = null; return startPinch(); }
   if (ui.buy && ui.wall && G.started) { const c0 = cornerAt(e); if (c0) { cv.setPointerCapture(e.pointerId); ui.paint = { c0, ed0: edgeAt(e), line: [], before: roomSig(), um: undoMark() }; drag = null; return; } }      /* 모서리를 누르고 끌면 그 줄로 벽 (사용자 요청: 가로·세로 고르기 어려움) */
-  drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, far: false }; cv.setPointerCapture(e.pointerId); };
+  drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, far: false, critter: G.started && !ui.buy ? pickAt(ui, ...world(e), padOf(e)).critter : null }; cv.setPointerCapture(e.pointerId); };      /* 누른 순간의 동물·벌레를 기억: 떼는 사이에 도망가도 눌림 */
 cv.onpointermove = e => {
   if (fingers.has(e.pointerId)) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (ui.paint) { const c1 = cornerAt(e) || ui.paint.c0; ui.paint.line = wallLine(ui.paint.c0, c1); ui.wallHover = ui.paint.line.length ? null : ui.paint.ed0; return; }
@@ -8192,7 +8203,7 @@ cv.onpointermove = e => {
   if (!G.started) return;
   if (ui.buy && ui.wall) { ui.wallHover = edgeAt(e); cv.style.cursor = ui.wallHover ? 'crosshair' : 'default'; }
   else if (ui.ghost && !ui.ghost.pinned) moveGhost(e);
-  else if (ui.hits.length) { const q = pickAt(ui, ...world(e)); cv.style.cursor = q.item || q.mess || (q.critter && !ui.buy) || (q.visitor && !ui.buy) || (q.mail && G.debt) || (q.sim && !ui.buy) ? 'pointer' : 'default'; }
+  else if (ui.hits.length) { const q = pickAt(ui, ...world(e), padOf(e)); cv.style.cursor = q.item || q.mess || (q.critter && !ui.buy) || (q.visitor && !ui.buy) || (q.mail && G.debt) || (q.sim && !ui.buy) ? 'pointer' : 'default'; }
 };
 // ───── 벽 세우기 (사용자 요청) ─────
 const WALL_COST = 20000, DOOR_COST = 40000, WRECK_COST = 5000;
@@ -8254,10 +8265,11 @@ cv.onpointerup = e => {
     const act = list.every(ed => edgeHas(ed, ui.wall)) ? 'off' : 'on', done = new Set(); let n = 0; for (const ed of list) n += applyEdge(ed, act, done);
     if (n) { undoPush(p.um); rebuildWalls(); layoutChanged(); wallsDone(p.before); shopTools(); } return; }
   if (liftFinger(e)) return;
-  const far = drag && drag.far; drag = null; if (far || !G.started) return;
+  const far = drag && drag.far, was = drag && drag.critter; drag = null; if (far || !G.started) return;
   if (ui.ghost) { moveGhost(e); ui.ghost.pinned = true; Sound.play('click'); return shopTools(); }
-  if (!$('menu').hidden) return closeMenu();
-  const q = pickAt(ui, ...world(e));
+  const hot = was && G.critters.includes(was) ? was : null;
+  if (!$('menu').hidden) { closeMenu(); if (!hot) return; }      /* 메뉴가 열려 있어도 동물·벌레는 한 번에 눌림 */
+  const q = hot ? { critter: hot } : pickAt(ui, ...world(e), padOf(e));
   if (ui.buy) { ui.picked = q.item || null; info(q.item ? 'd_' + q.item.kind : null); return shopTools(); }
   if (q.sim || q.visitor || q.critter || q.item || q.mess || q.tile || q.mail) openMenu(q, e.clientX, e.clientY);
 };
