@@ -428,7 +428,7 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 <div id="rank" hidden><div class="card"><h2 id="rankHead"></h2><div id="rankTabs"></div><div id="rankBody"></div><div class="pair" id="rankBtns"></div></div></div>
 <button id="btnMusicTitle" class="icon" hidden></button>
 
-<script>window.SHARE = true; window.VERSION = "v2026.12.23 13:10";</script>
+<script>window.SHARE = true; window.VERSION = "v2026.12.23 13:22";</script>
 <script>
 // 게임에 나오는 모든 글이 이 파일에 있습니다. 여기만 고치면 게임에 바로 반영됩니다.
 //
@@ -439,8 +439,39 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 const OK = true, NEW = false;
 
 const TEXT = {
-  ev_adult_cook: ["2187", NEW, ["{a}와(과) {b}은(는) 요리하다 말고 어른의 대화를 나눴습니다. 음식은 새까맣게 탔어요. 뜨거운 게 냄비만은 아니었나 봐요.", "{b}의 요리를 {a}이(가) 방해했습니다. …그것도 어른의 대화로요. 음식은 쓰레기가 됐지만, 두 분 다 배고파 보이진 않네요."]],
-  ev_adult_bath: ["2186", NEW, ["{a}와(과) {b}은(는) 욕조에서 어른의 대화를 나눴습니다. 물이 절반은 밖으로 나갔어요. 배수구는 전부 지켜봤고요.", "{a}와(과) {b}은(는) 욕조에서 어른의 대화를 나눴습니다. 1인용 욕조라는 건 제조사 생각이고요."]],
+  love_yes__out: ["2188", OK, ["{a}와(과) {b}은(는) 연인이 되었습니다. 사는 집이 다르니 싸워도 도망갈 곳이 있네요.", "{a}의 고백이 통했습니다! {b}은(는) 아직 {a}의 코 고는 소리를 모르거든요."]],
+  love_no__out: ["2189", OK, ["{a}은(는) {b}에게 차였습니다. 다행히 같은 집에 살지는 않아요. 울 화장실은 확보했습니다.", "{a}은(는) {b}에게 차였습니다. {b}은(는) 친구로 지내자고 했어요. 신발을 신으면서요."]],
+  love_secret__out: ["2190", OK, ["{a}와(과) {b}은(는) 몰래 연인이 되었습니다. {c}만 모르면 됩니다. 사는 집이 다르다는 게 이렇게 든든할 줄이야."]],
+  marry__out: ["2191", OK, ["{a}와(과) {b}은(는) 결혼했습니다! 고지서를 같이 볼 사람이 한 명 늘었네요.", "{a}와(과) {b}은(는) 결혼했습니다! 하객들은 신랑 신부보다 갈비탕을 더 오래 봤어요."]],
+  breakup__out: ["2192", OK, ["{a}와(과) {b}은(는) 헤어졌습니다. {b}은(는) 칫솔을 챙겨서 나갔어요. {a}의 것도요."]],
+  divorce__out: ["2193", OK, ["{a}와(과) {b}은(는) 이혼했습니다. 따로 살았으니 나눌 살림도 없네요. 서류만 나눠 가졌습니다."]],
+  breakup__text: ["2194", OK, ["{b}에게서 문자가 왔습니다. \"우리 그만하자.\" {a}은(는) 답장을 세 시간 동안 썼다 지웠습니다. 결국 보낸 건 'ㅇㅇ'이에요."]],
+  divorce__text: ["2195", OK, ["{b}에게서 등기 우편이 왔습니다. 이혼 서류네요. {a}은(는) 배우자 얼굴보다 집배원 얼굴을 더 자주 봤으니, 할 말은 없습니다."]],
+  ev_secret_over: ["2196", OK, ["{a}와(과) {b}의 비밀 연애가 조용히 끝났습니다. 아무도 몰랐으니 위로해 줄 사람도 없네요."]],
+  ev_propose_wait: ["2197", OK, ["{b}이(가) 생각할 시간을 달라고 했습니다. {a}은(는) 반지를 도로 주머니에 넣었어요. 환불 기한이 언제까지였더라…?"]],
+  ev_propose_no: ["2198", OK, ["{b}이(가) {a}의 청혼을 거절했습니다. 반지는 중고로 올리면 됩니다. '미개봉'이라고 쓸 수 있겠네요."]],
+  ev_marry_soon: ["2199", OK, ["{b}이(가) 곧 짐을 싸서 이사 옵니다. 침대가 모자라면 지금 사 두세요. 첫날밤을 바닥에서 보내게 할 순 없잖아요."]],
+  ev_marry_apart: ["2200", OK, ["{a}와(과) {b}은(는) 당분간 따로 살기로 했습니다. 집에 네 명이 꽉 찼거든요. 사실 이게 오래가는 비결일지도 몰라요."]],
+  ev_movein: ["2201", OK, ["{b}이(가) 짐보따리를 메고 이사 왔습니다! 이제 {b}의 끼니와 화장실도 전부 당신 책임이에요. 축하드립니다."]],
+  ev_movein_good: ["2202", OK, ["{b}의 짐에서 {c}이 나왔습니다. 모아 둔 돈이래요. 결혼 참 잘하셨습니다."]],
+  ev_movein_bad: ["2203", OK, ["{b}의 짐에서 {c}짜리 고지서가 나왔습니다. 부부는 뭐든 나누는 거래요. 빚도요."]],
+  ev_movein_none: ["2204", OK, ["{b}의 짐을 풀어 보니 양말만 서른 켤레입니다. 짝이 맞는 건 없었어요."]],
+  ev_cheat_seen_out: ["2205", OK, ["놀러 온 {c}이(가) {a}와(과) {b}이(가) 붙어 있는 걸 봤습니다. 빈손으로 와서 상처만 들고 가네요."]],
+  a_askmove: ["2206", OK, ["배우자에게 같이 살자고 하기!"]],
+  ev_askmove_ok: ["2207", OK, ["{b}이(가) 전화를 끊기도 전에 짐을 싸기 시작했습니다. 두 시간 뒤면 도착한대요."]],
+  ev_askmove_wait: ["2208", OK, ["{b}이(가) 다음에 얘기하자고 했습니다. 혼자 쓰는 화장실은 포기하기가 어렵죠."]],
+  et_spousein: ["2209", OK, ["빈자리"]],
+  ev_spousein: ["2210", OK, ["{c}이(가) 떠나고 집에 빈자리가 생겼습니다. 소식을 들은 {a}의 배우자 {b}이(가) 짐보따리를 들고 문 앞에 서 있네요. 조문하러 온 것치고는 너무 활짝 웃고 있습니다. 들어와 살게 할까요?"]],
+  c_spousein_yes: ["2211", OK, ["어서 와요!"]],
+  c_spousein_no: ["2212", OK, ["아직은 좀…"]],
+  ev_spousein_no_good: ["2213", OK, ["{b}이(가) 고개를 끄덕였습니다. \"내가 너무 빨랐지?\" 보따리에서 반찬통만 꺼내 주고 돌아갔어요."]],
+  ev_spousein_no_bad: ["2214", OK, ["{b}이(가) 웃는 얼굴 그대로 돌아갔습니다. 웃는 얼굴 그대로요. {a}은(는) 오늘 밤 잠이 안 올 것 같습니다."]],
+  ev_spousein_no_none: ["2215", OK, ["{b}이(가) 보따리를 도로 메고 돌아갔습니다. 버스비만 왕복으로 들었네요."]],
+  m_newlywed: ["2216", OK, ["신혼"]],
+  md_newlywed: ["2216", OK, ["아직은 양말을 뒤집어 벗어 놓은 것도 귀여워 보여요. 아직은요."]],
+  u_apart: ["2217", OK, ["따로 사는 중"]],
+  ev_adult_cook: ["2187", OK, ["{a}와(과) {b}은(는) 요리하다 말고 어른의 대화를 나눴습니다. 음식은 새까맣게 탔어요. 뜨거운 게 냄비만은 아니었나 봐요.", "{b}의 요리를 {a}이(가) 방해했습니다. …그것도 어른의 대화로요. 음식은 쓰레기가 됐지만, 두 분 다 배고파 보이진 않네요."]],
+  ev_adult_bath: ["2186", OK, ["{a}와(과) {b}은(는) 욕조에서 어른의 대화를 나눴습니다. 물이 절반은 밖으로 나갔어요. 배수구는 전부 지켜봤고요.", "{a}와(과) {b}은(는) 욕조에서 어른의 대화를 나눴습니다. 1인용 욕조라는 건 제조사 생각이고요."]],
   tip_dirty: ["2181", OK, ["집에 버려진 쓰레기가 많으면 건강이 나빠집니다. 먼지 많은 집에서는 누구나가 감기에 걸리죠."]],
   tip_trap: ["2180", OK, ["내맘대로 점수에 기분이 나쁘신가요? 뭐 어쩌라구요! 내 맘이에요."]],
   tip_rep: ["2179", OK, ["평판 관리는 중요합니다. 인간은 사회적 동물이니까요."]],
@@ -2629,6 +2660,7 @@ const KINDS = {
 
 // 무드렛: [기분, 지속 시간(시간)]. 지속 시간이 0이면 상태가 풀릴 때까지.
 const MOOD = {
+  newlywed: [25, 24],
   meal: [30, 6], cried: [20, 4], love: [25, 0], slept: [20, 8],
   house: [-30, 0], body: [-20, 0], cold: [-20, 3], floor: [-30, 24], sick: [-40, 0], dumped: [-75, 12], broke: [-105, 18], divorced: [-135, 18], fired: [-80, 72], grief: [-100, 168],
   talk: [12, 4], awkward: [-8, 2], fight: [-45, 8], vent: [12, 3], shame: [-30, 6],
@@ -2695,13 +2727,18 @@ const outSide = (a, b) => { const v = a.outId ? a : b.outId ? b : null; return v
 // 두 사람 사이. 친구와는 아는 사람 목록에 적힌 값을 보여 줌
 function pr(a, b) {
   if (!a || !b || a === b || a.nobody || b.nobody) return { rel: 0, rom: 0, status: 'mate', bond: null, angry: 0, sofa: -1 };
-  const q = outSide(a, b); if (q) return { rel: q.p ? q.p.rel[q.s.i] || 0 : 0, rom: q.p ? q.p.rom[q.s.i] || 0 : 0, status: 'mate', bond: null, angry: 0, sofa: -1 };
+  const q = outSide(a, b); if (q) return { rel: q.p ? q.p.rel[q.s.i] || 0 : 0, rom: q.p ? q.p.rom[q.s.i] || 0 : 0, get status() { return q.p && q.p.st && q.p.st[q.s.i] || 'mate'; }, set status(v) { if (q.p) (q.p.st = q.p.st || {})[q.s.i] = v; }, bond: null, angry: 0, sofa: -1 };
   if (a.i > 9 || b.i > 9) return { rel: 0, rom: 0, status: 'mate', bond: null, angry: 0, sofa: -1 };
   const k = pairKey(a.i, b.i); return G.pairs[k] || (G.pairs[k] = newPair());
 }
 const mates = s => G.sims.filter(q => q !== s && !q.dead);                     // 같이 사는 사람들 (살아 있는)
 const freeMate = q => !q.away && !q.asleep && !(q.cur && q.cur.forced);
 const sweets = s => mates(s).filter(q => inLove(s, q));                         // 연인이나 배우자
+// 집 밖에 사는 연인·배우자 (사용자 요청). outSt = 그 사람과 식구 s의 상태
+const outSt = (p, s) => p.st && p.st[s.i] || 'mate';
+const outLoves = s => s.outId || s.nobody ? [] : (G.outs || []).filter(p => LOVE.includes(outSt(p, s)));
+const MAX_SIMS = 10, hasRoom = () => living().length < 4 && G.sims.length < MAX_SIMS;      /* 살아 있는 식구는 넷까지. 고인은 자리를 안 차지함 */
+const family = () => G.sims.length > 4 ? (living().length ? living() : G.sims.slice(0, 4)) : G.sims;      /* 화면에 나란히 그릴 사람들 */
 const pairsOf = () => { const l = G.sims.filter(q => !q.dead), out = []; l.forEach((a, i) => l.slice(i + 1).forEach(b => out.push([a, b, pr(a, b)]))); return out; };
 // 상대 한 명: 깨어 있는 사람 → 집에 있는 사람 → 아무나. 여럿이면 무작위. 한 행동 안에서는 한 번만 부를 것
 const mateOf = (s, ok) => { const l = mates(s).filter(q => !ok || ok(q)); return l.length ? pick(l) : NOBODY; };
@@ -2978,6 +3015,7 @@ function fate(s) {
   for (const o of l) addMood(o, foe(o) ? 'relief' : 'grief');
   if (l.length) { const o = pick(l); const f = memorialHost(); if (f) { f.memorial = s.i; G.notify('ev_memorial', { a: s.name, b: o.name }); } }      /* 고인 흔적: 영정 사진 */
   if (!living().length) G.over = true;
+  for (const p of G.outs || []) if (living().some(q => outSt(p, q) === 'spouse')) p.room = { at: G.T + 180, c: s.name };      /* 따로 사는 배우자가 소식을 듣고 찾아옴 (사용자 요청) */
   if (typeof afterDeath === 'function') afterDeath(s);
 }
 // 입원: 8시간 병원에 다녀오고 병원비. 기운 회복
@@ -3014,7 +3052,7 @@ function meetPerson(met, o = {}) {
   const p = { id: (G.outId = (G.outId || 0) + 1), name: o.name || (pool.length ? pick(pool) : randName(look.sex)), look, met: OUT_MET.includes(met) ? met : 'guest', at: G.T, rel: {}, rom: {}, stage: {} };
   for (const s of G.sims) { p.rel[s.i] = o.by && o.by !== s ? 0 : o.rel != null ? o.rel : 15; p.rom[s.i] = 0; p.stage[s.i] = bondOf(p.rel[s.i]); }      // 만난 사람만 친밀도가 생기고, 다른 식구는 얼굴만 앎
   G.outs.push(p);
-  if (G.outs.length > OUT_MAX) { const drop = G.outs.slice().sort((a, b) => Math.max(...Object.values(a.rel).map(Math.abs)) - Math.max(...Object.values(b.rel).map(Math.abs)) || a.at - b.at)[0]; G.outs = G.outs.filter(q => q !== drop); }      // 너무 많으면 제일 데면데면한 사람부터 잊음
+  if (G.outs.length > OUT_MAX) { const drop = G.outs.filter(q => q !== p && !Object.values(q.st || {}).some(x => x !== 'ex')).sort((a, b) => Math.max(...Object.values(a.rel).map(Math.abs)) - Math.max(...Object.values(b.rel).map(Math.abs)) || a.at - b.at)[0]; G.outs = G.outs.filter(q => q !== drop); }      // 너무 많으면 제일 데면데면한 사람부터 잊음
   if (!o.quiet) G.notify('ev_out_meet', { a: o.by ? o.by.name : G.sims.filter(s => !s.dead).map(s => s.name).join('·'), b: p.name, c: t('om_' + p.met) });
   return p;
 }
@@ -3595,13 +3633,13 @@ const ACT = {
     if (!(yield* onPhone(s, a.f, 20))) return;
     const r = Math.random(), ok = r < .25 + curRelOf(p, s) / 300 + repOf(s) / 400 + .2, v = { a: s.name, b: p.name }, b = snap(), r0 = curRelOf(p, s), m0 = p.rom[s.i] || 0;
     const note = id => { const res = diff(b), dr = Math.round(curRelOf(p, s) - r0), dm = Math.round((p.rom[s.i] || 0) - m0), sg = n => (n > 0 ? '+' : '') + n; if (dr) res.unshift(['u_res_outrel', { a: p.name, n: sg(dr) }]); if (dm) res.splice(dr ? 1 : 0, 0, ['u_res_outrom', { a: p.name, n: sg(dm) }]); G.notify(id, v, false, { res, tip: null }); };      // 결과 줄에 관계 변화 (사용자 요청)
-    if (ok) { outChange(p, s, rnd(4, 9), Math.random() < .2 ? rnd(2, 5) : 0); addMood(s, 'talk'); note('ev_callfriend_good'); }
+    if (ok) { outChange(p, s, rnd(4, 9), outSt(p, s) !== 'mate' && outSt(p, s) !== 'ex' ? rnd(4, 7) : Math.random() < .2 ? rnd(2, 5) : 0); addMood(s, 'talk'); note('ev_callfriend_good'); }
     else if (r < .85) { outChange(p, s, -rnd(3, 7)); addMood(s, 'awkward'); note('ev_callfriend_bad'); } else say(s, 's_callfriend_none', v);
   },
   invite: function* (s, a) {      // 친구 초대 (사용자 요청)
     const p = outById(a.pid); if (!p || G.visitor || G.reaper) return think(s, '❓');
     if (!(yield* onPhone(s, a.f, 8))) return;
-    if (Math.random() < .2 + curRelOf(p, s) / 150 + repOf(s) / 250) inviteCome(p, s); else { outChange(p, s, -2); G.notify('ev_invite_no', { a: s.name, b: p.name }); }
+    if (Math.random() < .2 + curRelOf(p, s) / 150 + repOf(s) / 250 + (LOVE.includes(outSt(p, s)) ? .4 : 0)) inviteCome(p, s); else { outChange(p, s, -2); G.notify('ev_invite_no', { a: s.name, b: p.name }); }
   },
 };
 const curRelOf = (p, s) => p.rel[s.i] || 0;
@@ -3615,11 +3653,13 @@ function friendAfter(s, a, v) {
 function cheatSeen(s, o, crowd = []) {
   for (const [me, you] of [[s, o], [o, s]]) {
     if (me.outId || me.nobody || me.dead) continue;
+    const gv = G.visitor, ov = gv && gv.outId && gv !== you && gv.go && !gv.asleep && LOVE.includes(pr(me, gv).status) ? gv : null;
+    if (ov && Math.random() < .5) { relChange(me, ov, -20); romChange(me, ov, -15); addMood(me, 'awkward'); think(ov, '💢', 2500); G.notify('ev_cheat_seen_out', { a: me.name, b: you.name, c: ov.name }); return; }      /* 놀러 온 밖의 연인이 봄 */
     const h = sweets(me).find(q => q !== you && !crowd.includes(q) && freeMate(q)); if (!h || Math.random() >= .5) continue;
     relChange(me, h, -20); romChange(me, h, -15); if (!you.outId) relChange(you, h, -10); addMood(h, 'betrayed3'); addMood(me, 'awkward'); think(h, '💢', 2500); G.notify('ev_cheat_seen', { a: me.name, b: you.name, c: h.name }); return;
   }
 }
-const SOCIAL_OUT = ['chat', 'joke', 'nonsense', 'comfort', 'gossip', 'insult', 'momjoke', 'fight', 'massage', 'tickle', 'armwrestle', 'flirt', 'hug', 'kiss'];      // 친구와 할 수 있는 것 (가족 전용인 고백·청혼·이별·청소 부탁 등은 뺌)
+const SOCIAL_OUT = ['chat', 'joke', 'nonsense', 'comfort', 'gossip', 'insult', 'momjoke', 'fight', 'massage', 'tickle', 'armwrestle', 'flirt', 'hug', 'kiss', 'confess', 'propose', 'break', 'divorce'];      // 친구와 할 수 있는 것 (가족 전용인 청소 부탁 등은 뺌). 고백·청혼·이별·이혼도 됨 (사용자 요청)
 const SHOW_OUT = { tickle: (p, s) => curRelOf(p, s) > 0, flirt: (p, s) => curRelOf(p, s) > -20, hug: (p, s) => (p.rom[s.i] || 0) >= 25 || curRelOf(p, s) >= 40, kiss: (p, s) => (p.rom[s.i] || 0) >= 50 };
 const ACT2 = {
   social: function* (s, a, o) {
@@ -4045,9 +4085,77 @@ const loveOk = (s, o) => pr(s, o).rel > -20;
 const secretsOf = () => pairsOf().filter(([, , d]) => d.status === 'secret').sort((x, y) => y[2].rom - x[2].rom);
 function openSecret(ex) {
   for (const [a, b, d] of secretsOf()) {
-    if (sweets(a).length || sweets(b).length) continue;
+    if (sweets(a).length || sweets(b).length || outLoves(a).length || outLoves(b).length) continue;
     d.status = 'lover'; const c = ex && ex.find(q => q !== a && q !== b), me = c && (ex.includes(a) ? a : b);
     if (c && ex.includes(me)) G.notify('ev_lastknow', { a: me.name, b: (me === a ? b : a).name, c: c.name, who: c.i }, true); else G.notify('ev_secret_open', { a: a.name, b: b.name });
+  }
+}
+// ───────── 집 밖 사람과의 연애·결혼·이사 (사용자 요청) ─────────
+// p.st = { 식구 번호: 'lover' | 'spouse' | 'secret' | 'ex' }, p.think = 청혼 답을 미룬 것, p.move = 이사 오는 때, p.room = 식구가 떠나 자리가 난 뒤 물어보러 오는 때
+function proposeOut(s, o) {
+  const p = outById(o.outId), d = pr(s, o); if (!p) return;
+  if (Math.random() < .2) { p.think = { i: s.i, at: G.T + rnd(600, 1800) }; think(o, '🤔', 2500); return G.notify('ev_propose_wait', { a: s.name, b: p.name }); }
+  proposeAnswer(p, s, clamp(d.rom / 120 + d.rel / 250, .1, .95)); if (outSt(p, s) !== 'spouse') think(o, '🙅', 2500);
+}
+function proposeAnswer(p, s, chance) {
+  if (Math.random() >= chance) { outChange(p, s, 0, -12); heartbreak(s, 'dumped'); return G.notify('ev_propose_no', { a: s.name, b: p.name }); }
+  p.st[s.i] = 'spouse'; outChange(p, s, 0, 10); pay(Math.min(Math.max(0, G.money), 500000), s); G.notify('marry__out', { a: s.name, b: p.name, who: s.i }, true);
+  if (hasRoom()) { p.move = Math.floor(G.T / 1440) * 1440 + 10 * 60; while (p.move < G.T + 180) p.move += 1440; G.notify('ev_marry_soon', { a: s.name, b: p.name }); }      /* 다음 오전 10시에 이사 옴 */
+  else G.notify('ev_marry_apart', { a: s.name, b: p.name });
+}
+// 이사 옴: 아는 사람에서 빠지고 진짜 식구가 됨. 다른 식구와의 친밀도·설렘도 그대로 이어짐
+function moveIn(p, s, near) {
+  const i = G.sims.length, q = makeSim(i, { name: p.name, look: p.look, pers: pick(['neat', 'lazy', 'hot', 'sunny']) });
+  for (const o of G.sims) G.pairs[pairKey(o.i, i)] = { ...newPair(), rel: p.rel[o.i] || 0, rom: p.rom[o.i] || 0, status: outSt(p, o) };
+  G.outs = G.outs.filter(x => x !== p); for (const x of G.outs) { x.rel[i] = 0; x.rom[i] = 0; x.stage[i] = bondOf(0); }
+  [q.x, q.y] = OUTSIDE_AT; q.away = true; G.sims.push(q); start(q, { id: 'movein', forced: true, o: s.i, near }); return q;
+}
+ACT.movein = function* (s, a) {      // 짐보따리를 메고 버스에서 내려 들어옴
+  const o = G.sims[a.o] || other(s);
+  s.away = !a.near; s.carry = 'bundle'; try { if (!a.near) yield* busHome(s); yield* inTheDoor(s); yield* spend(s, 2); } finally { s.away = false; s.carry = null; }
+  const v = { a: o.name, b: s.name }, r = Math.random(); addMood(s, 'newlywed'); if (!o.dead) addMood(o, 'newlywed');
+  G.sound('ding'); G.notify('ev_movein', v);      // 이삿짐 속: 모아 둔 돈 / 빚 / 아무것도 없음
+  if (r < .4) { G.money += 300000; G.notify('ev_movein_good', { ...v, c: wonOf(300000) }); }
+  else if (r < .65) { G.debt = (G.debt || 0) + 100000; if (!G.debtSince) G.debtSince = G.T; G.notify('ev_movein_bad', { ...v, c: wonOf(100000) }); }
+  else G.notify('ev_movein_none', v);
+};
+// 전화로 같이 살자고 하기: 따로 사는 배우자, 자리가 있을 때
+ACT.askmove = function* (s, a) {
+  const p = outById(a.pid); if (!p || outSt(p, s) !== 'spouse' || p.move) return think(s, '❓');
+  if (!(yield* onPhone(s, a.f, 6))) return; const v = { a: s.name, b: p.name };
+  if (!hasRoom()) return G.notify('ev_marry_apart', v);
+  if (Math.random() < .2) return G.notify('ev_askmove_wait', v);
+  p.move = G.T + 120; G.notify('ev_askmove_ok', v);
+};
+// 식구가 죽어 자리가 나면 (사용자 요청): 따로 살던 배우자가 짐보따리를 들고 웃으며 찾아옴
+function spouseAsks(p, s, c) {
+  const v = { a: s.name, b: p.name, c }, fn = [
+    ['c_spousein_yes', () => { if (outById(p.id) && !s.dead && hasRoom()) moveIn(p, s, true); }],
+    ['c_spousein_no', () => { const r = Math.random();
+      if (r < .25) { outChange(p, s, 5, 5); G.notify('ev_spousein_no_good', v); }
+      else if (r < .65) { outChange(p, s, -15, -15); G.notify('ev_spousein_no_bad', v); }
+      else G.notify('ev_spousein_no_none', v); }]];
+  if (G.ask) G.ask('et_spousein', 'ev_spousein', v, fn, null, { look: p.look, face: 'bundleglad' }); else fn[0][1]();
+}
+// 전화·문자로 끝남: 설렘이 다 식었거나 사이가 나빠졌을 때
+function outDump(p, s) {
+  const st = outSt(p, s); p.st[s.i] = 'ex'; p.move = 0; p.room = p.think = null; outChange(p, s, -20, -100); if (st === 'secret') return G.notify('ev_secret_over', { a: s.name, b: p.name });
+  heartbreak(s, st === 'spouse' ? 'divorced' : 'broke'); G.notify(st === 'spouse' ? 'divorce__text' : 'breakup__text', { a: s.name, b: p.name, who: s.i }, true); openSecret();
+}
+function outLoveTick(dt) {
+  if (!living().length) return;
+  for (const p of [...(G.outs || [])]) {
+    if (!p.st) continue; const here = G.visitor && G.visitor.outId === p.id;
+    for (const i in p.st) {
+      const s = G.sims[i]; if (!s || s.dead) { delete p.st[i]; continue; } if (p.st[i] === 'ex') continue;
+      p.rom[i] = clamp((p.rom[i] || 0) - 3 * dt / 1440);      // 안 만나면 설렘이 식음 (식구 사이와 같음)
+      if (p.st[i] === 'secret' && !sweets(s).length && !outLoves(s).length && !living().some(q => LOVE.includes(outSt(p, q)))) { p.st[i] = 'lover'; G.notify('ev_secret_open', { a: s.name, b: p.name }); }
+      if (!here && (p.rom[i] < 3 || (p.rel[i] || 0) < -15) && Math.random() < dt / 600) outDump(p, s);
+    }
+    if (p.think && G.T >= p.think.at) { const s = G.sims[p.think.i]; p.think = null; if (s && !s.dead && outSt(p, s) === 'lover') proposeAnswer(p, s, .65); }
+    const s = living().find(q => outSt(p, q) === 'spouse'); if (!s) { p.move = 0; p.room = null; continue; }
+    if (p.room && G.T >= p.room.at && !G.reaper && !here) { const c = p.room.c; p.room = null; if (hasRoom() && !p.move) spouseAsks(p, s, c); }
+    if (p.move && G.T >= p.move && !here && !G.reaper) { p.move = 0; if (hasRoom()) moveIn(p, s); else G.notify('ev_marry_apart', { a: s.name, b: p.name }); }
   }
 }
 // 사람 메뉴 묶음 (사용자 요청): 친밀하게… / 적대적으로… / 놀기… / 설레이게… / 부탁하기…
@@ -4085,15 +4193,16 @@ const SOCIAL = {
   hug: { love: 1, show: (s, o) => loveOk(s, o) && pr(s, o).rom >= 25, icons: ['🤗'], min: 8, base: .6, end(s, o, ok) { if (ok) { romChange(s, o, 6); good(s, o, 5, 'kiss'); G.float(o, '♥'); } else { bad(s, o, 3); addMood(s, 'awkward'); } } },
   kiss: { love: 1, show: (s, o) => loveOk(s, o) && pr(s, o).rom >= 50, icons: ['😚', '💗'], min: 8, base: .6, end(s, o, ok) { if (ok) { romChange(s, o, 9); good(s, o, 4, 'kiss'); G.float(o, '♥'); } else { romChange(s, o, -6); addMood(s, 'awkward'); think(o, '😳', 2200); } } },
   confess: { love: 1, show: (s, o) => ['mate', 'ex'].includes(pr(s, o).status) && pr(s, o).rom >= 35, icons: ['💌'], end(s, o) {
-    const d = pr(s, o), held = [...sweets(s), ...sweets(o)].find(q => q !== s && q !== o), p = clamp(d.rom / 110 + d.rel / 250, .05, .95);      /* 둘 중 누가 임자가 있으면 넷에 하나꼴로만 통하고 '몰래 연인' (사용자 요청) */
-    if (Math.random() < p * (held ? .25 : 1)) { d.status = held ? 'secret' : 'lover'; romChange(s, o, 15); addMood(s, 'kiss'); addMood(o, 'kiss'); G.notify(held ? 'love_secret' : 'love_yes', { a: s.name, b: o.name, c: held ? held.name : '', who: s.i }, true); }
-    else { romChange(s, o, -15); heartbreak(s, 'dumped'); G.notify('love_no', { a: s.name, b: o.name, who: s.i }, true); } } },
+    const d = pr(s, o), held = [...sweets(s), ...sweets(o)].find(q => q !== s && q !== o) || [...outLoves(s), ...outLoves(o)].find(q => q.id !== o.outId), out = o.outId || held && held.met ? '__out' : '', p = clamp(d.rom / 110 + d.rel / 250, .05, .95);      /* 둘 중 누가 임자가 있으면 넷에 하나꼴로만 통하고 '몰래 연인' (사용자 요청) */
+    if (Math.random() < p * (held ? .25 : 1)) { d.status = held ? 'secret' : 'lover'; romChange(s, o, 15); addMood(s, 'kiss'); addMood(o, 'kiss'); G.notify((held ? 'love_secret' : 'love_yes') + out, { a: s.name, b: o.name, c: held ? held.name : '', who: s.i }, true); }
+    else { romChange(s, o, -15); heartbreak(s, 'dumped'); G.notify(o.outId ? 'love_no__out' : 'love_no', { a: s.name, b: o.name, who: s.i }, true); } } },
   propose: { love: 1, show: (s, o) => pr(s, o).status === 'lover' && pr(s, o).rom >= 65 && pr(s, o).rel >= 35, icons: ['💍'], end(s, o) {
+    if (o.outId) return proposeOut(s, o);
     const d = pr(s, o);
     if (Math.random() < clamp(d.rom / 120 + d.rel / 250, .1, .95)) { d.status = 'spouse'; romChange(s, o, 10); pay(Math.min(Math.max(0, G.money), 500000), s); G.notify('marry', { a: s.name, b: o.name, who: s.i }, true); }
     else { romChange(s, o, -12); heartbreak(s, 'dumped'); think(o, '🙅', 2500); } } },
-  break: { love: 1, show: (s, o) => ['lover', 'secret'].includes(pr(s, o).status), icons: ['💔'], end(s, o) { split(s, o, 'broke', 50, 60); G.notify('breakup', { a: s.name, b: o.name, who: o.i }, true); openSecret([s, o]); } },
-  divorce: { love: 1, show: (s, o) => pr(s, o).status === 'spouse', icons: ['💔', '📄'], end(s, o) { split(s, o, 'divorced', 80, 100); G.notify('divorce', { a: s.name, b: o.name, who: s.i }, true); openSecret([s, o]); } },
+  break: { love: 1, show: (s, o) => ['lover', 'secret'].includes(pr(s, o).status), icons: ['💔'], end(s, o) { split(s, o, 'broke', 50, 60); G.notify(o.outId ? 'breakup__out' : 'breakup', { a: s.name, b: o.name, who: o.outId ? s.i : o.i }, true); openSecret([s, o]); } },
+  divorce: { love: 1, show: (s, o) => pr(s, o).status === 'spouse', icons: ['💔', '📄'], end(s, o) { split(s, o, 'divorced', 80, 100); G.notify(o.outId ? 'divorce__out' : 'divorce', { a: s.name, b: o.name, who: s.i }, true); openSecret([s, o]); } },
 };
 const cookable = s => !cut('gas') && byKind('fridge').some(f => f.food > 0 && !f.spoiled && !f.burnt) && byKind('stove').find(f => !f.on && !f.fire && !f.burnt && reach(s, useTiles(f)));
 
@@ -4167,7 +4276,7 @@ function menuFor(s, target) {
   if (f.kind === 'ksink') { if (!cut('water')) { if (f.dishes) add('a_dishes', { id: 'dishes', f }); const m = G.mess.find(q => q.kind === 'dish'); if (m) add('a_dishmess', { id: 'clean', all: true }); } add('a_hands', { id: 'hands', f }); }
   if (f.kind === 'bin') { if (f.fill) add('a_binout', { id: 'binout', f }); if (f.fill < BIN_MAX && G.mess.some(q => q.kind !== 'puddle')) add('a_binclean', { id: 'clean', all: true }); add('a_bindig', { id: 'bindig', f }); }
   if (f.kind === 'shelf') { for (const id of ['read', 'selfhelp', 'comic']) add('a_' + id, { id, f }); if (moodOf(s) < 45) add('a_ragebook', { id: 'ragebook', f }); }
-  if (f.kind === 'phone') { const rq = G.sims.find(x => x.run && x.run.phase === 'away'); if (rq && rq !== s && !(rq.run.called > G.T)) add('a_runcall', { id: 'runcall', f }); if (G.money >= DELIVERY) add('a_delivery', { id: 'delivery', f }); for (const id of ['friend', 'mom', 'prank']) add('a_' + id, { id, f }); for (const p of (G.outs || []).filter(p => curRelOf(p, s) > -30).sort((x, y) => curRelOf(y, s) - curRelOf(x, s)).slice(0, 3)) { out.push({ label: 'a_callfriend', act: { id: 'callfriend', f, pid: p.id }, who: p.name, group: 'callf' }); if (!G.visitor && !G.reaper) out.push({ label: 'a_invite', act: { id: 'invite', f, pid: p.id }, who: p.name, group: 'invite' }); }      /* 묶음 안에서 사람 고르기 (사용자 요청) */ if (G.ret && G.T < G.ret.until) add('a_refund', { id: 'refund', f }); }
+  if (f.kind === 'phone') { const rq = G.sims.find(x => x.run && x.run.phase === 'away'); if (rq && rq !== s && !(rq.run.called > G.T)) add('a_runcall', { id: 'runcall', f }); if (G.money >= DELIVERY) add('a_delivery', { id: 'delivery', f }); for (const id of ['friend', 'mom', 'prank']) add('a_' + id, { id, f }); const near3 = p => curRelOf(p, s) + (['mate', 'ex'].includes(outSt(p, s)) ? 0 : 300); for (const p of G.outs || []) if (outSt(p, s) === 'spouse' && !p.move && hasRoom()) out.push({ label: 'a_askmove', act: { id: 'askmove', f, pid: p.id }, love: 1 }); for (const p of (G.outs || []).filter(p => near3(p) > -30).sort((x, y) => near3(y) - near3(x)).slice(0, 3)) { out.push({ label: 'a_callfriend', act: { id: 'callfriend', f, pid: p.id }, who: p.name, group: 'callf' }); if (!G.visitor && !G.reaper) out.push({ label: 'a_invite', act: { id: 'invite', f, pid: p.id }, who: p.name, group: 'invite' }); }      /* 묶음 안에서 사람 고르기 (사용자 요청) */ if (G.ret && G.T < G.ret.until) add('a_refund', { id: 'refund', f }); }
   return out;
 }
 const labelOf = a => a.id.startsWith('guest') && G.visitor && typeof gk === 'function' ? gk(G.visitor, 'a_' + a.id) : a.id === 'work' && (a.forced || a.resume) ? 'a_working' : a.id === 'social' ? 'a_' + a.kind : a.id === 'watch' ? 'a_watch' + (a.ch ?? a.f.ch) : a.id === 'clean' && a.all ? 'a_cleanAll' : 'a_' + a.id;
@@ -4378,7 +4487,7 @@ function stepWorld(dt) {
     d.rel -= d.rel * (d.rel < 0 ? .14 : .06) * dt / 1440;                     // 친밀도 내버려 두면 서먹해짐
   }
   for (const s of G.sims) stepSim(s, dt);
-  openSecret(); bondTick();
+  openSecret(); bondTick(); outLoveTick(dt);
 }
 function advance(min) { while (min > 0) { const d = Math.min(.25, min); stepWorld(d); min -= d; } }
 
@@ -5137,7 +5246,7 @@ function visitorMenu(s, v, out) {
   }
   if (v.kind === 'guest' && v.go && v.outId && outById(v.outId) && s && !s.away) {      // 아는 친구: 가족과 같은 상호작용 (사용자 요청)
     const p = outById(v.outId);
-    for (const k of SOCIAL_OUT) { if (p.met === 'kin' && SOCIAL_GROUP[k] === 'love') continue;      /* 친척에게는 설레는 상호작용 없음 */ const sh = SHOW_OUT[k] ? SHOW_OUT[k](p, s) : (!SOCIAL[k].show || SOCIAL[k].show(s, v)); if (sh) { const act = { id: 'social', kind: k, vis: true }; out.push({ label: 'a_' + k, act, now: go(act), love: SOCIAL[k].love, group: SOCIAL_GROUP[k] }); } }
+    for (const k of SOCIAL_OUT) { if (p.met === 'kin' && SOCIAL_GROUP[k] === 'love' || k === 'propose' && p.think) continue;      /* 친척에게는 설레는 상호작용 없음 */ const sh = SHOW_OUT[k] ? SHOW_OUT[k](p, s) : (!SOCIAL[k].show || SOCIAL[k].show(s, v)); if (sh) { const act = { id: 'social', kind: k, vis: true }; out.push({ label: 'a_' + k, act, now: go(act), love: SOCIAL[k].love, group: SOCIAL_GROUP[k] }); } }
   }
   if (v.kind === 'guest' && v.go) {
     out.push({ label: gk(v, 'a_guesttalk'), act: { id: 'guesttalk' }, now: go({ id: 'guesttalk' }) });
@@ -5195,7 +5304,7 @@ function guestCome(friend) {
   G.visitor = null;
   const v = G.visitor = makeVisitor('guest', typeof randLook === 'function' ? randLook() : { ...DUDE }); v.gen = (function* () { while (!v.go) yield; })();
   v.friend = !!friend; v.name = someName(v.look.sex);
-  { const known = outsOf(friend ? 'guest' : 'kin').filter(p => Math.max(...Object.values(p.rel)) > -10); if (known.length && Math.random() < .6) { const p = pick(known); v.look = p.look; v.name = p.name; v.outId = p.id; } }      /* 아는 친구·친척이 다시 놀러 옴 */
+  { const known = (friend ? (G.outs || []).filter(p => p.met === 'guest' || home().some(s => LOVE.includes(outSt(p, s)))) : outsOf('kin')).filter(p => Math.max(...Object.values(p.rel)) > -10); if (known.length && Math.random() < .6) { const p = pick(known); v.look = p.look; v.name = p.name; v.outId = p.id; } }      /* 아는 친구·친척이 다시 놀러 옴 */
   ask('et_guest', gk(v, 'ev_guest'), { r: v.name }, [
     ['c_host', () => {
       const d = hourOf() >= 8 ? dayIdx() + 1 : dayIdx(); v.long = Math.random() < .2; v.firstNight = d * 1440 + 8 * 60; v.until = v.firstNight + (v.long ? 2 * 1440 : 0);
@@ -5747,6 +5856,7 @@ const Save = (() => {
     const sims = G.sims.map(s => {
       const o = { name: s.name, look: s.look, pers: s.pers, ...some(s, SIM) }, c = s.cur; if (s.at && s.back) [o.x, o.y] = s.back;
       o.queue = s.queue.map(plain);
+      if (c && c.id === 'movein') [o.x, o.y] = [DOOR[0] + .5, DOOR[1] + .5];      // 이사 오는 중이면 현관 안에서 다시 시작
       if (s.run) { o.run = { ...s.run, seeking: false }; if (o.run.phase === 'leave') o.run.phase = 'pack'; if (o.run.phase === 'away') [o.x, o.y] = [DOOR[0] + .5, DOOR[1] + .5]; }      // 가출: 나가 있으면 runawayTick이 다시 이어감
       if (s.away && s.job && !(s.run && s.run.phase === 'away')) { [o.x, o.y] = [DOOR[0] + .5, DOOR[1] + .5]; o.queue.unshift({ id: 'work', resume: true, back: s.job.back, part: s.job.part || 1 }); }      // 출근 중이면 다시 출근한 채로
       if (c && !c.forced && AGAIN.includes(c.id)) {
@@ -5760,7 +5870,7 @@ const Save = (() => {
     return { v: V, ...some(G, WORLD), mess: G.mess, critters, visitor, items, sims };
   }
   function write() { try { localStorage.setItem(KEY, JSON.stringify(pack())); return true; } catch (e) { return false; } }
-  const crowd = l => Array.isArray(l) && l.length >= 1 && l.length <= 4;      // 식구는 1~4명
+  const crowd = l => Array.isArray(l) && l.length >= 1 && l.length <= MAX_SIMS && (l.length <= 4 || l.filter(s => s && !s.dead).length <= 4);      // 살아 있는 식구는 넷까지 (고인은 따로)
   // 예전 저장(두 사람 사이가 하나뿐이던 때)은 첫 번째와 두 번째 사람 사이로 옮김
   const oldPair = d => ({ '0-1': { rel: d.rel || 0, rom: d.rom || 0, status: d.status || 'mate', bond: d.bond == null ? null : d.bond, angry: d.angryUntil || 0, sofa: d.sofaSim == null ? -1 : d.sofaSim } });
   function read() { try { const d = JSON.parse(localStorage.getItem(KEY)); return d && d.v === V && crowd(d.sims) && d.items ? d : null; } catch (e) { return null; } }
@@ -5779,7 +5889,7 @@ const Save = (() => {
       const o = { ...a }; if (a.f !== undefined) o.f = G.items.find(f => f.id === a.f); if (a.m !== undefined) o.m = G.mess.find(m => m.id === a.m);
       if (a.c !== undefined) { o.c = G.critters.find(c => c.id === a.c); if (!o.c) return null; }
       if (!ACT[a.id] || a.id === 'social' && !SOCIAL[a.kind]) return null;          // 없는 행동은 버림
-      if (a.grp != null && !(typeof a.grp === 'string' && /^[0-3]{1,3}$/.test(a.grp) && [...a.grp].every(k => d.sims[k] && !d.sims[k].dead))) return null;
+      if (a.grp != null && !(typeof a.grp === 'string' && /^[0-9]{1,3}$/.test(a.grp) && [...a.grp].every(k => d.sims[k] && !d.sims[k].dead))) return null;
       if (a.o != null && (!d.sims[a.o] || d.sims[a.o].dead)) return null;      // 상대가 없으면 버림
       return a.f !== undefined && !o.f || a.m !== undefined && !o.m && !a.all ? null : o;
     }).filter(Boolean));
@@ -5838,7 +5948,8 @@ const Save = (() => {
       outs: (Array.isArray(d.outs) ? d.outs : []).slice(0, 30).filter(p => p && typeof p.name === 'string' && p.look && typeof p.look === 'object').map(p => { const l = p.look, sex = one(l.sex, ['m', 'f']), look = { sex, style: one(l.style, HAIRS[sex]), hat: one(l.hat, HATS), eyes: one(l.eyes, EYES), mouth: one(l.mouth, MOUTHS), wear: one(l.wear, WEARS) };
         for (const k of ['hatc', 'hair', 'skin', 'shirt', 'bottom', 'shoe']) look[k] = hex(l[k]);
         const per = (o, lo, hi, z = 0) => Object.fromEntries(sims.map((_, i) => [i, num((o || {})[i] ?? z, lo, hi)]));
-        return { id: Math.round(num(p.id, 0, 1e6)), name: p.name.trim().slice(0, 8), look, met: one(p.met, ['work', 'neighbor', 'guest', 'net', 'kin', 'trade']), at: num(p.at || 0, 0, 1e9), rel: per(p.rel, -100, 100), rom: per(p.rom, 0, 100), stage: per(p.stage, 0, 5, 3) }; }),
+        return { id: Math.round(num(p.id, 0, 1e6)), name: p.name.trim().slice(0, 8), look, met: one(p.met, ['work', 'neighbor', 'guest', 'net', 'kin', 'trade']), at: num(p.at || 0, 0, 1e9), rel: per(p.rel, -100, 100), rom: per(p.rom, 0, 100), stage: per(p.stage, 0, 5, 3),
+          st: Object.fromEntries(sims.map((_, i) => [i, (p.st || {})[i]]).filter(([, x]) => p.met !== 'kin' && ['lover', 'spouse', 'secret', 'ex'].includes(x))), move: num(p.move || 0, 0, 1e9), think: p.think && sims[p.think.i] ? { i: Math.round(num(p.think.i, 0, 9)), at: num(p.think.at, 0, 1e9) } : null, room: p.room ? { at: num(p.room.at, 0, 1e9), c: String(p.room.c || '').slice(0, 8) } : null }; }),
       outId: Math.round(num(d.outId || 0, 0, 1e6)), noiseNb: Math.round(num(d.noiseNb || 0, 0, 1e6)), jobTip0: d.jobTip0 == null ? null : num(d.jobTip0, 0, 1e9), jobTipDone: Math.round(num(d.jobTipDone || 0, 0, 15)),
       wedSnub: d.wedSnub ? { at: num(d.wedSnub.at, 0, 1e9), i: who(d.wedSnub.i), b: typeof d.wedSnub.b === 'string' ? d.wedSnub.b.slice(0, 8) : '' } : null,
       visitor: d.visitor && d.visitor.kind === 'guest' ? { kind: 'guest', until: num(d.visitor.until, 0, 1e9), long: !!d.visitor.long, told: !!d.visitor.told, firstNight: num(d.visitor.firstNight || 0, 0, 1e9), friend: !!d.visitor.friend, name: typeof d.visitor.name === 'string' ? d.visitor.name.slice(0, 8) : '', asked: !!d.visitor.asked, outId: Math.round(num(d.visitor.outId || 0, 0, 1e6)), invited: !!d.visitor.invited } : null,
@@ -6744,7 +6855,7 @@ function drawHouse(c, now) {
   if (houseCv) c.drawImage(houseCv, houseCv.x0 / RES, (houseCv.y0 ?? HOUSE_Y) / RES, houseCv.width / RES, houseCv.height / RES);
   // 벽 사진: 지금 사는 두 사람
   if (backWall('x0')) { let o = P(0, 9.55, 1.95), e2 = P(0, 8.55, 1.95); if (o[0] > e2[0]) [o, e2] = [e2, o]; c.save(); c.transform(e2[0] - o[0], e2[1] - o[1], 0, ZU, ...o);      /* 화면 왼쪽 끝을 기준으로 */ c.beginPath(); c.rect(0, 0, 1, .7); c.clip();
-  G.sims.forEach((s, i) => { const r = Art.get(qDoll(s.look, 1)); if (r) { c.save(); const N = G.sims.length, k = [.0165, .0165, .0128, .0104][N - 1]; c.translate([[.5], [.3, .7], [.21, .5, .79], [.16, .39, .62, .85]][N - 1][i], .32 + (.0165 - k) * 12); c.scale(k, k);      /* 가족사진: 1~4명 */ stamp(c, r, 0, 39.2); c.restore(); } }); c.restore(); }
+  family().forEach((s, i) => { const r = Art.get(qDoll(s.look, 1)); if (r) { c.save(); const N = family().length, k = [.0165, .0165, .0128, .0104][N - 1]; c.translate([[.5], [.3, .7], [.21, .5, .79], [.16, .39, .62, .85]][N - 1][i], .32 + (.0165 - k) * 12); c.scale(k, k);      /* 가족사진: 1~4명 */ stamp(c, r, 0, 39.2); c.restore(); } }); c.restore(); }
 }
 // 바퀴벌레, 카피바라, 고양이: 사람과 같은 카툰(굵은 외곽선)
 // 로봇청소기: 둥근 원반. 가끔 동물이 타고 있음
@@ -7117,8 +7228,8 @@ function thumb(cv, kind, tr) {
 }
 // 환영 창: 두 사람이 바깥쪽 팔을 흔듦
 // 1~4명. 왼쪽 반은 오른쪽을, 오른쪽 반은 왼쪽을 봄 (혼자면 가운데)
-const helloSide = i => G.sims.length > 1 && i >= G.sims.length / 2;
-const helloDolls = () => G.sims.flatMap((s, i) => [1, 2].map(n => sharp(qDoll(s.look, helloSide(i) ? 0 : 1, 'wave', helloSide(i) ? n : -n))));
+const helloSide = i => family().length > 1 && i >= family().length / 2;
+const helloDolls = () => family().flatMap((s, i) => [1, 2].map(n => sharp(qDoll(s.look, helloSide(i) ? 0 : 1, 'wave', helloSide(i) ? n : -n))));
 // 로딩 화면: 이사 상자를 들고 제자리에서 걷고, 바닥 무늬가 뒤로 흘러감
 const strollDolls = look => [0, 1, -1].map(a => qDoll(look, 1, a ? 'walk' : 'stand', a, 'calm', 'box'));
 function drawStroll(cv, look, now) {
@@ -7132,11 +7243,11 @@ function drawStroll(cv, look, now) {
 // 크게 보여 줄 그림은 따로 주문해서 더 촘촘하게 찍음
 const big = new Map(), sharp = q => { let b = big.get(q); if (!b) { big.set(q, b = { t: q.t, o: q.o, k: q.k, hi: 6 }); Object.defineProperty(b, 'low', { value: q }); } return b; };
 // 큰 창 왼쪽 위의 캐릭터: 기쁨(만세), 슬픔, 화남
-const actor = (s, face) => face === 'bundle' ? sharp(qDoll(s.look, 1, 'stand', 0, 'mad', 'bundle')) : sharp(qDoll(s.look, 1, face === 'glad' ? 'fight' : 'stand', 0, face === 'think' ? 'think' : face));
+const actor = (s, face) => face === 'bundleglad' ? sharp(qDoll(s.look, 1, 'stand', 0, 'glad', 'bundle')) : face === 'bundle' ? sharp(qDoll(s.look, 1, 'stand', 0, 'mad', 'bundle')) : sharp(qDoll(s.look, 1, face === 'glad' ? 'fight' : 'stand', 0, face === 'think' ? 'think' : face));
 function drawActor(cv, s, face, now) {
   const c = cv.getContext('2d'), q = actor(s, face), r = Art.get(q, 0) || Art.get(q.low, 0) || Art.get(qDoll(s.look, 1), 0), k = 5.8;      // 큰 그림이 아직이면 작은 그림으로 채움
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); if (!r) return;
-  c.imageSmoothingQuality = 'high'; const x = face === 'mad' ? Math.sin(now / 45) * 1.6 : 0, y = face === 'glad' ? -Math.abs(Math.sin(now / 170)) * 14 : 0, sag = face === 'sad' ? 1 - .018 * (1 + Math.sin(now / 520)) : 1;
+  c.imageSmoothingQuality = 'high'; const x = face === 'mad' ? Math.sin(now / 45) * 1.6 : 0, y = face === 'glad' || face === 'bundleglad' ? -Math.abs(Math.sin(now / 170)) * 14 : 0, sag = face === 'sad' ? 1 - .018 * (1 + Math.sin(now / 520)) : 1;
   c.setTransform(k, 0, 0, k * sag, cv.width / 2 + x, cv.height - 26 + y);
   if (face === 'think') c.rotate(Math.sin(now / 700) * .05);      // 고민: 고개를 갸웃갸웃
   stamp(c, r, 0, 0);
@@ -7147,7 +7258,7 @@ function drawActor(cv, s, face, now) {
 }
 function drawHello(cv, now) {
   const c = cv.getContext('2d'), n = Math.floor(now / 280) % 2, l = helloDolls(); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.imageSmoothingQuality = 'high';
-  G.sims.forEach((s, i) => { const q = l[i * 2 + (n + i) % 2], r = Art.get(q, 0) || Art.get(q.low, 0) || Art.get(qDoll(s.look, helloSide(i) ? 0 : 1), 0); if (!r) return; const N = G.sims.length, k = [6.2, 6.2, 5.6, 5][N - 1], gap = [0, 250, 215, 185][N - 1];      /* 캐릭터 줄임 (사용자 요청, 전에는 8.6) */ c.setTransform(k, 0, 0, k, cv.width / 2 + (i - (N - 1) / 2) * gap, cv.height - 40 - ((n + i) % 2 ? 0 : 8)); stamp(c, r, 0, 0); });
+  family().forEach((s, i) => { const q = l[i * 2 + (n + i) % 2], r = Art.get(q, 0) || Art.get(q.low, 0) || Art.get(qDoll(s.look, helloSide(i) ? 0 : 1), 0); if (!r) return; const N = family().length, k = [6.2, 6.2, 5.6, 5][N - 1], gap = [0, 250, 215, 185][N - 1];      /* 캐릭터 줄임 (사용자 요청, 전에는 8.6) */ c.setTransform(k, 0, 0, k, cv.width / 2 + (i - (N - 1) / 2) * gap, cv.height - 40 - ((n + i) % 2 ? 0 : 8)); stamp(c, r, 0, 0); });
 }
 function portrait(cv, look, full, dir = 1, zoom = 1, face) {      // face: 셀카 프로필 (shut 눈 감음, glad 웃음, mad 찡그림)
   const q = face === 'glad' ? qDoll(look, dir, 'fight', 0, 'glad') : face ? qDoll(look, dir, 'stand', 0, face) : qDoll(look, dir); cv.want = q;
@@ -7580,10 +7691,10 @@ function variant(id, v) {
   return [id, v];
 }
 G.notify = (textId, v, big, tail) => {      /* tail = 사건 결과 한 줄과 할 일 (events.js tracked) */
-  const ids = [].concat(textId), orig = ids[0]; weekCount(orig);      /* 한 주 점수용 횟수 */
+  const ids = [].concat(textId), orig = ids[0]; weekCount(orig.replace(/__(out|text)$/, ''));      /* 한 주 점수용 횟수 */
   [ids[0], v] = variant(orig, v); textId = ids[0];
   try { (G.log || (G.log = [])).push([Date.now(), (tail && tail.title ? t('u_happen', tail.title) + ' · ' : '') + ids.map(k => t(k, v)).join(' ')]); if (G.log.length > 200) G.log.splice(0, G.log.length - 200); } catch (e) {}      /* 알림 기록 (☰ 메뉴) */
-  if (big) { Sound.play(tail && tail.title ? 'event' : NOTE_SOUND[orig] || 'ding'); ui.modals.push([textId, v, null, tail && tail.title ? ['u_happen', tail.title] : null, tail && tail.tip]); showModal(); return; }
+  if (big) { Sound.play(tail && tail.title ? 'event' : NOTE_SOUND[orig.split('__')[0]] || 'ding'); ui.modals.push([textId, v, null, tail && tail.title ? ['u_happen', tail.title] : null, tail && tail.tip]); showModal(); return; }
   noteQ.push([ids, v, tail, orig]); if (!noteBusy) nextNote();
 };
 // 알림은 한 번에 하나씩 차례로 띄움: 앞 알림이 뜨고 1.6초 뒤에 다음 알림 (사용자 요청)
@@ -7626,8 +7737,8 @@ function showModal() {
   box.replaceChildren(...(opts || []).map(([label, fn], i) => button(i ? '' : 'big', label, () => { $('modal').hidden = true; fn(); showModal(); })));
   $('modalOk').hidden = !!opts; $('modal').classList.toggle('ask', !!opts);
   if (opts) { $('hello').hidden = true; $('modalHead').hidden = false; $('modalHead').replaceChildren(el('span', '', ...[].concat(head))); $('modal').classList.remove('welcome', 'scene');
-    if (actor && G.sims[actor.who]) {      /* 사건 선택 창에도 사람이 나옴: 표정 4가지 (결혼·이혼 창처럼) */
-      const cv = $('hello'), who = G.sims[actor.who], turn = ui.scene = (ui.scene || 0) + 1; cv.hidden = false; [cv.width, cv.height] = [400, 400]; $('modal').classList.add('scene');
+    if (actor && (actor.look || G.sims[actor.who])) {      /* 사건 선택 창에도 사람이 나옴: 표정 4가지 (결혼·이혼 창처럼) */
+      const cv = $('hello'), who = actor.look ? actor : G.sims[actor.who], turn = ui.scene = (ui.scene || 0) + 1; cv.hidden = false; [cv.width, cv.height] = [400, 400]; $('modal').classList.add('scene');
       const tick = () => { if ($('modal').hidden || ui.scene !== turn) return; drawActor(cv, who, actor.face, performance.now()); setTimeout(tick, 33); }; setTimeout(tick);
     }      /* head = 글 id 또는 [글 id, 값] */ $('modal').hidden = false; box.firstChild.focus(); return; }
   const hi = id === 'w_body', pop = POPUP[id] || (typeof id === 'string' && POPUP[id.split('__')[0]]), cv = $('hello'), turn = ui.scene = (ui.scene || 0) + 1; cv.hidden = !hi && !pop; $('modalHead').hidden = !hi && !(pop && pop[0]);
@@ -7682,7 +7793,7 @@ function outsBook() {
     const who = el('div', 'owho'); who.append(raw('b', '', p.name), el('small', '', 'om_' + p.met));
     const per = el('div', 'oper');
     for (const s of G.sims.filter(q => !q.dead)) {
-      const k = outBond(p, s), line = el('div', 'oline'); line.append(raw('span', 'oname', s.name), el('span', 'ostage' + (k <= 2 ? ' bad' : ''), BONDS[k][0]), bar('r_rel', (p.rel[s.i] + 100) / 2, p.rel[s.i] < -20 ? 'crit' : '', true), bar('r_rom', p.rom[s.i] || 0, 'rom'));
+      const k = outBond(p, s), st = outSt(p, s), line = el('div', 'oline'); line.append(raw('span', 'oname', s.name), st !== 'mate' ? el('span', 'ostage' + (st === 'ex' ? ' bad' : ''), 'st_' + st) : el('span', 'ostage' + (k <= 2 ? ' bad' : ''), BONDS[k][0]), bar('r_rel', (p.rel[s.i] + 100) / 2, p.rel[s.i] < -20 ? 'crit' : '', true), bar('r_rom', p.rom[s.i] || 0, 'rom'));
       per.append(line);
     }
     r.append(c, who, per); return r;
@@ -7728,7 +7839,7 @@ const freshCreate = () => { cfg.people = randPeople(); cfg.rels = {}; createScre
 // 몇 명이 살지 고름 (사용자 요청: 1~4명). 늘리면 새 사람이 랜덤으로 들어오고, 줄이면 뒤에서부터 빠짐
 function setCrowd(n) { while (cfg.people.length > n) cfg.people.pop(); while (cfg.people.length < n) cfg.people.push(randPerson(cfg.people.map(p => p.name))); for (const k in cfg.rels) if (!k.split('-').every(i => i < n)) delete cfg.rels[k]; }
 // 집 이름: 민지의 집 / 민지와 민수의 집 / 민지, 민수와 유민의 집
-const homeName = (l, id = 'u_home') => { const n = l.map(p => p.name); return n.length === 1 ? t(id + '1', { a: n[0] }) : t(id, { a: n.slice(0, -1).join(', '), b: n[n.length - 1] }); };
+const homeName = (l, id = 'u_home') => { if (l.length > 4 && l.some(p => !p.dead)) l = l.filter(p => !p.dead); const n = l.map(p => p.name); return n.length === 1 ? t(id + '1', { a: n[0] }) : t(id, { a: n.slice(0, -1).join(', '), b: n[n.length - 1] }); };
 // 만들기: 사람마다 한 단계 (1~4명) → 관계 (혼자면 건너뜀). 사람마다 탭 넷 (기본 정보, 얼굴·머리, 상의, 하의)
 const TABS = [['basic', 'u_tab_basic', []], ['face', 'u_tab_face', ['style', 'hair', 'eyes', 'mouth', 'hat', 'hatc']], ['top', 'u_tab_top', ['shirt']], ['bottom', 'u_tab_bottom', ['wear', 'bottom']]];
 const BASIC = ['sex', 'skin'];
@@ -7869,7 +7980,7 @@ function updatePanel() {
   redraw('clock', day + '/' + h + '/' + m, () => { const d = el('span', '', 'u_day'); d.textContent = day + d.textContent + ' ' + t('u_wd' + weekday()) + ' ' + String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); return [d]; });
   $('money').textContent = won(G.money);
   const s = ui.sel; if (!s) return;
-  redraw('tabs', 'sel' + s.i + G.sims.map(q => (q.pf || '') + (q.dead ? 'd' : '')).join(), () => G.sims.map(q => { const b = el('button', (q === s ? 'on' : '') + (q.dead ? ' dead' : '')), c = document.createElement('canvas'); c.width = c.height = 120; portrait(c, q.look, false, 1, 1, q.dead ? 'shut' : q.pf); b.append(c, q.name); if (q.dead) { b.append(el('small', '', 'u_dead')); b.disabled = true; } b.onclick = () => selectSim(q); return b; }));
+  redraw('tabs', 'sel' + s.i + G.sims.map(q => (q.pf || '') + (q.dead ? 'd' : '')).join(), () => family().map(q => { const b = el('button', (q === s ? 'on' : '') + (q.dead ? ' dead' : '')), c = document.createElement('canvas'); c.width = c.height = 120; portrait(c, q.look, false, 1, 1, q.dead ? 'shut' : q.pf); b.append(c, q.name); if (q.dead) { b.append(el('small', '', 'u_dead')); b.disabled = true; } b.onclick = () => selectSim(q); return b; }));
   const n = s.needs, low = [n.hunger, n.sleep, n.bladder].some(v => v < 18), sad = moodOf(s) < 35, far = mates(s).some(q => pr(s, q).rel < -20), warned = !!(s.job && s.job.warns);
   const pc = PC.matches, tab = ui.tab || (pc ? 'needs' : '');      // PC는 늘 탭 하나가 열려 있음
   redraw('mini', [tab, low, sad, far, warned, ui.wide, pc].join(), () => [...[['needs', 'u_needs', low], ['mood', 'n_mood', sad], ['job', 'u_jobtab', warned], ['bond', 'u_reltab', far]].map(([k, id, warn]) => {
@@ -7908,15 +8019,17 @@ function updatePanel() {
   const outs = G.outs || [];
   const rv = Math.round(repOf(s));
   // 관계 탭: 고른 사람과 다른 식구들 사이. 둘이 살면 크게, 셋 이상이면 사람마다 한 줄
-  const ms = mates(s);
-  redraw('bond', s.i + '/' + rv + '/' + outs.length + '/' + ms.map(q => { const d = pr(s, q); return q.i + d.status + bondOf(d.rel) + Math.round(d.rel) + '/' + Math.round(d.rom); }).join(), () => {
+  const ms = mates(s), olv = outs.filter(p => !['mate', 'ex'].includes(outSt(p, s)));      /* 밖에 사는 연인·배우자도 보여 줌 */
+  redraw('bond', s.i + '/' + rv + '/' + outs.length + '/' + ms.map(q => { const d = pr(s, q); return q.i + d.status + bondOf(d.rel) + Math.round(d.rel) + '/' + Math.round(d.rom); }).join() + '/' + olv.map(p => p.id + p.st[s.i] + Math.round(p.rel[s.i]) + '/' + Math.round(p.rom[s.i])).join(), () => {
     const rw = el('div', 'repline'); rw.append(el('span', '', 'u_rep_of', { a: s.name }), el('b', rv < 40 ? 'bad' : '', REP_STEPS[repStep(rv)][0]));      /* 평판 (사용자 요청): 고른 사람 것 */
     const tail = [rw, bar('r_rep', rv, rv < 40 ? 'crit' : 'rep'), outsBtn(outs.length)];
+    const outRows = ob => { for (const p of olv) { const w = el('div', 'rwho'), sub = el('small'), r = p.rel[s.i] || 0; sub.append(el('span', '', 'st_' + p.st[s.i]), ' · ', el('span', '', 'u_apart')); w.append(raw('b', '', p.name), sub); ob.append(w, bar(null, (r + 100) / 2, r < -20 ? 'crit' : '', true), bar(null, p.rom[s.i] || 0, 'rom')); } };
+    if (olv.length && ms.length < 2) { const ob = el('div', 'rels'); ob.append(el('i'), el('small', '', 'r_rel'), el('small', '', 'r_rom')); outRows(ob); tail.unshift(ob); }
     if (!ms.length) return [el('p', 'alone', 'u_alone'), ...tail];
     if (ms.length === 1) { const d = pr(s, ms[0]); return [el('span', '', 'st_' + d.status), el('span', 'bond', BONDS[bondOf(d.rel)][0]), bar('r_rel', (d.rel + 100) / 2, d.rel < -20 ? 'crit' : '', true), bar('r_rom', d.rom, 'rom'), ...tail]; }
     const box = el('div', 'rels'); box.append(el('i'), el('small', '', 'r_rel'), el('small', '', 'r_rom'));
     for (const q of ms) { const d = pr(s, q), k = bondOf(d.rel), w = el('div', 'rwho'), sub = el('small', k <= 2 ? 'bad' : ''); sub.append(...(d.status === 'mate' ? [] : [el('span', '', 'st_' + d.status), ' · ']), el('span', '', BONDS[k][0])); w.append(raw('b', '', q.name), sub); box.append(w, bar(null, (d.rel + 100) / 2, d.rel < -20 ? 'crit' : '', true), bar(null, d.rom, 'rom')); }
-    return [box, ...tail];
+    outRows(box); return [box, ...tail];
   });
 }
 // 기분 단계 글자: 누르거나 올려 두면 무슨 뜻인지 설명
