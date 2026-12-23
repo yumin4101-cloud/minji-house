@@ -428,7 +428,7 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 <div id="rank" hidden><div class="card"><h2 id="rankHead"></h2><div id="rankTabs"></div><div id="rankBody"></div><div class="pair" id="rankBtns"></div></div></div>
 <button id="btnMusicTitle" class="icon" hidden></button>
 
-<script>window.SHARE = true; window.VERSION = "v2026.12.23 13:22";</script>
+<script>window.SHARE = true; window.VERSION = "v2026.12.23 13:56";</script>
 <script>
 // 게임에 나오는 모든 글이 이 파일에 있습니다. 여기만 고치면 게임에 바로 반영됩니다.
 //
@@ -439,6 +439,8 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 const OK = true, NEW = false;
 
 const TEXT = {
+  reaper_why: ["2218", OK, ["{a} 님, 사인 {c}(으)로 방문했습니다."]],
+  rc_sleep: ["2219", NEW, ["수면 부족"]],
   love_yes__out: ["2188", OK, ["{a}와(과) {b}은(는) 연인이 되었습니다. 사는 집이 다르니 싸워도 도망갈 곳이 있네요.", "{a}의 고백이 통했습니다! {b}은(는) 아직 {a}의 코 고는 소리를 모르거든요."]],
   love_no__out: ["2189", OK, ["{a}은(는) {b}에게 차였습니다. 다행히 같은 집에 살지는 않아요. 울 화장실은 확보했습니다.", "{a}은(는) {b}에게 차였습니다. {b}은(는) 친구로 지내자고 했어요. 신발을 신으면서요."]],
   love_secret__out: ["2190", OK, ["{a}와(과) {b}은(는) 몰래 연인이 되었습니다. {c}만 모르면 됩니다. 사는 집이 다르다는 게 이렇게 든든할 줄이야."]],
@@ -2998,7 +3000,8 @@ const living = () => G.sims.filter(s => !s.dead);
 function doom(s, cause = '', sure) {
   if (s.dead || s.doom || G.over || s.away) return;
   s.doom = { cause, sure }; s.asleep = false; s.run = null; force(s, 'dying');
-  G.notify(Math.random() < .3 ? 'reaper' : 'reaper_more', { a: s.name, who: s.i }, true); reaperCome(s);
+  const why = cause ? t('ad_cause_' + cause).replace(/^사인: /, '') : s.needs.sleep <= 0 ? t('rc_sleep') : t('ad_cause_plain').replace(/^사인: /, '');      /* 저승사자가 사인을 밝힘 (사용자 요청) */
+  G.notify([Math.random() < .3 ? 'reaper' : 'reaper_more', 'reaper_why'], { a: s.name, c: why, who: s.i }, true); reaperCome(s);
 }
 // 저승사자가 정함: 돌려보내거나(60%) 데려감
 function fate(s) {
@@ -7694,7 +7697,7 @@ G.notify = (textId, v, big, tail) => {      /* tail = 사건 결과 한 줄과 �
   const ids = [].concat(textId), orig = ids[0]; weekCount(orig.replace(/__(out|text)$/, ''));      /* 한 주 점수용 횟수 */
   [ids[0], v] = variant(orig, v); textId = ids[0];
   try { (G.log || (G.log = [])).push([Date.now(), (tail && tail.title ? t('u_happen', tail.title) + ' · ' : '') + ids.map(k => t(k, v)).join(' ')]); if (G.log.length > 200) G.log.splice(0, G.log.length - 200); } catch (e) {}      /* 알림 기록 (☰ 메뉴) */
-  if (big) { Sound.play(tail && tail.title ? 'event' : NOTE_SOUND[orig.split('__')[0]] || 'ding'); ui.modals.push([textId, v, null, tail && tail.title ? ['u_happen', tail.title] : null, tail && tail.tip]); showModal(); return; }
+  if (big) { Sound.play(tail && tail.title ? 'event' : NOTE_SOUND[orig.split('__')[0]] || 'ding'); ui.modals.push([ids.length > 1 ? ids : textId, v, null, tail && tail.title ? ['u_happen', tail.title] : null, tail && tail.tip]); showModal(); return; }
   noteQ.push([ids, v, tail, orig]); if (!noteBusy) nextNote();
 };
 // 알림은 한 번에 하나씩 차례로 띄움: 앞 알림이 뜨고 1.6초 뒤에 다음 알림 (사용자 요청)
