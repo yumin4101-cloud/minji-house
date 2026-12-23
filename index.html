@@ -428,7 +428,7 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 <div id="rank" hidden><div class="card"><h2 id="rankHead"></h2><div id="rankTabs"></div><div id="rankBody"></div><div class="pair" id="rankBtns"></div></div></div>
 <button id="btnMusicTitle" class="icon" hidden></button>
 
-<script>window.SHARE = true; window.VERSION = "v2026.12.23 13:58";</script>
+<script>window.SHARE = true; window.VERSION = "v2026.12.23 14:16";</script>
 <script>
 // 게임에 나오는 모든 글이 이 파일에 있습니다. 여기만 고치면 게임에 바로 반영됩니다.
 //
@@ -439,6 +439,8 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 const OK = true, NEW = false;
 
 const TEXT = {
+  go_body__left: ["2224", NEW, ["마지막 남은 {a}마저 가출했습니다. 이 집에서 {n}일을 살았고, 누적 총점은 {b}. 현관문은 잠그지도 않고 갔네요. 훔쳐 갈 게 없다는 걸 제일 잘 아는 사람이니까요."]],
+  go_head__left: ["2223", NEW, ["모두 집을 떠났습니다"]],
   rc_plain: ["2220", NEW, ["수명"]],
   rc_box: ["2221", NEW, ["택배 상자"]],
   rc_laugh: ["2222", NEW, ["지나친 행복"]],
@@ -670,8 +672,8 @@ const TEXT = {
   u_res_rel2: ["1974", OK, ["{a}와(과) {b}의 친밀도가 {n} 되었습니다"]],
   u_res_rom2: ["1975", OK, ["{a}와(과) {b}의 설렘이 {n} 되었습니다"]],
   ev_lastknow: ["1976", OK, ["{a}와(과) {b}이(가) 사귀기로 했습니다. 이 소식을 제일 늦게 들은 사람은 {a}와(과) 방금 헤어진 {c}이에요. 같이 사는데, 이렇게 잔인할 수가!"]],
-  h_run__solo: ["1977", OK, ["혼자 사니 말려 줄 사람이 없어요. 기분을 확 띄워 주면 마음을 돌립니다. 그냥 두면 나가고, 집은 비어요."]],
-  h_run_awake__solo: ["1978", OK, ["이번 가출은 말릴 수 없어요. 대답한 건 당신이니까요. 전화해 줄 사람도 없으니 돌아올 때까지 기다리세요."]],
+  h_run__solo: ["2225", NEW, ["이 집에 남은 마지막 한 명이에요. 이대로 나가면 게임이 끝납니다. 두 시간 안에 기분을 확 띄워 주세요."]],
+  h_run_awake__solo: ["2226", NEW, ["이번 가출은 말릴 수 없어요. 대답한 건 당신이니까요. 남은 사람도 없으니, 문이 닫히면 게임도 끝납니다."]],
   ev_run_stay__solo: ["1979", OK, ["{a}이(가) 싸던 짐을 도로 풀었습니다. 생각해 보니 여기가 자기 집이었대요."]],
   ev_run_back__solo: ["1980", OK, ["{a}이(가) 집에 돌아왔습니다. 아무도 기다리지 않았고, 아무도 묻지 않았어요. 냉장고만 웅 하고 울었습니다."]],
   ev_party_bad__solo: ["1981", OK, ["{a}이(가) 은밀한 파티에 간 게 들통났습니다. 사진이 동네 단톡방에 돌았거든요. 혼자 사니까 뭐, 뭐라 할 사람은 없습니다. 집 밖에서는 다르지요."]],
@@ -3566,6 +3568,7 @@ const ACT = {
     if (!a.resume) {
       const n = G.money > 0 ? Math.min(100000, Math.floor(G.money * .1 / 1000) * 1000) : 0;
       s.carry = 'bundle'; try { yield* busOut(s); } finally { s.carry = null; }      /* 짐보따리를 메고 나가 버스를 타고 떠남 (사용자 요청) */
+      if (!mates(s).length) { r.phase = 'away'; r.left = G.T; r.back = 1e9; r.gone = true; r.news = 1e9; s.away = true; G.over = true; weekCount('ev_run_left'); if (typeof afterDeath === 'function') { afterDeath(s); showModal(); } return; }      /* 마지막 한 명이 나가면 게임 끝 (사용자 요청) */
       if (n) G.money -= n; r.phase = 'away'; r.left = G.T; r.back = G.T + Math.round(mates(s).length ? rnd(2 * 1440, 4 * 1440) : rnd(720, 1440));      /* 혼자 살면 반나절~하루 만에 돌아옴 */
       for (const o of mates(s)) if (!o.away) addMood(o, 'abandoned'); G.notify(n ? ['ev_run_left', 'ev_run_took'] : 'ev_run_left', { a: s.name, b: wonOf(n) });
     }
@@ -3905,8 +3908,8 @@ const achGoal = job => RANKS[Math.min(job.rank || 0, RANK_TOP - 1)].ach;
 const rankName = job => t(job.rank ? 'job_' + job.id + '_' + job.rank : 'job_' + job.id);
 const dayPay = job => Math.round(JOBS[job.id].pay * RANK_PAY[job.rank || 0]);
 const STRIKE = 7;      // 기분이 이 밑이면 파업 경고 (사용자 요청으로 15→7, 덜 일어나게)
-// 파업 (사용자 요청: 난이도 낮춤): 기분이 STRIKE 밑으로 가면 경고 → 6시간 뒤에도 그대로면 파업 10시간 (사용자 요청: 12 → 10) → 끝나면 6시간은 다시 안 함
-const STRIKE_WAIT = 360, STRIKE_LONG = 600, STRIKE_REST = 360;
+// 파업 (사용자 요청: 난이도 낮춤): 기분이 STRIKE 밑으로 가면 경고 → 6시간 뒤에도 그대로면 파업 10시간 (사용자 요청: 12 → 10) → 끝나면 하루는 다시 안 함 (사용자 요청: 6시간 → 하루)
+const STRIKE_WAIT = 360, STRIKE_LONG = 600, STRIKE_REST = 1440;
 // 파업 중에는 욕구 채우는 일을 30% 빠르게 (사용자 요청): 같은 양을 채우는 데 걸리는 시간이 줄어듦. 걸어가는 속도는 그대로
 const STRIKE_FAST = new Set(['eat', 'eatMeal', 'eatSpoiled', 'midnight', 'toilet', 'toiletphone', 'shower', 'cold', 'cry', 'bath', 'washface', 'hands', 'brush', 'sleep', 'nap', 'sit', 'mchair', 'coffee', 'surf', 'game', 'video', 'read', 'selfhelp', 'comic', 'sing', 'console', 'run', 'punch', 'catplay', 'washsit', 'fishwatch', 'stargaze']);
 const strikeK = s => onStrike(s) && s.cur && STRIKE_FAST.has(s.cur.id) && (s.at || s.pose !== 'walk') ? 1.3 : 1;
@@ -4948,7 +4951,7 @@ function awaken() {
   const s = anyOf(home().filter(q => !q.asleep && !q.awakeAt && !(q.cur && q.cur.forced))); if (!s) return false;
   s.awakeAt = G.T + 720; force(s, 'awaken'); return true;
 }
-// ───── 가출 (사용자 요청): 기분 바닥 18시간 → 2시간 짐 싸기(예고, 좋게 지내거나 기분이 풀리면 안 나감) → 나감 ─────
+// ───── 가출 (사용자 요청): 기분 15 밑으로 24시간 (사용자 요청으로 20·18시간에서 까다롭게) → 2시간 짐 싸기(예고, 좋게 지내거나 기분이 풀리면 안 나감) → 나감 ─────
 function startRunaway(s, why) {
   if (G.sims.some(q => q.run) || s.away) return false;
   s.run = { phase: 'pack', until: G.T + 120, why, m0: moodOf(s) }; force(s, 'pack');
@@ -4960,8 +4963,8 @@ function runawayTick(dt) {
     const r = s.run;
     if (!r) {
       if (s.away || s.asleep) continue; const m = moodOf(s);
-      s.lowT = m < 20 ? (s.lowT || 0) + dt : m >= 40 ? Math.max(0, (s.lowT || 0) - dt * 2) : s.lowT || 0;
-      if (s.lowT >= 1080 && !(s.runCool > G.T)) startRunaway(s, 'mood');
+      s.lowT = m < 15 ? (s.lowT || 0) + dt : m >= 40 ? Math.max(0, (s.lowT || 0) - dt * 2) : s.lowT || 0;
+      if (s.lowT >= 1440 && !(s.runCool > G.T)) startRunaway(s, 'mood');
       continue;
     }
     if (r.phase === 'pack') {
@@ -5890,7 +5893,7 @@ const Save = (() => {
     G.nextId = top;
     G.sims = d.sims.map((q, i) => Object.assign(makeSim(i, q), some(q, SIM)));
     for (const s of G.sims) if (s.dead) { s.away = true; [s.x, s.y] = OUTSIDE_AT; }      // 고인은 집에 없음
-    G.over = G.sims.every(s => s.dead);
+    G.over = G.sims.every(s => s.dead || s.run && s.run.gone);
     d.sims.forEach((q, i) => G.sims[i].queue = q.queue.map(a => {
       const o = { ...a }; if (a.f !== undefined) o.f = G.items.find(f => f.id === a.f); if (a.m !== undefined) o.m = G.mess.find(m => m.id === a.m);
       if (a.c !== undefined) { o.c = G.critters.find(c => c.id === a.c); if (!o.c) return null; }
@@ -5937,7 +5940,7 @@ const Save = (() => {
       const look = { sex, style: one(l.style, HAIRS[sex]), hat: one(l.hat, HATS), eyes: one(l.eyes, EYES), mouth: one(l.mouth, MOUTHS), wear: one(l.wear, WEARS) };
       for (const k of ['hatc', 'hair', 'skin', 'shirt', 'bottom', 'shoe']) look[k] = hex(l[k]);
       return { name: s.name.trim().slice(0, 8), pers: one(s.pers, ['neat', 'lazy', 'hot', 'sunny']), look, x: num(s.x, 0, W - .01), y: num(s.y, 0, H - .01), dir: one(s.dir, [0, 1, 2, 3]),
-        needs: { hunger: num(s.needs.hunger, 0, 100), sleep: num(s.needs.sleep, 0, 100), bladder: num(s.needs.bladder, 0, 100), fun: typeof s.needs.fun === 'number' && isFinite(s.needs.fun) ? num(s.needs.fun, 0, 100) : 70 }, grump: !!s.grump, strikeWarn: num(s.strikeWarn || 0, 0, 1e9), strikeUntil: num(s.strikeUntil || 0, 0, 1e9), strikeFree: num(s.strikeFree || 0, 0, 1e9), rep: typeof s.rep === 'number' && isFinite(s.rep) ? num(s.rep, 0, 100) : 50, loveOn: num(s.loveOn || 0, 0, 1e9), loveOff: num(s.loveOff || 0, 0, 1e9), awakeAt: typeof s.awakeAt === 'number' && isFinite(s.awakeAt) ? num(s.awakeAt, 0, 1e9) : 0,  dirt: num(s.dirt, 0, 100), health: num(s.health, 0, 100), idle: 0, warned: {}, recent: [], queue: [],
+        needs: { hunger: num(s.needs.hunger, 0, 100), sleep: num(s.needs.sleep, 0, 100), bladder: num(s.needs.bladder, 0, 100), fun: typeof s.needs.fun === 'number' && isFinite(s.needs.fun) ? num(s.needs.fun, 0, 100) : 70 }, grump: !!s.grump, ...(s.run && s.run.gone ? { run: { phase: 'away', left: 0, back: 1e9, news: 1e9, gone: true } } : {}), strikeWarn: num(s.strikeWarn || 0, 0, 1e9), strikeUntil: num(s.strikeUntil || 0, 0, 1e9), strikeFree: num(s.strikeFree || 0, 0, 1e9), rep: typeof s.rep === 'number' && isFinite(s.rep) ? num(s.rep, 0, 100) : 50, loveOn: num(s.loveOn || 0, 0, 1e9), loveOff: num(s.loveOff || 0, 0, 1e9), awakeAt: typeof s.awakeAt === 'number' && isFinite(s.awakeAt) ? num(s.awakeAt, 0, 1e9) : 0,  dirt: num(s.dirt, 0, 100), health: num(s.health, 0, 100), idle: 0, warned: {}, recent: [], queue: [],
         skill: Math.floor(num(s.skill || 0, 0, 1000)), jobBan: num(s.jobBan || 0, 0, 1e9), offers: s.offers && Array.isArray(s.offers.ids) && s.offers.ids.every(i => JOBS[i]) ? { d: Math.floor(num(s.offers.d, 0, 1e6)), ids: s.offers.ids.slice(0, 3) } : null,
         job: s.job ? { id: one(s.job.id, Object.keys(JOBS)), warns: Math.floor(num(s.job.warns || 0, 0, 2)), ach: num(s.job.ach || 0, 0, 240), rank: Math.floor(num(s.job.rank || 0, 0, RANK_TOP)), last: time(s.job.last), skip: time(s.job.skip || 0), back: 0 } : null,
         dead: !!s.dead, away: !!s.dead,
@@ -7784,7 +7787,8 @@ function afterDeath(s) {
   const l = living(); if (ui.sel === s && l.length) selectSim(l[0]);
   if (!G.over) return;
   const sc = G.score || {}, days = Math.floor(G.T / 1440) + 1;
-  ui.modals.push([{ week: { big: true, last: true, end: true, head: 'go_head' + (G.sims.length === 1 ? '__solo' : G.sims.length > 2 ? '__many' : ''), body: [el('div', 'sctitle' + ((sc.title || 0) < 0 ? ' bad' : ''), 'sc_title_q', { b: t(titleKey(sc.title || 0)) }), el('span', '', 'go_body', { n: days, b: pts(sc.total || 0) })] } }]);
+  const left = living().length > 0;      /* 죽은 게 아니라 마지막 한 명이 집을 나감 (사용자 요청) */
+  ui.modals.push([{ week: { big: true, last: true, end: true, head: left ? 'go_head__left' : 'go_head' + (G.sims.length === 1 ? '__solo' : G.sims.length > 2 ? '__many' : ''), body: [el('div', 'sctitle' + ((sc.title || 0) < 0 ? ' bad' : ''), 'sc_title_q', { b: t(titleKey(sc.title || 0)) }), el('span', '', left ? 'go_body__left' : 'go_body', { a: l.length ? l[0].name : '', n: days, b: pts(sc.total || 0) })] } }]);
 }
 function restartLife() { try { localStorage.removeItem(Save.key); } catch (e) {} G.started = false; location.reload(); }
 // 아는 사람 목록 창 (사용자 요청: 친구 뼈대). 식구별 단계·친밀도·설렘, 만난 곳
