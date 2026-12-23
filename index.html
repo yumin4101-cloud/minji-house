@@ -421,7 +421,7 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 <div id="rank" hidden><div class="card"><h2 id="rankHead"></h2><div id="rankTabs"></div><div id="rankBody"></div><div class="pair" id="rankBtns"></div></div></div>
 <button id="btnMusicTitle" class="icon" hidden></button>
 
-<script>window.SHARE = true; window.VERSION = "v2026.12.23 11:04";</script>
+<script>window.SHARE = true; window.VERSION = "v2026.12.23 11:05";</script>
 <script>
 // 게임에 나오는 모든 글이 이 파일에 있습니다. 여기만 고치면 게임에 바로 반영됩니다.
 //
@@ -4697,7 +4697,7 @@ function awaken() {
 function startRunaway(s, why) {
   if (G.sims.some(q => q.run) || s.away) return false;
   s.run = { phase: 'pack', until: G.T + 120, why, m0: moodOf(s) }; force(s, 'pack');
-  G.notify(why === 'awake' ? 'ev_run_warn_awake' : 'ev_run_warn', { a: s.name, b: other(s).name }, true, { tip: (why === 'awake' ? 'h_run_awake' : 'h_run') + (mates(s).length ? '' : '__solo') }); return true;
+  G.notify(why === 'awake' ? 'ev_run_warn_awake' : 'ev_run_warn', { a: s.name, b: other(s).name, who: s.i }, true, { tip: (why === 'awake' ? 'h_run_awake' : 'h_run') + (mates(s).length ? '' : '__solo') }); return true;
 }
 function runawayTick(dt) {
   if (G.runNow != null) { const s = G.sims[G.runNow]; G.runNow = null; if (s && !s.away) startRunaway(s, 'admin'); }      // 관리자 모드
@@ -6953,7 +6953,7 @@ function drawStroll(cv, look, now) {
 // 크게 보여 줄 그림은 따로 주문해서 더 촘촘하게 찍음
 const big = new Map(), sharp = q => { let b = big.get(q); if (!b) { big.set(q, b = { t: q.t, o: q.o, k: q.k, hi: 6 }); Object.defineProperty(b, 'low', { value: q }); } return b; };
 // 큰 창 왼쪽 위의 캐릭터: 기쁨(만세), 슬픔, 화남
-const actor = (s, face) => sharp(qDoll(s.look, 1, face === 'glad' ? 'fight' : 'stand', 0, face === 'think' ? 'think' : face));
+const actor = (s, face) => face === 'bundle' ? sharp(qDoll(s.look, 1, 'stand', 0, 'mad', 'bundle')) : sharp(qDoll(s.look, 1, face === 'glad' ? 'fight' : 'stand', 0, face === 'think' ? 'think' : face));
 function drawActor(cv, s, face, now) {
   const c = cv.getContext('2d'), q = actor(s, face), r = Art.get(q, 0) || Art.get(q.low, 0) || Art.get(qDoll(s.look, 1), 0), k = 5.8;      // 큰 그림이 아직이면 작은 그림으로 채움
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); if (!r) return;
@@ -7432,6 +7432,7 @@ G.float = (s, text) => { ui.floats.push({ s, text, at: G.clock }); if (text === 
 const POPUP = { ev_thief_pop: ['pt_thief', 'mad', 'thief'], love_yes: ['pt_love_yes', 'glad'], love_secret: ['pt_love_secret', 'glad'], love_no: ['pt_love_no', 'sad'], marry: ['pt_marry', 'glad'], divorce: ['pt_divorce', 'mad'], breakup: ['pt_breakup', 'sad'], reaper: ['pt_reaper', 'think', 'reaper'], reaper_more: ['pt_reaper', 'think', 'reaper'], revive: ['pt_revive', 'glad'], revive_foe: ['pt_revive', 'mad'] };
 for (const k of ['die', 'die_sick', 'die_hungry', 'die_fire', 'die_shock', 'die_box', 'die_work', 'die_sofa', 'die_laugh', 'die_adult']) POPUP[k] = ['pt_die', 'sad'];      /* 죽음: 그 사람 얼굴로 */
 Object.keys(TEXT).filter(k => /^die/.test(k)).forEach(k => POPUP[k] = ['pt_die', 'sad']);      // 2단계
+for (const k of ['ev_run_warn', 'ev_run_warn_awake']) POPUP[k] = [null, 'bundle'];      /* 가출 예고: 짐보따리를 멘 그 사람이 창 위에 (사용자 요청). 제목은 없음 */
 // 사건 선택 창: 제목 + 글 + 고르는 버튼. 고르기 전까지 게임이 멈춤
 G.ask = (head, ids, v, opts, tip, actor) => { const h0 = [].concat(head)[0]; if (h0 !== 'et_phone') Sound.play(h0 === 'u_happen' ? 'event' : 'ding');      /* 전화는 벨소리만 */ ui.modals.push([ids, v, opts.map(([l, f]) => [l, () => { weekCount(l); f(); }]), head, tip, actor]); showModal(); };
 function showModal() {
@@ -7450,11 +7451,11 @@ function showModal() {
       const cv = $('hello'), who = G.sims[actor.who], turn = ui.scene = (ui.scene || 0) + 1; cv.hidden = false; [cv.width, cv.height] = [400, 400]; $('modal').classList.add('scene');
       const tick = () => { if ($('modal').hidden || ui.scene !== turn) return; drawActor(cv, who, actor.face, performance.now()); setTimeout(tick, 33); }; setTimeout(tick);
     }      /* head = 글 id 또는 [글 id, 값] */ $('modal').hidden = false; box.firstChild.focus(); return; }
-  const hi = id === 'w_body', pop = POPUP[id] || (typeof id === 'string' && POPUP[id.split('__')[0]]), cv = $('hello'), turn = ui.scene = (ui.scene || 0) + 1; cv.hidden = $('modalHead').hidden = !hi && !pop;
+  const hi = id === 'w_body', pop = POPUP[id] || (typeof id === 'string' && POPUP[id.split('__')[0]]), cv = $('hello'), turn = ui.scene = (ui.scene || 0) + 1; cv.hidden = !hi && !pop; $('modalHead').hidden = !hi && !(pop && pop[0]);
   $('modal').classList.toggle('welcome', hi); $('modal').classList.toggle('scene', !!pop);
   if (head && !hi && !pop) { $('modalHead').hidden = false; $('modalHead').replaceChildren(el('span', '', ...[].concat(head))); }      /* 큰 사건 알림(불)의 '(사건) 발생' 제목 */
   if (hi || pop) {
-    [cv.width, cv.height] = hi ? [840, 600] : [400, 400]; $('modalHead').replaceChildren(el('span', '', hi ? 'w_head' : pop[0]));
+    [cv.width, cv.height] = hi ? [840, 600] : [400, 400]; $('modalHead').replaceChildren(...(hi || pop[0] ? [el('span', '', hi ? 'w_head' : pop[0])] : []));
     ui.after = v && typeof v.after === 'function' ? v.after : null;      /* 확인을 누른 뒤 이어서 할 일 (도둑 침입 → 원래 알림) */
     const who = pop && pop[2] === 'reaper' ? { look: REAPER_LOOK } : pop && pop[2] === 'thief' ? (G.visitor && G.visitor.kind === 'thief' ? G.visitor : { look: THIEF_LOOK }) : G.sims[v && v.who || 0], tick = () => { if ($('modal').hidden || ui.scene !== turn) return; hi ? drawHello(cv, performance.now()) : drawActor(cv, who, pop[1], performance.now()); setTimeout(tick, hi ? 140 : 33); }; setTimeout(tick);
   }
