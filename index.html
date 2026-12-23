@@ -159,7 +159,7 @@ html { touch-action:pan-x pan-y; } #mini { display:none; }
   #shop { left:8px; right:8px; bottom:10px; padding:8px 10px; border-radius:17px; } #shopTop { margin-bottom:6px; gap:8px; min-height:0; } #shopHelp { font-size:12px; line-height:1.35; } #shopTools { gap:5px; margin-left:auto; } #shopTools button { padding:5px 9px; font-size:13px; }
   .it { flex-basis:88px; padding:4px; font-size:11.5px; line-height:1.25; border-radius:11px; } .it canvas { width:63px; height:54px; margin-bottom:1px; } #catalog { gap:6px; padding-bottom:3px; } #shopInfo { min-height:0; margin-top:4px; font-size:12.5px; line-height:1.35; }
 }
-@media (max-width:640px), (max-height:500px) { #shopTop { flex-wrap:wrap; } #shopHelp { flex:1 1 150px; } #shopTop:has(#shopTools button:nth-child(2)) #shopHelp { display:none; } }
+@media (max-width:640px), (max-height:500px) { #shopTop { flex-wrap:wrap; } #shopHelp { flex:1 1 150px; } #shopHelp { flex:1 1 100%; } #shop:not(:has(#shopInfo:empty)) #shopHelp { display:none; } }
 #btnWill.off { background:#D9CFC0; }
 @media (max-width:640px) { #cornerMenu button { padding:8px 12px; font-size:14px; } }
 
@@ -421,7 +421,7 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 <div id="rank" hidden><div class="card"><h2 id="rankHead"></h2><div id="rankTabs"></div><div id="rankBody"></div><div class="pair" id="rankBtns"></div></div></div>
 <button id="btnMusicTitle" class="icon" hidden></button>
 
-<script>window.SHARE = true; window.VERSION = "v2026.12.23 10:59";</script>
+<script>window.SHARE = true; window.VERSION = "v2026.12.23 11:04";</script>
 <script>
 // 게임에 나오는 모든 글이 이 파일에 있습니다. 여기만 고치면 게임에 바로 반영됩니다.
 //
@@ -1065,7 +1065,7 @@ const TEXT = {
   r_rel: ['120', OK, ['친밀도']], r_rom: ['121', OK, ['설렘']],
   u_buy: ['122', OK, ['가구']], u_live: ['123', OK, ['삶으로 돌아가기']], u_review: ['124', OK, ['문구 검토']],
   u_sell: ['125', OK, ['팔기']], u_move: ['126', OK, ['옮기기']], u_rotate: ['127', OK, ['돌리기 (R)']], u_ok: ['128', OK, ['확인']],
-  u_buyhelp: ['129', OK, ['가구를 고르고 바닥을 눌러 자리를 잡은 뒤, 가구 위에 뜬 ✓를 누르세요. 이미 놓여 있는 가구는 눌러서 옮기거나 팔 수 있습니다.']],
+  u_buyhelp: ['2081', NEW, ["가구를 고르고 바닥을 눌러 자리를 잡으세요. 가구 위에 뜨는 ✓는 놓기, 동그란 화살표는 돌리기, ✕는 취소입니다. 이미 놓은 가구는 누르면 옮기거나 돌리거나 팔 수 있어요."]],
   u_wd0: ['358', OK, ['월요일']], u_wd1: ['358', OK, ['화요일']], u_wd2: ['358', OK, ['수요일']], u_wd3: ['358', OK, ['목요일']], u_wd4: ['358', OK, ['금요일']], u_wd5: ['358', OK, ['토요일']], u_wd6: ['358', OK, ['일요일']],
   u_nojob: ['359', OK, ['백수']], u_jobhours: ['360', OK, ['평일 {a}시~{b}시']], u_warns: ['361', OK, ['경고 {n}회']],
   u_jobhead: ['362', OK, ['구인 공고']], u_jobwho: ['363', OK, ['{a}에게 딱 맞는 일자리를 찾았습니다. 골라보세요.']], u_jobpay: ['364', OK, ['일당 {a}']], u_jobpay0: ['365', OK, ['일당은 운에 달림']],
@@ -1514,7 +1514,7 @@ const TEXT = {
   hb_needs: ["1988", OK, ["식욕, 수면욕, 용변. 아래 패널의 막대가 줄어들기 전에 채워 주세요.\n막대가 바닥나면 화장실 사고가 나거나 쓰러집니다. 인륜적으로 그러면 안 되겠죠.\n기분도 챙겨 주세요. 기분이 나쁘면 일도 사랑도 잘 안 됩니다. 기분 탭에서 왜 그런지 볼 수 있어요.\n기분이 정말 나쁘면 한동안 파업을 한답니다. 플레이어의 말을 듣지 않아요.\n같이 사는 사람들 사이의 친밀도와 설렘도 신경 쓰세요. 사이가 나쁘면 집이 꽤 좁게 느껴지거든요.\n자유의지가 켜져 있으면 알아서 먹고 자고 씻습니다. 알아서 엉망으로 살기도 하고요."]],
   hb_bill: ['1995', OK, ['매주 목요일 아침 8시에 고지서가 옵니다. 월세와 공과금을 합쳐서 혼자 살면 20만 원, 둘은 30만 원, 셋은 40만 원, 넷은 50만 원이에요.\n집 앞 우편함을 누르고 \'고지서 내기\'를 고르세요. 돈이 모자라면 낼 수 없습니다. 당연한 거 아니에요?\n안 내고 버티면 하루 뒤 물, 이틀 뒤 가스, 사흘 뒤 전기가 끊겨요. 더 버티면 빨간 딱지가 붙을 수도 있고요.\n집주인이 찾아와 월세를 올리기도, 아주 가끔은 내리기도 합니다. 집주인 마음이니까요.']],
   hb_event: ['833', OK, ['하루에도 몇 번씩 크고 작은 사건이 생깁니다. 바퀴벌레, 막힌 변기, 손님, 도둑, 불…\n사건이 생기면 소리와 함께 알림이 뜹니다. 알림 아래 상자에 대처 방법이 적혀 있어요.\n대부분은 문제가 된 것을 눌러서 해결합니다. 바퀴벌레를 누르면 잡거나 이름을 지어 줄 수 있죠.\n가끔은 선택 창이 떠서 직접 골라야 해요. 고르기 전까지는 시간이 멈춥니다. 천천히 고민하세요. 어차피 다 비슷하게 망하니까요. 어디 알아서 잘 해결해보세요.']],
-  hb_buy: ['834', OK, ['오른쪽 아래 소파 버튼을 누르면 가구 가게가 열립니다.\n가구를 한 번 누르면 설명이 나오고, 한 번 더 누르면 놓을 수 있어요. 돈이 모자라도 설명은 볼 수 있습니다. 구경은 공짜니까요.\nR 키로 돌릴 수 있어요. 가게가 열려 있을 때 이미 놓은 가구를 누르면 옮기거나 팔 수 있습니다.\n비싼 가구일수록 욕구를 빨리 채워 줍니다. 대신 통장이 빨리 비죠.']],
+  hb_buy: ['2082', NEW, ["소파 버튼을 누르면 가구 가게가 열립니다. 가게가 열려 있는 동안 시간은 멈춰요.\n가구를 한 번 누르면 설명이 나오면서 바로 집어 듭니다. 바닥을 눌러 자리를 잡으면 가구 위에 버튼 세 개가 떠요. ✓는 놓기, 동그란 화살표는 돌리기, ✕는 취소입니다.\n자리가 마음에 안 들면 ✓를 누르기 전에 다른 바닥을 누르세요. 돈은 ✓를 눌러야 나갑니다.\n이미 놓은 가구를 누르면 옮기거나 돌리거나 팔 수 있어요. 잘못 산 가구는 가게를 닫기 전까지 '되돌리기'로 무를 수 있습니다. 인생에는 없는 버튼이니 여기서 많이 누르세요.\n돈이 모자라도 설명은 볼 수 있습니다. 구경은 공짜니까요.\n비싼 가구일수록 욕구를 빨리 채워 줍니다. 대신 통장이 빨리 비죠."]],
   hb_score: ['1989', OK, ['일주일에 두 번, 목요일과 월요일 새벽 2시에 그동안의 삶에 점수를 매깁니다.\n기본 점수: 번 돈(1만 원당 1점), 욕구를 바닥까지 내버려 둔 횟수(감점), 같이 사는 사람들의 관계도.\n내맘대로 점수: 지금까지 있었던 일을 전부 모아서 점수가 제일 높은 다섯 가지. 지난번에 받은 상은 이번엔 쉬어요. 변기를 막아도, 바퀴벌레와 살아도 점수가 됩니다.\n동네 순위: 이웃집들과 이번 주 점수를 겨룹니다. 이웃들이 뭘 했는지는 아무도 몰라요.\n칭호: 점수가 쌓이면 칭호가 올라갑니다. \'이사 온 사람\'에서 시작해서… 끝까지 가 보세요.']],
   u_tagline: ['836', OK, ["이번 주의 최고 생활점수는 누구일까요?", "집은 언제까지 제목이 없을까요?", "최고의 인생 시뮬레이션. 심*? 그게 뭐죠.", "최고의 심* 짝퉁.", "개발자는 사실 카피바라.", "카피바라가 만든 게임", "인생은 시궁창이라는 걸 알게 해주는 게임.", "이 게임은 카피바라스럽다. -최**-", "심*보다 재미있는 심*. 농담이에요.", "확장팩 114개 출시 예정 (심*를 이기려면요.)"]],      // 사용자 문장
   sn_squash: ['837', OK, ['바퀴벌레 학살자상']],
@@ -3418,13 +3418,12 @@ const ACT = {
     const r = s.run; if (!r) return;
     if (!a.resume) {
       const n = G.money > 0 ? Math.min(100000, Math.floor(G.money * .1 / 1000) * 1000) : 0;
-      s.carry = 'bundle'; try { yield* outTheDoor(s); } finally { s.carry = null; }      /* 짐보따리를 메고 나감 (사용자 요청) */
+      s.carry = 'bundle'; try { yield* busOut(s); } finally { s.carry = null; }      /* 짐보따리를 메고 나가 버스를 타고 떠남 (사용자 요청) */
       if (n) G.money -= n; r.phase = 'away'; r.left = G.T; r.back = G.T + Math.round(mates(s).length ? rnd(2 * 1440, 4 * 1440) : rnd(720, 1440));      /* 혼자 살면 반나절~하루 만에 돌아옴 */
       for (const o of mates(s)) if (!o.away) addMood(o, 'abandoned'); G.notify(n ? ['ev_run_left', 'ev_run_took'] : 'ev_run_left', { a: s.name, b: wonOf(n) });
     }
     s.away = true; a.forced = true;
-    try { while (s.run && G.T < s.run.back) { const q = s.needs; q.hunger = Math.max(q.hunger, 45); q.bladder = Math.max(q.bladder, 60); q.sleep = Math.max(q.sleep, 35); if ('fun' in q) q.fun = Math.max(q.fun, 30); yield* spend(s, 10); } } finally { s.away = false; }
-    s.carry = 'bundle'; try { yield* inTheDoor(s); } finally { s.carry = null; }      /* 돌아올 때도 보따리 */
+    try { while (s.run && G.T < s.run.back) { const q = s.needs; q.hunger = Math.max(q.hunger, 45); q.bladder = Math.max(q.bladder, 60); q.sleep = Math.max(q.sleep, 35); if ('fun' in q) q.fun = Math.max(q.fun, 30); yield* spend(s, 10); } s.carry = 'bundle'; yield* busHome(s); yield* inTheDoor(s); } finally { s.away = false; s.carry = null; }      /* 돌아올 때도 보따리를 메고 버스로 */
     const how = (s.run && s.run.recall) || 'time', by = s.run && s.run.by, o = by != null && G.sims[by] && !G.sims[by].dead ? G.sims[by] : other(s), v = { a: s.name, b: o.name };
     s.run = null; s.lowT = 0; s.runCool = G.T + 7 * 1440; s.dirt = Math.max(s.dirt || 0, 60); for (const q of mates(s)) { dropMood(q, 'abandoned'); dropMood(q, 'runfree'); }
     const pair = m => { addMood(s, m); if (!o.away) addMood(o, m); };
