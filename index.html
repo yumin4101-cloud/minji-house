@@ -520,7 +520,7 @@ html.lite.tick:not(.calm) .orb.crit { opacity:.5; } html.lite.tick:not(.calm) .b
 <button id="btnMusicTitle" class="icon" hidden></button>
 <button id="btnSetTitle" class="icon" hidden></button>
 
-<script>window.SHARE = true; window.VERSION = "v2026.12.27 23:04";</script>
+<script>window.SHARE = true; window.VERSION = "v2026.12.27 23:23";</script>
 <script>
 // 게임에 나오는 모든 글이 이 파일에 있습니다. 여기만 고치면 게임에 바로 반영됩니다.
 //
@@ -8042,12 +8042,15 @@ const Sound = (() => {
   let vol = 1; try { muted = localStorage.getItem('muted') === '1'; const v = parseFloat(localStorage.getItem('fxVol')); if (v > 0 && v <= 1) vol = v; } catch (e) {}      /* vol = 설정의 효과음 크기 */
   const lastAt = {}, loops = {}, TV_VOL = .3;
   function init() {                                        // 브라우저는 첫 클릭 뒤에만 소리를 허락함
-    if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+    if (ac) { awake(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ac = new AC(); out = ac.createGain(); out.gain.value = muted ? 0 : .5 * vol; out.connect(ac.destination);
     noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
+  // 조용하면 소리 장치를 재우고, 소리가 날 때 깨움 (발열)
+  let heard = 0; const awake = () => { heard = performance.now(); if (ac && ac.state === 'suspended') ac.resume(); };
+  function idle() { if (ac && ac.state === 'running' && performance.now() - heard > 6000) ac.suspend(); }
   // 음 하나: 주파수 f에서 to로, 길이 len초
   function tone(f, len, { to = f, type = 'sine', vol = .2, at = 0 } = {}) {
     const s = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
@@ -8098,12 +8101,12 @@ const Sound = (() => {
   function play(name, ...a) {
     if (!ac || muted || !FX[name]) return;
     const now = performance.now(); if (now - (lastAt[name] || -1e9) < (GAP[name] || 40)) return;
-    lastAt[name] = now; FX[name](...a);
+    lastAt[name] = now; awake(); FX[name](...a);
   }
   // 계속 나는 소리: 물, 지글지글
   const LOOP = { water: [2600, .5, .11], sizzle: [5200, .9, .05] };
   function loop(name, on) {
-    if (!ac) return;
+    if (!ac) return; if (on && !muted) awake();
     let l = loops[name];
     if (!l) {
       if (!on) return;
@@ -8119,12 +8122,12 @@ const Sound = (() => {
   function tv(ch) {
     if (!ac) return;
     if (ch === null || muted) { if (set) set.close(); return; }
-    if (!set) { const g = ac.createGain(); g.gain.value = TV_VOL; g.connect(out); set = makeTV(ac, g, noiseBuf); }
+    awake(); if (!set) { const g = ac.createGain(); g.gain.value = TV_VOL; g.connect(out); set = makeTV(ac, g, noiseBuf); }
     set.run(ch, ac.currentTime + .5);
   }
   function mute(v) { muted = v; try { localStorage.setItem('muted', v ? '1' : '0'); } catch (e) {} if (out) out.gain.setTargetAtTime(v ? 0 : .5 * vol, ac.currentTime, .02); }
   function volume(v) { if (v > 0) { vol = v; try { localStorage.setItem('fxVol', v); } catch (e) {} } mute(!(v > 0)); }
-  return { init, play, loop, tv, mute, volume, get vol() { return muted ? 0 : vol; }, get loud() { return vol; }, get muted() { return muted; }, get ac() { return ac; }, get out() { return out; }, names: Object.keys(FX) };
+  return { init, play, loop, tv, idle, mute, volume, get vol() { return muted ? 0 : vol; }, get loud() { return vol; }, get muted() { return muted; }, get ac() { return ac; }, get out() { return out; }, names: Object.keys(FX) };
 })();
 
 </script>
@@ -8358,7 +8361,7 @@ function showModal() {
   if (opts) { $('hello').hidden = true; $('modalHead').hidden = false; $('modalHead').replaceChildren(el('span', '', ...[].concat(head))); $('modal').classList.remove('welcome', 'scene');
     if (actor && (actor.look || G.sims[actor.who])) {      /* 사건 선택 창에도 사람이 나옴: 표정 4가지 (결혼·이혼 창처럼) */
       const cv = $('hello'), who = actor.look ? actor : G.sims[actor.who], turn = ui.scene = (ui.scene || 0) + 1; cv.hidden = false; [cv.width, cv.height] = [400, 400]; $('modal').classList.add('scene');
-      const tick = () => { if ($('modal').hidden || ui.scene !== turn) return; drawActor(cv, who, actor.face, performance.now()); setTimeout(tick, 33); }; setTimeout(tick);
+      const tick = () => { if ($('modal').hidden || ui.scene !== turn) return; drawActor(cv, who, actor.face, performance.now()); setTimeout(tick, lite() ? 66 : 33); }; setTimeout(tick);
     }      /* head = 글 id 또는 [글 id, 값] */ $('modal').hidden = false; box.firstChild.focus(); return; }
   const hi = id === 'w_body', pop = POPUP[id] || (typeof id === 'string' && POPUP[id.split('__')[0]]), cv = $('hello'), turn = ui.scene = (ui.scene || 0) + 1; cv.hidden = !hi && !pop; $('modalHead').hidden = !hi && !(pop && pop[0]);
   $('modal').classList.toggle('welcome', hi); $('modal').classList.toggle('scene', !!pop);
@@ -8366,7 +8369,7 @@ function showModal() {
   if (hi || pop) {
     [cv.width, cv.height] = hi ? [840, 600] : [400, 400]; $('modalHead').replaceChildren(...(hi || pop[0] ? [el('span', '', hi ? 'w_head' : pop[0])] : []));
     ui.after = v && typeof v.after === 'function' ? v.after : null;      /* 확인을 누른 뒤 이어서 할 일 (도둑 침입 → 원래 알림) */
-    const who = pop && pop[2] === 'reaper' ? { look: REAPER_LOOK } : pop && pop[2] === 'thief' ? (G.visitor && G.visitor.kind === 'thief' ? G.visitor : { look: THIEF_LOOK }) : G.sims[v && v.who || 0], tick = () => { if ($('modal').hidden || ui.scene !== turn) return; hi ? drawHello(cv, performance.now()) : drawActor(cv, who, pop[1], performance.now()); setTimeout(tick, hi ? 140 : 33); }; setTimeout(tick);
+    const who = pop && pop[2] === 'reaper' ? { look: REAPER_LOOK } : pop && pop[2] === 'thief' ? (G.visitor && G.visitor.kind === 'thief' ? G.visitor : { look: THIEF_LOOK }) : G.sims[v && v.who || 0], tick = () => { if ($('modal').hidden || ui.scene !== turn) return; hi ? drawHello(cv, performance.now()) : drawActor(cv, who, pop[1], performance.now()); setTimeout(tick, hi ? 140 : lite() ? 66 : 33); }; setTimeout(tick);
   }
   $('modal').hidden = false; $('modalOk').focus();
 }
@@ -8806,7 +8809,7 @@ function review(all) {
 }
 
 // ───────── 카메라와 입력 ─────────
-function resize() { view.dpr = Math.min(devicePixelRatio || 1, !lite() ? 3 : PHONE ? 2 : 1.5);      /* 휴대폰은 3배 대신 2배로 (발열) */ cv.width = innerWidth * view.dpr; cv.height = innerHeight * view.dpr; if (!view.moved) fit(); }
+function resize() { view.dpr = Math.min(devicePixelRatio || 1, !lite() ? 3 : PHONE ? 1.7 : 1.5);      /* 휴대폰은 3배 대신 1.7배로 (발열) */ cv.width = innerWidth * view.dpr; cv.height = innerHeight * view.dpr; if (!view.moved) fit(); }
 // 화면에 집이 꽉 차는 배율. 축소는 이것의 60%까지 (사용자 요청: 모바일에서 가구가 잘려서 80% → 60%)
 function fitZoom() { const foot = ui.buy ? $('shop').offsetHeight : $('mini').offsetHeight ? 100 : $('panel').offsetHeight, h = innerHeight - foot - 74 - 30; return clamp(Math.min(innerWidth / ((W + H + 1.5) * TW / 2), h / ((W + H) * TH / 2 + 2.9 * ZU)), .3, 1.8); }
 const minZoom = () => fitZoom() * .6;
@@ -8981,7 +8984,7 @@ $('btnSet').onclick = $('btnSetTitle').onclick = () => {      /* 소리·화면�
 // 물, 요리, TV 소리와 발소리, 코 고는 소리는 지금 상태를 보고 냄
 function ambient(on) {
   Sound.loop('water', on && G.items.some(f => f.water)); Sound.loop('sizzle', on && G.items.some(f => f.kind === 'stove' && f.on));      /* 조명도 f.on이라 치익 소리가 났었음 */
-  const set = on && G.items.find(f => f.viewers > 0); Sound.tv(set ? set.ch : null);
+  const set = on && G.items.find(f => f.viewers > 0); Sound.tv(set ? set.ch : null); if (lite()) Sound.idle();
   if (!on) return;
   if (G.sims.some(s => s.asleep)) Sound.play('snore');
   if (G.speed === 1 && ui.sel && ui.sel.pose === 'walk') Sound.play('step');
@@ -8996,14 +8999,14 @@ put('btnExit', 'u_exit');
 $('btnExit').onclick = () => {
   const was = G.speed, close = () => { $('ask').hidden = true; setSpeed(was); };
   setSpeed(0); $('askHead').replaceChildren(el('span', '', 'u_exithead')); $('askText').replaceChildren(el('span', '', 'u_exitask'));
-  const who = G.sims[Math.random() < .5 ? 0 : 1], cv = $('askFace'), tick = () => { if ($('ask').hidden) return; drawActor(cv, who, 'sad', performance.now()); setTimeout(tick, 33); };
+  const who = G.sims[Math.random() < .5 ? 0 : 1], cv = $('askFace'), tick = () => { if ($('ask').hidden) return; drawActor(cv, who, 'sad', performance.now()); setTimeout(tick, lite() ? 66 : 33); };
   $('askFile').replaceChildren(button('', 'u_exitfile', () => { if (Save.write()) Save.download(); else G.notify('u_savefail'); }));
   $('askBtns').replaceChildren(button('big', 'u_exityes', () => { if (ui.buy) toggleBuy(false); if (Save.write()) leaveGame(); else { close(); G.notify('u_savefail'); } }), button('', 'u_exitno', close));
   $('ask').hidden = false; setTimeout(tick); $('askBtns').firstChild.focus();
 };
 // 5초마다, 그리고 창을 닫거나 다른 곳으로 갈 때 저장. 가구를 들고 있을 때는 내려놓을 때까지 기다림
 const autosave = () => { if (!G.started) return; const o = ui.ghost && !ui.ghost.isNew && ui.origin; if (o) G.items.push(o); Save.write(); if (o) G.items.pop(); };      /* 가구를 집고 있어도 원래 자리에 둔 채로 저장 */
-setInterval(autosave, 5000); addEventListener('pagehide', autosave); document.addEventListener('visibilitychange', () => { if (document.hidden) autosave(); });
+setInterval(autosave, lite() ? 15000 : 5000); addEventListener('pagehide', autosave); document.addEventListener('visibilitychange', () => { if (document.hidden) autosave(); });
 resize(); homeScreen(Save.read());
 // 꾸미는 동안 집과 기본 가구를 미리 찍어 둠
 for (const [k, d] of [['bed', 0], ['fridge', 0], ['stove', 0], ['table', 0], ['toilet', 0], ['shower', 0], ['sofa', 0], ['tv', 1]]) { const q = KINDS[k].tiers[0]; Art.get(qThing(k, 0, 0, d, q.w, q.d), 5); }
@@ -9018,15 +9021,17 @@ function skipLabel() { const b = $('btnSkip'), k = !ui.skip && G.started && skip
 function skipStep() {      // 한 프레임에 게임 시간 40분씩. 알림 창이 뜨거나 누가 돌아오거나 깨면 멈춤
   for (let i = 0; i < 160; i++) { if (skipKind() !== ui.skip || G.T >= ui.skipEnd || !$('modal').hidden) { ui.skip = null; G.skipping = false; return; } stepWorld(.25); }
 }
-// 그리는 횟수 (사용자 요청: 휴대폰 발열): 휴대폰은 만지는 동안 1초에 30번, 6초 넘게 보고만 있으면 20번 (제일 빠른 속도에서는 30번). 시간이 멈춰 있고 아무것도 안 만지면 2~3번. 손을 대면 바로 돌아옴
+// 그리는 횟수 (사용자 요청: 휴대폰 발열): 휴대폰은 만지는 동안 1초에 30번, 6초 넘게 보고만 있으면 움직임에 맞춰 20번(걷는 중) / 15번(차만 지나감) / 10번(아무도 안 움직임). 제일 빠른 속도에서는 30번. 시간이 멈춰 있고 아무것도 안 만지면 2~3번. 손을 대면 바로 돌아옴
 let touchAt = 0; for (const e of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'keydown', 'resize']) addEventListener(e, () => { touchAt = performance.now() + 600; wake(); }, { capture: true, passive: true });
-const frameGap = now => !G.started ? 200 : G.frozen && now > touchAt && !ui.skip ? 400 : !lite() || fingers.size ? 7 : now > touchAt + 6000 && G.speed < 14 && !ui.skip ? 45 : 30;
+const frameGap = now => !G.started ? 200 : G.frozen && now > touchAt && !ui.skip ? 400 : !lite() || fingers.size ? 7 : now > touchAt + 6000 && G.speed < 14 && !ui.skip ? calmGap() : 30;
+const MOVES = ['walk', 'dance', 'fight', 'punch', 'toss', 'run'];
+const calmGap = () => G.sims.some(s => !s.away && (MOVES.includes(s.pose) || s.motion)) || visitors().some(v => MOVES.includes(v.pose)) || (G.critters || []).some(q => !q.perch) || G.robot && G.robot.on || G.censor || G.reaper || G.fling || ui.floats.length || G.items.some(f => f.fire || f.water) ? 45 : (G.cars || []).length ? 62 : 95;
 // 다음에 그릴 때까지 정말로 쉼 (화면 주사율마다 깨어나지 않게)
 let nap = 0; function wake() { if (nap) { clearTimeout(nap); nap = 0; requestAnimationFrame(frame); } }
 const rest = ms => { if (ms > 24) nap = setTimeout(() => { nap = 0; requestAnimationFrame(frame); }, ms - 14); else requestAnimationFrame(frame); };
 function frame(now) {
   { const left = frameGap(now) - (now - last); if (left > 0) return rest(left); }
-  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  const dt = Math.min(.15, (now - last) / 1000); last = now;
   if (G.started) {
     G.frozen = !(G.speed && $('modal').hidden && !ui.buy);
     if (ui.skip) { if (!$('modal').hidden) { ui.skip = null; G.skipping = false; } else skipStep(); }
