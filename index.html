@@ -463,6 +463,10 @@ html.calm .orb.crit, html.calm #tabs .urge { animation:none; }
 }
 @keyframes throb { to { transform:scale(1.22); background:#FFC9BD; } }
 
+/* 모바일 최적화 (발열): 계속 도는 깜빡임은 0.6초마다 한 번씩만 바뀜 */
+html.lite .bar b.crit, html.lite .orb.crit, html.lite #tabs .urge, html.lite #pauseTag { animation:none; }
+html.lite.tick:not(.calm) .orb.crit { opacity:.5; } html.lite.tick:not(.calm) .bar b.crit { opacity:.55; } html.lite.tick:not(.calm) #tabs .urge { transform:scale(1.18); background:#FFC9BD; }
+
 </style>
 </head>
 <body>
@@ -516,7 +520,7 @@ html.calm .orb.crit, html.calm #tabs .urge { animation:none; }
 <button id="btnMusicTitle" class="icon" hidden></button>
 <button id="btnSetTitle" class="icon" hidden></button>
 
-<script>window.SHARE = true; window.VERSION = "v2026.12.27 00:48";</script>
+<script>window.SHARE = true; window.VERSION = "v2026.12.27 23:04";</script>
 <script>
 // 게임에 나오는 모든 글이 이 파일에 있습니다. 여기만 고치면 게임에 바로 반영됩니다.
 //
@@ -7168,21 +7172,45 @@ const B = (x, y, z, w, d, h, o) => ({ x, y, z, w, d, h, ...o });
 const REAL = typeof ART !== 'undefined', artName = q => q.t === 'thing' ? `${q.kind}_${q.lux}_${q.st || 0}_${q.k || 0}` : '';
 // 손가락으로 쓰는 기기 (휴대폰·태블릿): 뜨거워지지 않게 일을 줄임 (사용자 요청)
 const PHONE = matchMedia('(pointer: coarse)').matches;
+// 한 번 찍은 인물 그림을 브라우저에 저장해 두고 다음에 켤 때 다시 씀 (사용자 요청: 휴대폰 발열). 일꾼 안에서 돌고, 저장이 안 되는 브라우저에서는 예전처럼 매번 찍음
+function artKeeper(ver, first) {
+  if (!self.indexedDB || !self.CompressionStream || !self.DecompressionStream) return;
+  const make = self.onmessage, send = self.postMessage.bind(self), MAX = 1500; let db = null;
+  const open = new Promise(ok => { setTimeout(ok, 1500); try { const r = indexedDB.open('art', 1); r.onupgradeneeded = () => r.result.createObjectStore('d', { keyPath: 'k' }).createIndex('t', 't'); r.onsuccess = () => { db = r.result; db.onversionchange = () => { db.close(); db = null; }; ok(); }; r.onerror = () => ok(); } catch (e) { ok(); } });
+  const pipe = (b, s) => new Response(new Blob([b]).stream().pipeThrough(s)).arrayBuffer();
+  const load = k => new Promise(ok => { try { const r = db.transaction('d').objectStore('d').get(k); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); } catch (e) { ok(null); } });
+  const TYPES = { Uint8ClampedArray, Uint8Array, Float32Array, Float64Array, Int16Array, Uint16Array, Int32Array };
+  async function save(k, info, parts, blob) { try { const b = await pipe(blob, new CompressionStream('gzip')); if (db) { const x = db.transaction('d', 'readwrite'); x.onerror = x.onabort = e => { e.preventDefault && e.preventDefault(); }; x.objectStore('d').put({ k, t: Date.now(), info, parts, b }); } } catch (e) {} }
+  let key = null;
+  self.postMessage = (m, tr) => {
+    if (key && db) { const info = {}, parts = [], bufs = []; for (const f in m.r) { const v = m.r[f]; if (ArrayBuffer.isView(v)) { parts.push([f, v.constructor.name, v.byteLength]); bufs.push(v); } else info[f] = v; } if (parts.every(p => TYPES[p[1]])) save(key, info, parts, new Blob(bufs)); }
+    send(m, tr);
+  };
+  self.onmessage = async e => {
+    const { id, q } = e.data; if (q.t !== 'doll') { key = null; return make(e); }
+    await open; const k = ver + q.key + (q.hi || ''), hit = db && await load(k);
+    if (hit) try { const b = await pipe(hit.b, new DecompressionStream('gzip')), r = { ...hit.info }; let at = 0; for (const [f, T, n] of hit.parts) { r[f] = new TYPES[T](b.slice(at, at + n)); at += n; } return send({ id, r }, hit.parts.map(p => r[p[0]].buffer)); } catch (err) {}
+    key = k; make(e); key = null;
+  };
+  // 너무 많이 쌓이면 오래된 것부터 지움
+  if (first) open.then(() => setTimeout(() => { try { const s = db.transaction('d', 'readwrite').objectStore('d'), c = s.count(); c.onsuccess = () => { let n = c.result - MAX; if (n > 0) s.index('t').openCursor().onsuccess = e => { const u = e.target.result; if (u && n-- > 0) { u.delete(); u.continue(); } }; }; } catch (e) {} }, 20000));
+}
+const artVer = (() => { const s = String(engine); let h = 7; for (let i = 0; i < s.length; i++) h = Math.imul(h, 31) + s.charCodeAt(i) | 0; return (h >>> 0).toString(36) + ':'; })();      // 엔진을 고치면 새로 찍음
 // ───────── 그림 찍기: 일꾼 여러 명에게 나눠 맡기고, 한 번 찍은 그림은 계속 씀 ─────────
 const Art = (() => {
   const done = new Map(), wait = new Map(), jobs = [], idle = [], running = new Map(); let id = 0;
-  const url = URL.createObjectURL(new Blob(['(' + engine + ')()'], { type: 'text/javascript' }));
+  const url = i => URL.createObjectURL(new Blob(['(' + engine + ')();\n(' + artKeeper + ')(' + JSON.stringify(artVer) + ',' + !i + ')'], { type: 'text/javascript' })); let restAt = 0;
   const n = Math.max(2, Math.min(PHONE ? 4 : 8, (navigator.hardwareConcurrency || 4) - 1));
-  for (let i = 0; i < n; i++) { const w = new Worker(url); w.onmessage = e => { idle.push(w); finish(e.data); pump(); }; w.onerror = e => console.error('그림 엔진 오류:', e.message); idle.push(w); }
+  for (let i = 0; i < n; i++) { const w = new Worker(url(i)); w.onmessage = e => { idle.push(w); finish(e.data); pump(); }; w.onerror = e => console.error('그림 엔진 오류:', e.message); idle.push(w); }
   function pump() {
     while (idle.length && jobs.length) {
       let b = 0; for (let i = 1; i < jobs.length; i++) if (jobs[i].pr < jobs[b].pr) b = i;
-      if (PHONE && jobs[b].pr >= 2 && running.size) break;      // 미리 찍어 두는 그림은 휴대폰에서 한 장씩만
+      if (PHONE && jobs[b].pr >= 2 && (running.size || performance.now() < restAt)) break;      // 미리 찍어 두는 그림은 휴대폰에서 한 장씩만, 사이사이 쉬면서
       const j = jobs.splice(b, 1)[0]; j.sent = true; running.set(++id, j); idle.pop().postMessage({ id, q: j.q });
     }
   }
   function finish({ id, r }) {
-    const j = running.get(id); running.delete(id); wait.delete(j.key);
+    const j = running.get(id); running.delete(id); wait.delete(j.key); if (PHONE && j.pr >= 2) { restAt = performance.now() + 250; setTimeout(pump, 260); }
     r.cv = toCanvas(r.px, r.w, r.h);
     if (r.shade) { const s = new Uint8ClampedArray(r.w * r.h * 4); for (let i = 0; i < r.shade.length; i++) { s[i * 4] = 74; s[i * 4 + 1] = 48; s[i * 4 + 2] = 36; s[i * 4 + 3] = r.shade[i] * 1.25; } r.sh = toCanvas(s, r.w, r.h); r.shade = null; }
     r.res = j.q.hi || RES; r.key = j.key; done.set(j.key, r); j.cbs.forEach(f => f(r));
@@ -7249,9 +7277,10 @@ function essentials() {
 // 곧 쓸 그림은 미리 조용히 찍어 둠
 function warmUp() {
   for (const s of G.sims) for (let k = 0; k < 4; k++) {
-    for (const f of ['calm', 'shut']) Art.get(qDoll(bare(s.look), k, 'stand', 0, f), 2);   // 샤워할 때 모습
+    if (!PHONE) for (const f of ['calm', 'shut']) Art.get(qDoll(bare(s.look), k, 'stand', 0, f), 2);   // 샤워할 때 모습
     for (const p of ['sit', 'stand']) for (const t of [0, .8, 1.2]) Art.get(qEat(s.look, k, p, t, 'calm'), 2);   // 밥 먹는 모습
     for (const p of ['sit', 'talk']) Art.get(qDoll(s.look, k, p), 2); Art.get(qDoll(s.look, k, 'talk', 1), 2); Art.get(qDoll(s.look, k, 'bed', 0, 'shut'), 2);
+    if (PHONE) continue;      // 휴대폰은 자주 쓰는 동작만 미리 찍고 나머지는 쓸 때 찍음
     for (const a of [0, 1, -1]) Art.get(qDoll(s.look, k, a ? 'walk' : 'stand', a, 'calm', true), 3);
     Art.get(qDoll(s.look, k, 'stand', 0, 'shut'), 4); for (const a of [0, 1]) Art.get(qDoll(s.look, k, 'work', a), 4); Art.get(qDoll(s.look, k, 'stand', 0, 'mad'), 5); Art.get(qDoll(s.look, k, 'sit', 0, 'mad'), 5);
     for (const a of [0, 1, 2]) Art.get(qDoll(s.look, k, 'fight', a, 'mad'), 6); Art.get(qDoll(s.look, k, 'fight', 3, 'shut'), 6); Art.get(qDoll(s.look, k, 'hug'), 6); Art.get(qDoll(s.look, k, 'hug', 1, 'shut'), 6); Art.get(qDoll(s.look, k, 'kiss'), 6); Art.get(qDoll(s.look, k, 'kiss', 0, 'shut'), 6);
@@ -7322,7 +7351,7 @@ function drawYard(c) {
   for (let i = 0; i < 3; i++) poly(c, [P(W + .2 + i * .7, H - 1.65, z), P(W + .8 + i * .7, H - 1.65, z), P(W + .8 + i * .7, H - .65, z), P(W + .2 + i * .7, H - .65, z)], '#f0e2c4', '#a68f72', 1);
 }
 function outdoor(c, i, x, y, s = 1, z = -.3) {
-  const r = Art.get(OUTSIDE[i]); if (!r) return; const [a, b] = P(x, y, z);
+  const r = Art.get(OUTSIDE[i]); if (!r) return; const [a, b] = P(x, y, z); BG.top = Math.min(BG.top, b + Math.min(r.y0 / (r.res || RES), -14) * s);
   c.save(); c.translate(a, b); c.scale(s, s); if (r.baked) stamp(c, r, 0, 0, r.sh); else { c.fillStyle = 'rgba(60,90,50,.22)'; c.beginPath(); c.ellipse(0, 0, i ? 13 : 21, i ? 6 : 9, 0, 0, 7); c.fill(); } stamp(c, r, 0, 0); c.restore();
 }
 const WINDOWS = [[1.3, 2.7, 1, 2, 'x0'], [4.95, 6.45, 1, 2, 'x0'], [1.7, 2.9, 1, 2, 'y0'], [7.35, 8.45, 1.5, 2.1, 'y0'], [3.6, 5, 1, 2, 'xW'], [2.2, 3.6, 1, 2, 'yH'], [6.8, 8.3, 1, 2, 'yH']];
@@ -7630,7 +7659,7 @@ function drawShow(c, f, now) {
 }
 // 안 움직이는 배경(땅·나무·마당·집)은 한 번 그려 두고 붙임 (사용자 요청: 휴대폰 발열). 화면을 움직이는 동안에는 바로 그림
 // 도로가 뒤에 있을 땐 차가 사이로 지나가야 해서 두 장(far, near)으로 나눔
-const BG = { key: '', prev: '', far: null, near: null };
+const BG = { key: '', prev: '', far: null, near: null, front: null, front2: null, hit: false, top: 0, topF: 0, topF2: 0 };      // front: 집보다 앞에 선 나무들. 매번 200장씩 붙이던 것을 한 장으로 (발열)
 function backFar(c, back) { drawLand(c); landTrees(c, false, back ? 1 : 0); }
 // 집 둘레의 나무·덤불·우편함. 시점마다 집 뒤(벽보다 먼저 그림)인지 앞인지 새로 정함 (버그: 돌리면 나무가 벽을 뚫었음)
 const NEAR_YARD = [[0, -1.4, 3, 1], [1, -1.1, 7.4, 1], [0, 5, -1.4, .9], [0, 10.4, -1.3, 1.1], [1, 2, -1.1, 1], [0, 1.2, H + 1.5, .8], [1, 5.5, H + 1.2, 1], [1, W + 1.2, 3, 1], [2, W + 1.9, H - .1, 1]];
@@ -7644,12 +7673,18 @@ function drawBack(c, view, back, now) {
   const key = !REAL ? '' : [cw, ch, z, tx, ty, ROT, dayPart(), !!houseCv, !!yardCv, OUTSIDE.map(q => +!!Art.get(q)), family().map(s => lookKey(s.look) + !!Art.get(qDoll(s.look, 1)))].join();
   if (key && key === BG.prev && key !== BG.key) {
     const layer = (name, f) => { const cv = BG[name] = BG[name] || document.createElement('canvas'); if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; } const x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cw, ch); x.imageSmoothingQuality = 'high'; x.setTransform(z, 0, 0, z, tx, ty); f(x); };
-    layer('far', x => { backFar(x, back); if (!back) backNear(x, back, now); }); if (back) layer('near', x => backNear(x, back, now)); BG.key = key;
+    layer('far', x => { backFar(x, back); if (!back) backNear(x, back, now); }); if (back) layer('near', x => backNear(x, back, now));
+    BG.top = 1e9; layer('front', x => { landTrees(x, true, back ? 0 : -1); nearYard(x, true); }); BG.topF = BG.top; BG.top = 1e9; if (!back) layer('front2', x => landTrees(x, true, 1)); BG.topF2 = BG.top; BG.key = key;
   }
-  BG.prev = key; const hit = key && key === BG.key, blit = cv => { c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(cv, 0, 0); c.setTransform(z, 0, 0, z, tx, ty); };
+  BG.prev = key; const hit = BG.hit = !!key && key === BG.key, blit = cv => { c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(cv, 0, 0); c.setTransform(z, 0, 0, z, tx, ty); };
   if (hit) blit(BG.far); else backFar(c, back);
   if (back) { drawBusStop(c); drawCars(c); }
   if (!hit) backNear(c, back, now); else if (back) blit(BG.near);
+}
+// 앞쪽 나무 한 장을 붙임. 나무가 있는 높이부터 아래만
+function blitFront(c, view, name, top) {
+  const cw = c.canvas.width, ch = c.canvas.height, y = Math.max(0, Math.floor((top * view.zoom + view.y) * view.dpr) - 2); if (y >= ch) return;
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(BG[name], 0, y, cw, ch - y, 0, y, cw, ch - y); c.restore();
 }
 // 밤 어둠에서 집 안만 뺀 그림 (절반 크기). 집 앞에 선 나무는 다시 어둡게. 화면이 그대로면 다시 안 그림
 let nightCv = null, nightKey = '';
@@ -7696,7 +7731,8 @@ function render(c, view, ui, now) {
     else { const r = Art.get(u.art); if (r) stamp(c, r, ...ISO(...u.av)); }
   }
   drawFling(c, now);
-  landTrees(c, true, back ? 0 : -1);
+  const flat = BG.hit && !ui.buy && !ui.ghost;      // 꾸미는 중에는 배치 표시가 나무 사이에 들어가야 해서 따로 그림
+  if (!flat) landTrees(c, true, back ? 0 : -1);
   if (ui.buy) {      // 벽 세우기: 방 이름 표시와 누를 경계 미리 보기
     for (const r of rooms().list) if (r.small) { const cx = r.cells.reduce((a, q) => a + q[0], 0) / r.cells.length + .5, cy = r.cells.reduce((a, q) => a + q[1], 0) / r.cells.length + .5, [px, py] = P(cx, cy, .05); c.font = '700 13px Pretendard, sans-serif'; c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = 'rgba(255,250,238,.9)'; const label = t('u_room_' + r.type); c.strokeText(label, px, py); c.fillStyle = '#3A2A2C'; c.fillText(label, px, py); }
     if (ui.wall) {      // 벽 도구: 칸 경계선을 옅게 보여 줌
@@ -7714,8 +7750,8 @@ function render(c, view, ui, now) {
     c.globalAlpha = .85; drawItem(c, f, now, true); c.globalAlpha = 1;
     const v = [[0, 1], [1, 0], [0, -1], [-1, 0]][f.k], [ax, ay] = P(f.x + w / 2 + v[0] * (w / 2 + .35), f.y + d / 2 + v[1] * (d / 2 + .35)); c.fillStyle = '#FFD35E'; c.strokeStyle = INKC; c.lineWidth = 2; c.beginPath(); c.arc(ax, ay, 5, 0, 7); c.fill(); c.stroke();
   }
-  nearYard(c, true);
-  if (!back) { drawBusStop(c); drawCars(c); landTrees(c, true, 1); }
+  if (flat) blitFront(c, view, 'front', BG.topF); else nearYard(c, true);
+  if (!back) { drawBusStop(c); drawCars(c); if (flat) blitFront(c, view, 'front2', BG.topF2); else landTrees(c, true, 1); }
   for (const f of G.items) if (f.fire) drawFire(c, f, now);
   if (G.seize && !G.seize.done) for (const f of G.items) { const [w, d] = size(f), [sx, sy] = P(f.x + w / 2, f.y + d / 2, 1.2); c.save(); c.translate(sx, sy); c.rotate(-.12); c.fillStyle = '#E2453C'; c.strokeStyle = INKC; c.lineWidth = 1.6; c.fillRect(-8, -5, 16, 10); c.strokeRect(-8, -5, 16, 10); c.restore(); }      // 압류 딱지
   for (const f of G.items) if (f.clog || f.broken) { const [w, d] = size(f), [bx, by] = P(f.x + w / 2, f.y + d / 2, 1.75), b = Math.sin(now / 300) * 2; c.font = '20px sans-serif'; c.textAlign = 'center'; c.fillText(f.fixAt ? '🔧' : f.clog ? '🪠' : '🥶', bx, by + b); }      // 막힌 변기, 온수 끊긴 샤워실
@@ -8205,7 +8241,7 @@ function el(tag, cls, textId, v) {
 const OPT0 = { ui: 1, toast: 1, bubble: 1, stop: false, calm: matchMedia('(prefers-reduced-motion:reduce)').matches, lite: null, night: 1, names: false, bug: false, mini: true }, Opt = { ...OPT0 };      /* night 밤 밝기 0~2, names 머리 위 이름표, bug 바퀴벌레를 먼지 뭉치로 */
 try { const d = JSON.parse(localStorage.getItem('options')) || {}; for (const k of ['ui', 'toast', 'bubble', 'night']) if ([0, 1, 2].includes(d[k])) Opt[k] = d[k]; for (const k of ['stop', 'calm', 'lite', 'names', 'bug', 'mini']) if (typeof d[k] === 'boolean') Opt[k] = d[k]; } catch (e) {}
 const lite = () => Opt.lite ?? PHONE;
-function useOpt() { const r = document.documentElement; r.style.setProperty('--ui', [.9, 1, 1.12][Opt.ui]); r.classList.toggle('calm', Opt.calm); r.classList.toggle('noorbs', !Opt.mini); G.talkMul = [.6, 1, 1.6][Opt.bubble]; }
+function useOpt() { const r = document.documentElement; r.style.setProperty('--ui', [.9, 1, 1.12][Opt.ui]); r.classList.toggle('calm', Opt.calm); r.classList.toggle('noorbs', !Opt.mini); r.classList.toggle('lite', lite()); G.talkMul = [.6, 1, 1.6][Opt.bubble]; }
 function setOpt(k, v) { Opt[k] = v; try { localStorage.setItem('options', JSON.stringify(Opt)); } catch (e) {} useOpt(); resize(); }
 useOpt();
 const button = (cls, textId, fn) => { const b = el('button', cls); b.append(el('span', '', textId)); b.onclick = fn; return b; };
@@ -8982,20 +9018,23 @@ function skipLabel() { const b = $('btnSkip'), k = !ui.skip && G.started && skip
 function skipStep() {      // 한 프레임에 게임 시간 40분씩. 알림 창이 뜨거나 누가 돌아오거나 깨면 멈춤
   for (let i = 0; i < 160; i++) { if (skipKind() !== ui.skip || G.T >= ui.skipEnd || !$('modal').hidden) { ui.skip = null; G.skipping = false; return; } stepWorld(.25); }
 }
-// 그리는 횟수 (사용자 요청: 휴대폰 발열): 휴대폰은 1초에 30번, 시간이 멈춰 있고 아무것도 안 만지면 8번. 손을 대면 바로 돌아옴
-let touchAt = 0; for (const e of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'keydown', 'resize']) addEventListener(e, () => { touchAt = performance.now() + 600; }, { capture: true, passive: true });
-const frameGap = now => G.started && G.frozen && now > touchAt && !ui.skip ? 115 : lite() && !fingers.size ? 30 : 7;
+// 그리는 횟수 (사용자 요청: 휴대폰 발열): 휴대폰은 만지는 동안 1초에 30번, 6초 넘게 보고만 있으면 20번 (제일 빠른 속도에서는 30번). 시간이 멈춰 있고 아무것도 안 만지면 2~3번. 손을 대면 바로 돌아옴
+let touchAt = 0; for (const e of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'keydown', 'resize']) addEventListener(e, () => { touchAt = performance.now() + 600; wake(); }, { capture: true, passive: true });
+const frameGap = now => !G.started ? 200 : G.frozen && now > touchAt && !ui.skip ? 400 : !lite() || fingers.size ? 7 : now > touchAt + 6000 && G.speed < 14 && !ui.skip ? 45 : 30;
+// 다음에 그릴 때까지 정말로 쉼 (화면 주사율마다 깨어나지 않게)
+let nap = 0; function wake() { if (nap) { clearTimeout(nap); nap = 0; requestAnimationFrame(frame); } }
+const rest = ms => { if (ms > 24) nap = setTimeout(() => { nap = 0; requestAnimationFrame(frame); }, ms - 14); else requestAnimationFrame(frame); };
 function frame(now) {
-  if (now - last < frameGap(now)) return requestAnimationFrame(frame);
+  { const left = frameGap(now) - (now - last); if (left > 0) return rest(left); }
   const dt = Math.min(.1, (now - last) / 1000); last = now;
   if (G.started) {
     G.frozen = !(G.speed && $('modal').hidden && !ui.buy);
     if (ui.skip) { if (!$('modal').hidden) { ui.skip = null; G.skipping = false; } else skipStep(); }
     else if (!G.frozen) { G.clock += dt * 1000; advance(G.slowScene ? dt * Math.min(G.speed * TIME_SCALE, 2) : dt * G.speed * TIME_SCALE); }      // 어른의 대화(키스+검열)는 빨리감기여도 1초에 2분까지만 (합쳐서 약 8초)
     render(ctx, view, ui, G.clock); ghostBtns();
-    if (now - ptime > 180) { ptime = now; updatePanel(); ambient(!G.frozen); skipLabel(); }
+    if (now - ptime > 180) { ptime = now; updatePanel(); ambient(!G.frozen); skipLabel(); if (lite()) document.documentElement.classList.toggle('tick', Math.floor(now / 600) % 2 > 0); }
   }
-  requestAnimationFrame(frame);
+  rest(frameGap(now));
 }
 requestAnimationFrame(frame);
 
